@@ -1,4 +1,5 @@
-"""Transactional email and ephemeral authentication. No local persistent storage."""
+"""Transactional email, temporary OTPs and durable device-backed sessions."""
+import registry
 import os, re, secrets, hmac, hashlib, time, asyncio, base64, json
 from collections import defaultdict
 from aiohttp import ClientSession, ClientTimeout
@@ -40,31 +41,51 @@ def limit(key,n,period):
     RATE[key]=times+[now]
 
 async def send(to,subject,text,key=None):
+    import html
+    logo=os.getenv("KB_PUBLIC_URL","https://kroegbaas.de-tapkar.nl").rstrip("/")+"/assets/kroegbaas-email.png"
+    markup=f'<!doctype html><html lang="nl"><body style="background:#100922;color:#eee;font-family:Arial,sans-serif;padding:20px"><table role="presentation" style="max-width:560px;margin:auto;background:#241735;padding:24px;border-radius:12px;width:100%"><tr><td><img width="180" alt="De Kroegbaas Live" src="{html.escape(logo,quote=True)}"><h2 style="color:#ffcd64">{html.escape(subject)}</h2><div style="white-space:pre-wrap;line-height:1.55">{html.escape(text)}</div><p><a style="color:#ffcd64" href="{html.escape(os.getenv("KB_PUBLIC_URL","https://kroegbaas.de-tapkar.nl"),quote=True)}">Open Kroegbaas Live</a></p><p style="color:#ccc">De Tapkar · info@de-tapkar.nl</p></td></tr></table></body></html>'
+    # Format order details and a separate, readable legal footer. OTP remains in a distinct mail.
+    if 'bevestiging testbestelling' in subject or 'bedankt voor je aankoop' in subject:
+        lines=text.splitlines();rows=''.join(f'<tr><td style="padding:8px;color:#d4c8eb;border-bottom:1px solid #6b517f">{html.escape(x.split(": ",1)[0])}</td><td style="padding:8px;text-align:right;border-bottom:1px solid #6b517f"><b>{html.escape(x.split(": ",1)[1])}</b></td></tr>' for x in lines[1:5] if ': ' in x)
+        public=os.getenv('KB_PUBLIC_URL','https://kroegbaas.de-tapkar.nl').rstrip('/')
+        legal=' '.join(lines[7:8]);markup=f'<!doctype html><html lang="nl"><body style="background:#100922;color:#eee;font-family:Arial,sans-serif;padding:16px"><table role="presentation" style="max-width:560px;margin:auto;background:#241735;padding:20px;border-radius:12px;width:100%"><tr><td><img width="180" alt="De Kroegbaas Live" src="{html.escape(logo,quote=True)}"><h1 style="font-size:26px;color:#ffcd64">Bedankt voor je aankoop!</h1><p>{html.escape(lines[0])}</p><table role="presentation" style="width:100%;border-collapse:collapse">{rows}</table><p>Activeer je aankoop met de afzonderlijke inlogcode. Je hebt geen wachtwoord nodig.</p><p><a style="display:inline-block;background:#ffcd64;color:#201232;font-weight:bold;text-decoration:none;padding:14px 18px;border-radius:8px" href="{html.escape(public,quote=True)}/?shop=1">Activeer jouw Kroegbaas</a></p><p style="font-size:13px;color:#d4c8eb;line-height:1.55">{html.escape(legal)}</p><p style="font-size:13px"><a style="color:#74e0ff" href="{html.escape(public,quote=True)}/informatie.html#voorwaarden">Voorwaarden</a> · <a style="color:#74e0ff" href="{html.escape(public,quote=True)}/herroepen.html">Aankoop herroepen</a> · <a style="color:#74e0ff" href="{html.escape(public,quote=True)}/hulp.html">Hulpcentrum</a></p><p style="color:#ccc;font-size:13px">De Tapkar · info@de-tapkar.nl</p></td></tr></table></body></html>'
     if not READY:raise ValueError('E-maildienst nog niet ingesteld. Neem contact op met De Tapkar.')
     headers={'Authorization':'Bearer '+KEY}
     if key:headers['Idempotency-Key']=key
     try:
         async with ClientSession(timeout=ClientTimeout(total=15)) as c:
-            async with c.post('https://api.resend.com/emails',headers=headers,json={'from':FROM,'to':[email(to)],'subject':subject,'text':text,'reply_to':email(SUPPORT)}) as r:
+            async with c.post('https://api.resend.com/emails',headers=headers,json={'from':FROM,'to':[email(to)],'subject':subject,'text':text,'html':markup,'reply_to':email(SUPPORT)}) as r:
                 if r.status not in (200,201):raise ValueError('E-mail kon niet worden verzonden. Probeer opnieuw of mail De Tapkar.')
     except (OSError,asyncio.TimeoutError):raise ValueError('E-maildienst tijdelijk niet bereikbaar.')
 
-async def start(address,ip):
+async def start(address,ip,device=None):
     if not READY:raise ValueError('E-mailverificatie nog niet ingesteld.')
-    address=email(address);ident=owner(address);limit('ip:'+ip,8,900);limit('mail:'+ident,3,900)
+    address=email(address);ident=owner(address);
+    if registry.PATH:registry.valid_device(device)
+    limit('ip:'+ip,8,900);limit('mail:'+ident,3,900)
     if len(CHALLENGES)>=1000:raise ValueError('Te veel aanvragen. Probeer later opnieuw.')
     cid=secrets.token_urlsafe(24);code=f'{secrets.randbelow(1000000):06d}'
     await send(address,'Kroegbaas – jouw inlogcode',f'Je code is {code}. Deze is 5 minuten geldig. Deel de code nooit. Niet aangevraagd? Negeer deze mail.')
-    CHALLENGES[cid]=dict(email=address,owner=ident,code=code,tries=0,until=time.monotonic()+300)
+    for k,v in list(CHALLENGES.items()):
+        if v['owner']==ident and v.get('device')==device:CHALLENGES.pop(k,None)
+    CHALLENGES[cid]=dict(email=address,owner=ident,device=device,code=code,tries=0,until=time.monotonic()+300)
     return cid
 
-def confirm(cid,code,ip):
+def confirm(cid,code,ip,device=None):
     limit('confirm:'+ip,30,900);c=CHALLENGES.get(cid)
     if not c:raise ValueError('Code verlopen. Vraag een nieuwe aan.')
     c['tries']+=1
     if not hmac.compare_digest(str(code),c['code']):
         if c['tries']>=5:CHALLENGES.pop(cid,None)
         raise ValueError('Onjuiste code.')
+    if registry.PATH:
+        if device!=c['device']:raise ValueError('Vraag een code aan op dit apparaat.')
+        exp=int(time.time())+SESSION_DAYS*86400;nonce=secrets.token_urlsafe(24)
+        registry.register(c['owner'],c['email'],device,nonce)
+        CHALLENGES.pop(cid,None)
+        data=dict(email=c['email'],exp=exp,nonce=nonce,device=device)
+        body=base64.urlsafe_b64encode(json.dumps(data,separators=(',',':')).encode()).decode().rstrip('=')
+        return 'kb-session-v2.'+body+'.'+hmac.new(SECRET.encode(),('kb-session-v2.'+body).encode(),hashlib.sha256).hexdigest()
     if ACTIVE_CHECK(c['owner']):raise ValueError('Er loopt al een spel met deze licentie. Sluit dat eerst af.')
     CHALLENGES.pop(cid,None);old=BY_OWNER.get(c['owner'])
     if old:revoke(old)
@@ -81,16 +102,29 @@ def register(token,data):
     SESSIONS[token]=s;BY_OWNER[ident]=token
     return s
 
-def revoke(token):
+def revoke(token,device=None):
+    if registry.PATH:
+        s=session(token,device);registry.logout(s["owner"],s["device"],s["nonce"]);return
     s=SESSIONS.pop(token,None)
     if s:
         REVOKED[hashlib.sha256(token.encode()).hexdigest()]=s.get('exp',time.time()+SESSION_DAYS*86400)
         if BY_OWNER.get(s['owner'])==token:BY_OWNER.pop(s['owner'],None)
 
-def session(token):
+def session(token,device=None):
     sweep()
     if not isinstance(token,str) or len(token)>2048 or len(SECRET)<32:raise ValueError(SESSION_ERROR)
     if hashlib.sha256(token.encode()).hexdigest() in REVOKED:raise ValueError(SESSION_ERROR)
+    if registry.PATH:
+        try:
+            version,body,sig=token.split('.')
+            if version!='kb-session-v2' or not hmac.compare_digest(sig,hmac.new(SECRET.encode(),(version+'.'+body).encode(),hashlib.sha256).hexdigest()):raise ValueError()
+            d=json.loads(base64.urlsafe_b64decode(body+'='*(-len(body)%4)))
+            if type(d['exp']) is not int or d['exp']<=time.time():raise ValueError()
+            if device!=d['device']:raise ValueError()
+            ident=owner(d['email'])
+            if not registry.valid(ident,d['device'],d['nonce']):raise ValueError()
+            return dict(d,owner=ident)
+        except (ValueError,TypeError,KeyError,UnicodeError,AttributeError):raise ValueError(SESSION_ERROR) from None
     s=SESSIONS.get(token)
     if s:return s
     # Signed, expiring browser credential survives a server restart. Device revocation

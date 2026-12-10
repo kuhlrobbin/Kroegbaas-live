@@ -4,6 +4,8 @@ from aiohttp import web, WSMsgType
 import qrcode
 import payments
 import mailauth
+import registry, admin
+registry.init()
 ROOT=Path(__file__).parent
 CAT=json.loads((ROOT/'catalog.json').read_text())
 TYPES={'quiz':('Kroegquiz','Vul artiest(en) en titel in.',0),'title':('Kroegkraker','Welke titel hoor je?',1),'artist':('Wie zingt ’m?','Welke artiest hoor je?',1),'gold':('Gouden hit','Noem titel én artiest.',3),'sing':('Zing ’m mee!','Maak de volgende tekstregel af: zing of zeg deze hardop.',4),'duel':('Kroegduel','De twee duellisten raden de titel. Win maximaal 2 munten van je tegenstander.',2),'final':('Laatste rondje','Raad de titel voor de laatste kans op extra munten.',2)}
@@ -14,7 +16,7 @@ STEAL_LIMIT={15:1,30:2,60:4}
 CLASSIC_RESULT_SECONDS=15
 QUIZ_RESULT_SECONDS=8
 PACKS=sorted({x['genre'] for x in CAT if x['genre']!='Basis'}); QUIZ_MAX=100
-ROOMS={}; ACTIVE={}; DEMO=os.getenv('KB_DEMO','0')=='1'; SECRET=os.getenv('KB_TEST_SECRET',''); GIFT_SECRET=os.getenv('KB_GIFT_SECRET',''); TTL=7200
+ROOMS={}; ACTIVE={}; DEMO=payments.DEMO; SECRET=os.getenv('KB_TEST_SECRET',''); GIFT_SECRET=os.getenv('KB_GIFT_SECRET',''); TTL=7200
 
 def name(s): return str(s or '').strip()[:20] or 'Kroegtijger'
 def token(): return secrets.token_urlsafe(24)
@@ -38,9 +40,31 @@ payments.configure(PACKS,gift_license)
 mailauth.ACTIVE_CHECK=lambda owner:owner in ACTIVE
 
 def room(code,host,license_id):
-    return dict(code=code,host=host,license=license_id,players=[],phase='lobby',round=0,tracks=[],kind='title',eligible=[],excluded=[],answerer=None,winner=None,message='',bank=COIN_TOTAL,seq=0,deadline=0,updated=time.monotonic(),minutes=30,source='youtube',genre='Alles',djMode='rotate',trial=not license_id,ownedBase=bool(license_id),ownedPacks=[],ownedQuiz=False,gameMode='classic',quizSeconds=30,quizAnswers={},events=[],eventSeq=0,paused=False,pauseRemaining=0,locked=False,quizCount=24,teams=False,lastJudge=None,practice=False,allowLate=False)
+    return dict(code=code,host=host,license=license_id,players=[],phase='lobby',round=0,tracks=[],kind='title',eligible=[],excluded=[],answerer=None,winner=None,message='',bank=COIN_TOTAL,seq=0,deadline=0,updated=time.monotonic(),minutes=30,source='manual' if not DEMO else 'youtube',genre='Alles',genres=[],djMode='rotate',trial=not license_id,ownedBase=bool(license_id),ownedPacks=[],ownedQuiz=False,gameMode='classic',quizSeconds=30,quizAnswers={},events=[],eventSeq=0,paused=False,pauseRemaining=0,locked=False,quizCount=24,teams=False,lastJudge=None,practice=False,allowLate=False)
+def persist_room(r):
+    if not registry.PATH or ROOMS.get(r['code']) is not r:return
+    snapshot={k:v for k,v in r.items() if not k.startswith('_') and k!='players'}
+    snapshot['players']=[{k:v for k,v in p.items() if k!='ws'} for p in r['players']]
+    snapshot['savedRemaining']=max(1,r['deadline']-int(time.time()*1000)) if r['deadline'] else 0
+    registry.save_room(r['code'],snapshot)
+
+def restore_rooms():
+    if not registry.PATH:return
+    for r in registry.load_rooms():
+        if r.get('license') and r['license'] in ACTIVE:continue
+        r['updated']=time.monotonic();r['extraDJs']={int(k):v for k,v in r.get('extraDJs',{}).items()}
+        for p in r['players']:p.update(ws=None,offlineSince=time.monotonic())
+        if r['phase'] not in ('lobby','end'):
+            if not r['paused']:r['pauseRemaining']=r.get('savedRemaining',0)
+            r['paused']=True;r['deadline']=0;r['message']='Server opnieuw gestart. Hervat het spel zodra iedereen weer verbonden is.'
+        r.pop('savedRemaining',None);ROOMS[r['code']]=r
+        if r.get('license'):ACTIVE[r['license']]=r['code']
+restore_rooms()
+
 def add(r,n):
-    p=dict(id=token(),resume=token(),name=name(n),coins=5 if r['gameMode']=='classic' else 0,points=0,stealsUsed=0,lastStealRound=-1,ws=None,djTurns=0,left=False,offlineSince=0);r['players'].append(p);r['bank']-=p['coins'];return p
+    chosen=name(n)
+    if any(present(x) and x['name'].casefold()==chosen.casefold() for x in r['players']):raise ValueError('Deze spelersnaam is al in gebruik. Kies een andere naam.')
+    p=dict(id=token(),resume=token(),name=chosen,coins=5 if r['gameMode']=='classic' else 0,points=0,stealsUsed=0,lastStealRound=-1,ws=None,djTurns=0,left=False,offlineSince=0);r['players'].append(p);r['bank']-=p['coins'];return p
 
 def event(r,p,kind):
     r['eventSeq']+=1
@@ -51,7 +75,7 @@ def online(p): return present(p) and p['ws'] is not None and not p['ws'].closed
 def view(r,p):
     started=r['phase']!='lobby'; current=dj(r) if started else None
     score='points' if r['gameMode']=='quiz' else 'coins'; rank=sorted(filter(present,r['players']),key=lambda x:-x[score]); players=[dict(id=x['id'],name=x['name'],coins=x[score],online=online(x),competing=competing(r,x),djTurns=x['djTurns'],delta=x[score]-r.get('before',{}).get(x['id'],x[score])) for x in rank]
-    result=dict(type='state',code=r['code'],me=p['id'],host=p['id']==r['host'],players=players,phase=r['phase'],round=r['round']+1,total=len(r['tracks']),dj=current,kind=r['kind'],label=TYPES[r['kind']][0],instruction=TYPES[r['kind']][1],eligible=r['eligible'],excluded=r['excluded'],answerer=r['answerer'],winner=r['winner'],message=r['message'],bank=r['bank'],seq=r['seq'],deadline=r['deadline'],minutes=r['minutes'],genre=r['genre'],source=r['source'],djMode=r['djMode'],trial=r['trial'],demo=DEMO,events=r['events'],djName=find(r,current)['name'] if current else None)
+    result=dict(type='state',code=r['code'],me=p['id'],host=p['id']==r['host'],players=players,phase=r['phase'],round=r['round']+1,total=len(r['tracks']),dj=current,kind=r['kind'],label=TYPES[r['kind']][0],instruction=TYPES[r['kind']][1],eligible=r['eligible'],excluded=r['excluded'],answerer=r['answerer'],winner=r['winner'],message=r['message'],bank=r['bank'],seq=r['seq'],deadline=r['deadline'],minutes=r['minutes'],genre=r['genre'],genres=r.get('genres',[]),source=r['source'],djMode=r['djMode'],trial=r['trial'],demo=DEMO,events=r['events'],djName=find(r,current)['name'] if current else None)
     result.update(gameMode=r['gameMode'],quizSeconds=r['quizSeconds'],maxPlayers=QUIZ_MAX if r['gameMode']=='quiz' else 12,ownedBase=r['ownedBase'],ownedQuiz=r['ownedQuiz'],ownedPacks=r['ownedPacks'],packs=PACKS,submitted=p['id'] in r['quizAnswers'],submittedCount=len(r['quizAnswers']),quizFeedback=r.get('quizFeedback',{}).get(p['id']) if r['phase'] in ('result','end') else None)
     result.update(practice=r['practice'],allowLate=r['allowLate'],hostOffline=not online(find(r,r['host'])),canTakeover=(r['djMode']=='rotate' or (competing(r,p) and sum(competing(r,x) for x in r['players'])>=2)) and p['id']!=r['host'] and online(p) and bool(find(r,r['host']).get('offlineSince')) and time.monotonic()-find(r,r['host'])['offlineSince']>=30,paused=r['paused'],pauseRemaining=r['pauseRemaining'],locked=r['locked'],quizCount=r['quizCount'],teams=r['teams'],canCorrect=bool(r.get('lastJudge')) and r['phase'] in ('play','result') and not any(x['lastStealRound']==r['round'] for x in r['players']),quizReview=[dict(id=x['id'],name=x['name'],given=r['quizAnswers'].get(x['id'],{}),feedback=r.get('quizFeedback',{}).get(x['id'],{})) for x in r['players'] if x['id'] in r.get('quizFeedback',{})] if p['id']==current and r['gameMode']=='quiz' and r['phase']=='result' else [])
     result['tiebreak']=bool(r.get('tiebreak'));result['canTiebreak']=r['phase']=='end' and p['id']==r['host'] and len(rank)>1 and len([x for x in rank if competing(r,x) and x[score]==max((v[score] for v in rank if competing(r,v)),default=-1)])>1 and not r['practice']
@@ -72,6 +96,7 @@ async def broadcast(r):
         while r.get('_dirty'):
             if r['gameMode']=='quiz':await asyncio.sleep(.035)
             r['_dirty']=False;r['seq']+=1
+            persist_room(r)
             snapshots=[(p['ws'],view(r,p)) for p in r['players'] if online(p)]
             async def deliver(ws,data):
                 try:await asyncio.wait_for(send(ws,data),3)
@@ -86,7 +111,7 @@ async def broadcast(r):
 
 def next_round(r):
     r['phase']='ready';r['deadline']=0;r['paused']=False;r['lastJudge']=None;r['answerer']=r['winner']=None;r['excluded']=[];r['message']='';r['before']={p['id']:p['coins'] for p in r['players']};d=dj(r);find(r,d)['djTurns']+=1
-    pattern=['title','artist','title','gold','sing','duel','artist','gold'];r['kind']='final' if len(r['tracks'])>=2*len(r['players']) and r['round']>=len(r['tracks'])-len(r['players']) else pattern[r['round']%len(pattern)]
+    pattern=['title','artist','title','gold','sing','duel','artist','gold'];r['kind']='final' if (r['djMode']=='fixed' and r['round']==len(r['tracks'])-1 or r['djMode']=='rotate' and len(r['tracks'])>=2*len(r['players']) and r['round']>=len(r['tracks'])-len(r['players'])) else pattern[r['round']%len(pattern)]
     r['eligible']=[p['id'] for p in r['players'] if p['id']!=d and competing(r,p) and (not r.get('tiebreak') or p['id'] in r['tied'])]
     if r['gameMode']=='quiz':
         r['kind']='quiz';r['quizAnswers']={};r['quizFeedback']={};r['before']={p['id']:p['points'] for p in r['players']};return
@@ -190,12 +215,12 @@ async def command(r,p,m):
             neutral=next((x['id'] for x in r['players'] if online(x) and x['id'] not in tied),None)
             djs=[neutral] if neutral else tied[:] # equal DJ turns when every remaining player is tied
         if any(not online(find(r,i)) for i in djs):raise ValueError('De DJ moet verbonden zijn.')
-        used={x['id'] for x in r['tracks']};pool=[x for x in CAT if x['id'] not in used and x['genre'] in ['Basis',*r['ownedPacks']] and (r['genre']=='Alles' or x['genre']==r['genre'])]
+        used={x['id'] for x in r['tracks']};pool=[x for x in CAT if x['id'] not in used and x['genre'] in ['Basis',*r['ownedPacks']] and (x['genre'] in r['genres'] if r.get('genres') else r['genre']=='Alles' or x['genre']==r['genre'])]
         if r['trial'] or len(pool)<len(djs):raise ValueError('Geen extra nummers beschikbaar voor een beslissingsronde.')
         r['tiebreak']=True;r['tied']=tied;start=len(r['tracks']);r.setdefault('extraDJs',{}).update({start+i:d for i,d in enumerate(djs)} if r['djMode']=='rotate' else {});r['tracks'].extend(random.sample(pool,len(djs)));r['round']=start;next_round(r)
     elif a=='practice' and phase=='lobby' and pid==r['host'] and r['gameMode']=='classic':
         if len(r['players'])<2 or any(not online(x) for x in r['players']):raise ValueError('Minimaal twee verbonden personen nodig.')
-        r['practice']=True;r['tracks']=[random.choice([x for x in CAT if x['genre']=='Basis'])];next_round(r)
+        r['practice']=True;r['tracks']=[random.choice([x for x in CAT if x['genre']=='Basis'][:12] if r['trial'] else [x for x in CAT if x['genre']=='Basis'])];next_round(r)
     elif a=='pause' and phase not in ('lobby','end') and (pid==r['host'] or isdj) and not r['paused']:
         r['pauseRemaining']=max(1,r['deadline']-int(time.time()*1000)) if r['deadline'] else 0;r['deadline']=0;r['paused']=True
     elif a=='unpause' and r['paused'] and (pid==r['host'] or isdj):
@@ -243,6 +268,7 @@ async def command(r,p,m):
         r['trial']=not r['ownedBase']
     elif a=='settings' and phase=='lobby' and pid==r['host']:
         requested=m.get('gameMode',r['gameMode'])
+        if requested=='quiz' and not r['ownedQuiz'] and not DEMO:raise ValueError('Koop eerst de Grote Kroegquiz.')
         if requested in ('classic','quiz') and requested!=r['gameMode']:
             if requested=='classic' and len(r['players'])>12:raise ValueError('Verwijder spelers tot maximaal 12.')
             r['gameMode']=requested
@@ -255,14 +281,15 @@ async def command(r,p,m):
         if isinstance(m.get('allowLate'),bool):r['allowLate']=m['allowLate']
         if m.get('quizSeconds') in (15,20,30,45,60):r['quizSeconds']=m['quizSeconds']
         if m.get('minutes') in (15,30,60):r['minutes']=m['minutes']
-        if m.get('source') in ('spotify','youtube'):r['source']=m['source']
-        if m.get('genre') in ['Alles','Basis',*r['ownedPacks']]:r['genre']=m['genre']
+        if m.get('source')=='manual' or DEMO and m.get('source') in ('spotify','youtube'):r['source']=m['source']
+        if m.get('genre') in ['Alles','Basis',*r['ownedPacks']]:r['genre']=m['genre'];r['genres']=[]
+        if isinstance(m.get('genres'),list) and 1<=len(m['genres'])<=8 and all(x in ['Basis',*r['ownedPacks']] for x in m['genres']):r['genres']=list(dict.fromkeys(m['genres']));r['genre']='Alles'
     elif a=='start' and phase=='lobby' and pid==r['host']:
         n=len(r['players']);
         if n<2:raise ValueError('Minimaal twee personen nodig.')
         if r['gameMode']=='quiz' and not r['ownedQuiz']:raise ValueError('De Grote Kroegquiz is een aparte uitbreiding. Activeer deze eerst.')
         if any(not online(x) for x in r['players']):raise ValueError('Niet iedereen is verbonden.')
-        pool=[x for x in CAT if x['genre'] in ['Basis',*r['ownedPacks']] and (r['genre']=='Alles' or x['genre']==r['genre'])];target=r['quizCount'] if r['gameMode']=='quiz' else {15:12,30:24,60:48}[r['minutes']]
+        pool=[x for x in CAT if x['genre'] in ['Basis',*r['ownedPacks']] and (x['genre'] in r['genres'] if r.get('genres') else r['genre']=='Alles' or x['genre']==r['genre'])];target=r['quizCount'] if r['gameMode']=='quiz' else {15:12,30:24,60:48}[r['minutes']]
         if r['trial']:target=min(target,12);pool=pool[:12]
         if r['djMode']=='fixed':count=min(target,len(pool))
         else:count=min(max(n,round(target/n)*n),len(pool)//n*n)
@@ -310,6 +337,7 @@ async def command(r,p,m):
     await broadcast(r)
 async def close_room(r,msg):
     ROOMS.pop(r['code'],None)
+    if registry.PATH:registry.delete_room(r['code'])
     if r['license'] and ACTIVE.get(r['license'])==r['code']:ACTIVE.pop(r['license'],None)
     for p in r['players']:await send(p['ws'],{'type':'closed','message':msg})
 async def socket(req):
@@ -325,11 +353,17 @@ async def socket(req):
             if a=='ping':await send(ws,{'type':'pong'});continue
             if a=='create' and not p:
                 proof=m.get('license',''); purchased=None
-                if isinstance(proof,str) and proof and mailauth.READY:
-                    purchased=await payments.authorized(proof,m.get('auth'));license_id=purchased['root'] if purchased['base'] else None
+                if registry.PATH and m.get('auth') and m.get('trial') is not True:
+                    purchased=await payments.authorized(proof,m.get('auth'),m.get('device'));license_id=purchased['root'] if purchased['base'] else None
+                    if not license_id:raise ValueError('Koop eerst Kroegbaas of activeer je cadeaucode.')
+                elif isinstance(proof,str) and proof and mailauth.READY and not registry.PATH:
+                    purchased=await payments.authorized(proof,m.get('auth'),m.get('device'));license_id=purchased['root'] if purchased['base'] else None
                 elif isinstance(proof,str) and proof.startswith('kbtest.') and DEMO:
                     purchased=await payments.verify(proof);license_id=purchased['root'] if purchased['base'] else None
                 else:license_id=(gift_license(proof) or valid_license(proof)) if DEMO else None
+                if not DEMO and not license_id and m.get('trial') is not True:raise ValueError('Koop eerst Kroegbaas. Het gratis proefspel is apart beschikbaar.')
+                if m.get('trial') is True and m.get('gameMode')=='quiz':raise ValueError('Het proefspel is alleen beschikbaar voor Kroegbaas Live.')
+                if m.get('gameMode')=='quiz' and purchased and not purchased['quiz']:raise ValueError('Koop eerst de Grote Kroegquiz.')
                 if m.get('license') and not license_id:raise ValueError('Ongeldige activatiecode. Controleer je code.')
                 if license_id in ACTIVE:raise ValueError('Deze licentie heeft al een actief spel.')
                 if len(ROOMS)>=200:raise ValueError('Server is vol. Probeer later opnieuw.')
@@ -338,6 +372,14 @@ async def socket(req):
                 r=room(code,None,license_id)
                 if purchased:r.update(ownedBase=purchased['base'],ownedPacks=purchased['packs'],ownedQuiz=purchased['quiz'],trial=not purchased['base'])
                 if m.get('gameMode')=='quiz':r['gameMode']='quiz';r['djMode']='fixed'
+                opts=m.get('settings')
+                if isinstance(opts,dict):
+                    if opts.get('minutes') in (15,30,60):r['minutes']=opts['minutes']
+                    if opts.get('djMode') in ('fixed','rotate') and r['gameMode']=='classic':r['djMode']=opts['djMode']
+                    if isinstance(opts.get('genres'),list) and 1<=len(opts['genres'])<=8 and all(x in ['Basis',*r['ownedPacks']] for x in opts['genres']):r['genres']=list(dict.fromkeys(opts['genres']))
+                    if opts.get('quizSeconds') in (15,20,30,45,60):r['quizSeconds']=opts['quizSeconds']
+                    if opts.get('quizCount') in (10,15,20,24,30,40,50,60,75,100):r['quizCount']=opts['quizCount']
+                    if isinstance(opts.get('teams'),bool):r['teams']=opts['teams']
                 p=add(r,m.get('name'));r['host']=p['id'];ROOMS[code]=r
                 if license_id:ACTIVE[license_id]=code
             elif a=='join' and not p:
@@ -377,6 +419,7 @@ async def cleanup(app):
             for r in list(ROOMS.values()):
                 idle=time.monotonic()-r['updated'];has_online=any(online(p) for p in r['players'])
                 if idle>TTL or (not has_online and idle>900) or (r['phase']=='end' and idle>900):await close_room(r,'Deze tijdelijke sessie is verlopen.')
+                elif has_online:persist_room(r)
     task=asyncio.create_task(sweep());yield;task.cancel()
 async def scoreboard(req):
     r=ROOMS.get(req.match_info['code'])
@@ -391,6 +434,15 @@ async def index(req):return web.FileResponse(ROOT/'web/index.html')
 async def no_cache(req,handler):
     response=await handler(req)
     if req.path.startswith('/api/'):response.headers['Cache-Control']='no-store'
+    response.headers['X-Content-Type-Options']='nosniff'
+    response.headers['X-Frame-Options']='DENY'
+    response.headers['Referrer-Policy']='strict-origin-when-cross-origin'
     return response
-app=web.Application(client_max_size=32*1024,middlewares=[no_cache]);app.router.add_post('/api/shop/{action}',payments.endpoint);app.router.add_post('/api/mollie/webhook',payments.webhook);app.cleanup_ctx.append(cleanup);app.router.add_get('/api/screen/{code}',scoreboard);app.router.add_get('/ws',socket);app.router.add_get('/qr/{code}',qr);app.router.add_get('/health',lambda r:web.json_response({'ok':True}));app.router.add_get('/',index);app.router.add_static('/',ROOT/'web')
+async def public_info(req):
+    path=req.path.lstrip('/');content=(ROOT/'web'/path).read_text()
+    if payments.LIVE and payments.ENABLED:
+        content=content.replace('TESTOMGEVING — verkoop nog niet geopend','Eenmalig kopen · direct spelen').replace('Bekijk de muziekwinkel (test)','Bekijk de muziekwinkel').replace('uitsluitend testbetalingen, zonder echte afschrijving. De testomgeving ondersteunt e-mailverificatie en aankoopherstel wanneer de e-maildienst is geconfigureerd. Testbewijzen zijn niet geldig voor latere verkoop.','echte betalingen via Mollie. Testaankopen geven geen toegang tot deze verkoopomgeving.').replace('Er zijn momenteel geen echte aankopen mogelijk. ','').replace('De huidige omgeving gebruikt uitsluitend testbetalingen.','')
+    return web.Response(text=content,content_type='text/html',headers={'Cache-Control':'no-store'})
+async def beheer(req):return web.FileResponse(ROOT/'web/beheer.html',headers={'Cache-Control':'no-store','X-Robots-Tag':'noindex'})
+app=web.Application(client_max_size=32*1024,middlewares=[no_cache]);app['rooms']=ROOMS;app['active']=ACTIVE;app['close_room']=close_room;app.router.add_get('/beheer',beheer);app.router.add_get('/informatie.html',public_info);app.router.add_get('/hulp.html',public_info);app.router.add_post('/api/admin/{action}',admin.endpoint);app.router.add_post('/api/shop/{action}',payments.endpoint);app.router.add_post('/api/mollie/webhook',payments.webhook);app.cleanup_ctx.append(cleanup);app.router.add_get('/api/screen/{code}',scoreboard);app.router.add_get('/ws',socket);app.router.add_get('/qr/{code}',qr);app.router.add_get('/health',lambda r:web.json_response({'ok':True}));app.router.add_get('/',index);app.router.add_static('/',ROOT/'web')
 if __name__=='__main__':web.run_app(app,host='0.0.0.0',port=int(os.getenv('PORT','8080')),access_log=None)
