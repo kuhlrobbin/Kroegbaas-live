@@ -162,7 +162,7 @@ async def send_receipt(buyer,s,p):
         if now-stamp>86400:MAIL_SENT.pop(key,None)
     if p['id'] in MAIL_SENT:return
     md=payment_meta(p);ref=p['id'];url=os.getenv('KB_PUBLIC_URL','https://kroegbaas-live.onrender.com').rstrip('/')
-    text=f"TESTAANKOOP – geen echte afschrijving.\nProduct: {md['pack']}\nPrijs incl. btw: EUR {p['amount']['value']}\nBetaalreferentie: {ref}\nDatum: {p.get('paidAt') or p.get('createdAt') or 'testbetaling'}\n\nJe toegang is geactiveerd. Herstel via jouw geverifieerde e-mailadres in de muziekwinkel.\nEenmalige digitale toegang, geen abonnement of verzending. Eén actieve spellobby per licentie. Medespelers spelen gratis mee. Internet en actuele browser nodig. Voor deze test is geen echt geld afgeschreven. Bij echte verkoop behouden consumenten volgens het huidige concept de bedenktijd van 14 dagen na de overeenkomst; bij geldige herroeping volgt terugbetaling binnen 14 dagen via de oorspronkelijke betaalmethode. Geen muziekstreamingabonnement of muziekrechten inbegrepen. Wettelijke consumentenrechten blijven gelden.\nVoorwaarden: {url}/informatie.html#voorwaarden\nHerroepen: {url}/herroepen.html\nContact: info@de-tapkar.nl\n"
+    text=f"TESTAANKOOP – geen echte afschrijving.\nProduct: {md['pack']}\nPrijs incl. btw: EUR {p['amount']['value']}\nBetaalreferentie: {ref}\nDatum: {p.get('paidAt') or p.get('createdAt') or 'testbetaling'}\n\nActiveer of herstel je aankoop via Mijn aankopen en de eenmalige e-mailcode: {url}/?shop=1\nEenmalige digitale toegang, geen abonnement of verzending. Eén actieve spellobby per licentie. Medespelers spelen gratis mee. Internet en actuele browser nodig. Voor deze test is geen echt geld afgeschreven. Bij echte verkoop behouden consumenten volgens het huidige concept de bedenktijd van 14 dagen na de overeenkomst; bij geldige herroeping volgt terugbetaling binnen 14 dagen via de oorspronkelijke betaalmethode. Geen muziekstreamingabonnement of muziekrechten inbegrepen. Wettelijke consumentenrechten blijven gelden.\nVoorwaarden: {url}/informatie.html#voorwaarden\nHerroepen: {url}/herroepen.html\nContact: info@de-tapkar.nl\n"
     await auth.send(buyer['email'],'Kroegbaas – bevestiging testbestelling',text,'kb-receipt-'+ref)
     MAIL_SENT[ref]=now
 
@@ -203,10 +203,18 @@ async def endpoint(req):
             await auth.send(buyer_email,'Kroegbaas – ontvangstbevestiging herroeping',body+'\nDe Tapkar behandelt je verzoek. Contact: info@de-tapkar.nl.')
             return web.json_response({'ok':True,'reference':ref})
         if action=='status':
-            proof=m.get('license','');s=await verify(proof) if not auth.READY or not proof else await authorized(proof,m.get('auth'));return web.json_response({'enabled':ENABLED and (DEMO or auth.READY),'emailEnabled':auth.READY,**public(s)})
+            proof=m.get('license','');
+            if auth.READY and m.get('auth'):auth.session(m['auth'])
+            s=await verify(proof) if not auth.READY or not proof else await authorized(proof,m.get('auth'));return web.json_response({'enabled':ENABLED and (DEMO or auth.READY),'emailEnabled':auth.READY,**public(s)})
         if not ENABLED:raise ValueError('Mollie-testmodus niet ingesteld.')
         if action=='start':
-            buyer=session_for(m);proof=m.get('license','')
+            proof=m.get('license','')
+            guest=auth.READY and not m.get('auth')
+            if guest:
+                if proof or m.get('pack') not in ('Basis','Ultimate'):raise ValueError('Log in met een geldig basisspel om een uitbreiding te kopen.')
+                address=auth.email(m.get('email'));auth.limit('guest:'+ip,8,3600)
+                buyer={'email':address,'owner':auth.owner(address)}
+            else:buyer=session_for(m)
             if buyer and m.get('termsAccepted') is not True:raise ValueError('Accepteer eerst de voorwaarden.')
             if buyer:
                 # New email-bound purchases are reconstructed from the payment provider.
@@ -215,6 +223,7 @@ async def endpoint(req):
                     old=await authorized(proof,m.get('auth'));gift=old['gift']
                 s=await recover(buyer['owner'],buyer['email'],gift,check_open=True)
             else:s=await verify(proof)
+            if guest and s['base']:raise ValueError('Log in via Mijn aankopen om je aankooprechten en upgradeprijs te controleren.')
             pack=m.get('pack');cost=quote(s,pack)
             if cost is None:raise ValueError('Dit pakket is al in bezit.')
             nonce=m.get('nonce','')
@@ -241,7 +250,7 @@ async def endpoint(req):
             if not checkout.startswith('https://'):raise ValueError('Ongeldige betaalpagina.')
             return web.json_response(dict(checkout=checkout,pending=seal(dict(kind='pending',id=p['id'],nonce=md['nonce'],previous=receipt(s)))))
         if action=='finish':
-            buyer=session_for(m);d=unseal(m.get('pending'),'pending');s=await verify(d['previous'])
+            buyer=session_for(m) if not auth.READY or m.get('auth') else None;d=unseal(m.get('pending'),'pending');s=await verify(d['previous'])
             if buyer and (s.get('owner')!=buyer['owner'] or (s.get('gift') and not bound_gift(s['gift'],buyer['email']))):raise ValueError('Dit bestelbewijs hoort niet bij jouw e-mailadres.')
             p=await mollie('GET',d['id']);md=payment_meta(p)
             if md.get('nonce')!=d['nonce']:raise ValueError('Ongeldig bestelbewijs.')
@@ -249,6 +258,13 @@ async def endpoint(req):
                 link=p.get('_links',{}).get('checkout',{}).get('href','')
                 return web.json_response(dict(status=p.get('status','unknown'),checkout=link if isinstance(link,str) and link.startswith('https://') else ''))
             check_paid(p,s);mail_sent=False
+            if auth.READY and not buyer:
+                address=auth.email(md.get('buyerEmail'))
+                if auth.owner(address)!=s['owner'] or not hmac.compare_digest(str(md.get('orderSig','')),order_signature(md,p.get('amount'))):raise ValueError('Ongeldig bestelbewijs.')
+                if OPEN_ORDERS.get(s['root'])==p['id']:OPEN_ORDERS.pop(s['root'],None)
+                try:await send_receipt({'email':address},s,p);mail_sent=True
+                except ValueError:pass
+                return web.json_response(dict(status='paid',needsVerification=True,mailSent=mail_sent))
             if OPEN_ORDERS.get(s['root'])==p['id']:OPEN_ORDERS.pop(s['root'],None)
             try:
                 await send_receipt(buyer,s,p);mail_sent=bool(buyer)
