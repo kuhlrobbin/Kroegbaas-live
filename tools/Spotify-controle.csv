@@ -1,0 +1,801 @@
+﻿id;genre;artiest;titel;Spotify zoeklink (geen bewijs);geverifieerde tracklink;afspeelbaar NL (ja/nee);datum controle;opmerking
+1;Hollands;Guus Meeuwis;Het is een nacht;https://open.spotify.com/search/Guus%20Meeuwis%20Het%20is%20een%20nacht;;;;Niet gecontroleerd
+2;Hollands;Guus Meeuwis;Brabant;https://open.spotify.com/search/Guus%20Meeuwis%20Brabant;;;;Niet gecontroleerd
+3;Hollands;André Hazes;Bloed, zweet en tranen;https://open.spotify.com/search/Andr%C3%A9%20Hazes%20Bloed%2C%20zweet%20en%20tranen;;;;Niet gecontroleerd
+4;Hollands;André Hazes;Een beetje verliefd;https://open.spotify.com/search/Andr%C3%A9%20Hazes%20Een%20beetje%20verliefd;;;;Niet gecontroleerd
+5;Hollands;André Hazes;Zij gelooft in mij;https://open.spotify.com/search/Andr%C3%A9%20Hazes%20Zij%20gelooft%20in%20mij;;;;Niet gecontroleerd
+6;Hollands;André Hazes;De vlieger;https://open.spotify.com/search/Andr%C3%A9%20Hazes%20De%20vlieger;;;;Niet gecontroleerd
+7;Hollands;De Dijk;Als ze er niet is;https://open.spotify.com/search/De%20Dijk%20Als%20ze%20er%20niet%20is;;;;Niet gecontroleerd
+8;Hollands;De Dijk;Ik kan het niet alleen;https://open.spotify.com/search/De%20Dijk%20Ik%20kan%20het%20niet%20alleen;;;;Niet gecontroleerd
+9;Hollands;BLØF;Aan de kust;https://open.spotify.com/search/BL%C3%98F%20Aan%20de%20kust;;;;Niet gecontroleerd
+10;Hollands;BLØF feat. Geike Arnaert;Zoutelande;https://open.spotify.com/search/BL%C3%98F%20feat.%20Geike%20Arnaert%20Zoutelande;;;;Niet gecontroleerd
+11;Hollands;Acda en de Munnik;Het regent zonnestralen;https://open.spotify.com/search/Acda%20en%20de%20Munnik%20Het%20regent%20zonnestralen;;;;Niet gecontroleerd
+12;Hollands;Acda en de Munnik;Niet of nooit geweest;https://open.spotify.com/search/Acda%20en%20de%20Munnik%20Niet%20of%20nooit%20geweest;;;;Niet gecontroleerd
+13;Hollands;Doe Maar;Sinds 1 dag of 2 (32 jaar);https://open.spotify.com/search/Doe%20Maar%20Sinds%201%20dag%20of%202%20%2832%20jaar%29;;;;Niet gecontroleerd
+14;Hollands;Doe Maar;De bom;https://open.spotify.com/search/Doe%20Maar%20De%20bom;;;;Niet gecontroleerd
+15;Hollands;Het Goede Doel;België;https://open.spotify.com/search/Het%20Goede%20Doel%20Belgi%C3%AB;;;;Niet gecontroleerd
+16;Hollands;Toontje Lager;Stiekem gedanst;https://open.spotify.com/search/Toontje%20Lager%20Stiekem%20gedanst;;;;Niet gecontroleerd
+17;Hollands;Clouseau;Daar gaat ze;https://open.spotify.com/search/Clouseau%20Daar%20gaat%20ze;;;;Niet gecontroleerd
+18;Hollands;Van Dik Hout;Stil in mij;https://open.spotify.com/search/Van%20Dik%20Hout%20Stil%20in%20mij;;;;Niet gecontroleerd
+19;Hollands;Marco Borsato;Dromen zijn bedrog;https://open.spotify.com/search/Marco%20Borsato%20Dromen%20zijn%20bedrog;;;;Niet gecontroleerd
+20;Hollands;Racoon;Oceaan;https://open.spotify.com/search/Racoon%20Oceaan;;;;Niet gecontroleerd
+21;Hollands;Kensington;Sorry;https://open.spotify.com/search/Kensington%20Sorry;;;;Niet gecontroleerd
+22;Hollands;Danny Vera;Roller Coaster;https://open.spotify.com/search/Danny%20Vera%20Roller%20Coaster;;;;Niet gecontroleerd
+23;Hollands;Boudewijn de Groot;Avond;https://open.spotify.com/search/Boudewijn%20de%20Groot%20Avond;;;;Niet gecontroleerd
+24;Hollands;Normaal;Oerend Hard;https://open.spotify.com/search/Normaal%20Oerend%20Hard;;;;Niet gecontroleerd
+25;Hollands;Rowwen Hèze;Bestel mar;https://open.spotify.com/search/Rowwen%20H%C3%A8ze%20Bestel%20mar;;;;Niet gecontroleerd
+26;Hollands;Klein Orkest;Over de muur;https://open.spotify.com/search/Klein%20Orkest%20Over%20de%20muur;;;;Niet gecontroleerd
+27;Hollands;Frank Boeijen Groep;Kronenburg Park;https://open.spotify.com/search/Frank%20Boeijen%20Groep%20Kronenburg%20Park;;;;Niet gecontroleerd
+28;Hollands;De Kast;In nije dei;https://open.spotify.com/search/De%20Kast%20In%20nije%20dei;;;;Niet gecontroleerd
+29;Hollands;Nick & Simon;Rosanne;https://open.spotify.com/search/Nick%20%26%20Simon%20Rosanne;;;;Niet gecontroleerd
+30;Hollands;André Hazes Jr.;Leef;https://open.spotify.com/search/Andr%C3%A9%20Hazes%20Jr.%20Leef;;;;Niet gecontroleerd
+31;Hollands;Suzan & Freek;Als het avond is;https://open.spotify.com/search/Suzan%20%26%20Freek%20Als%20het%20avond%20is;;;;Niet gecontroleerd
+32;Hollands;Maan & Goldband;Stiekem;https://open.spotify.com/search/Maan%20%26%20Goldband%20Stiekem;;;;Niet gecontroleerd
+33;Hollands;Goldband;Noodgeval;https://open.spotify.com/search/Goldband%20Noodgeval;;;;Niet gecontroleerd
+34;Hollands;Snelle & Maan;Blijven slapen;https://open.spotify.com/search/Snelle%20%26%20Maan%20Blijven%20slapen;;;;Niet gecontroleerd
+35;Hollands;Flemming;Amsterdam;https://open.spotify.com/search/Flemming%20Amsterdam;;;;Niet gecontroleerd
+36;Hollands;MEAU;Dat heb jij gedaan;https://open.spotify.com/search/MEAU%20Dat%20heb%20jij%20gedaan;;;;Niet gecontroleerd
+37;Hollands;Roxy Dekker;Sugardaddy;https://open.spotify.com/search/Roxy%20Dekker%20Sugardaddy;;;;Niet gecontroleerd
+38;Hollands;Yves Berendse;Terug in de tijd;https://open.spotify.com/search/Yves%20Berendse%20Terug%20in%20de%20tijd;;;;Niet gecontroleerd
+39;Hollands;Tino Martin;Zij weet het;https://open.spotify.com/search/Tino%20Martin%20Zij%20weet%20het;;;;Niet gecontroleerd
+40;Hollands;Frans Bauer;Heb je even voor mij;https://open.spotify.com/search/Frans%20Bauer%20Heb%20je%20even%20voor%20mij;;;;Niet gecontroleerd
+41;60s–80s;Queen;Don't Stop Me Now;https://open.spotify.com/search/Queen%20Don%27t%20Stop%20Me%20Now;;;;Niet gecontroleerd
+42;60s–80s;Queen;We Will Rock You;https://open.spotify.com/search/Queen%20We%20Will%20Rock%20You;;;;Niet gecontroleerd
+43;60s–80s;Queen;Radio Ga Ga;https://open.spotify.com/search/Queen%20Radio%20Ga%20Ga;;;;Niet gecontroleerd
+44;60s–80s;Queen;Another One Bites the Dust;https://open.spotify.com/search/Queen%20Another%20One%20Bites%20the%20Dust;;;;Niet gecontroleerd
+45;60s–80s;ABBA;Dancing Queen;https://open.spotify.com/search/ABBA%20Dancing%20Queen;;;;Niet gecontroleerd
+46;60s–80s;ABBA;Mamma Mia;https://open.spotify.com/search/ABBA%20Mamma%20Mia;;;;Niet gecontroleerd
+47;60s–80s;ABBA;Waterloo;https://open.spotify.com/search/ABBA%20Waterloo;;;;Niet gecontroleerd
+48;60s–80s;Neil Diamond;Sweet Caroline;https://open.spotify.com/search/Neil%20Diamond%20Sweet%20Caroline;;;;Niet gecontroleerd
+49;60s–80s;John Denver;Take Me Home, Country Roads;https://open.spotify.com/search/John%20Denver%20Take%20Me%20Home%2C%20Country%20Roads;;;;Niet gecontroleerd
+50;60s–80s;Bon Jovi;Livin' on a Prayer;https://open.spotify.com/search/Bon%20Jovi%20Livin%27%20on%20a%20Prayer;;;;Niet gecontroleerd
+51;60s–80s;Journey;Don't Stop Believin';https://open.spotify.com/search/Journey%20Don%27t%20Stop%20Believin%27;;;;Niet gecontroleerd
+52;60s–80s;Bryan Adams;Summer of '69;https://open.spotify.com/search/Bryan%20Adams%20Summer%20of%20%2769;;;;Niet gecontroleerd
+53;60s–80s;Toto;Africa;https://open.spotify.com/search/Toto%20Africa;;;;Niet gecontroleerd
+54;60s–80s;Fleetwood Mac;Go Your Own Way;https://open.spotify.com/search/Fleetwood%20Mac%20Go%20Your%20Own%20Way;;;;Niet gecontroleerd
+55;60s–80s;Michael Jackson;Billie Jean;https://open.spotify.com/search/Michael%20Jackson%20Billie%20Jean;;;;Niet gecontroleerd
+56;60s–80s;Michael Jackson;Beat It;https://open.spotify.com/search/Michael%20Jackson%20Beat%20It;;;;Niet gecontroleerd
+57;60s–80s;a-ha;Take on Me;https://open.spotify.com/search/a-ha%20Take%20on%20Me;;;;Niet gecontroleerd
+58;60s–80s;Eurythmics;Sweet Dreams (Are Made of This);https://open.spotify.com/search/Eurythmics%20Sweet%20Dreams%20%28Are%20Made%20of%20This%29;;;;Niet gecontroleerd
+59;60s–80s;The Proclaimers;I'm Gonna Be (500 Miles);https://open.spotify.com/search/The%20Proclaimers%20I%27m%20Gonna%20Be%20%28500%20Miles%29;;;;Niet gecontroleerd
+60;60s–80s;Rick Astley;Never Gonna Give You Up;https://open.spotify.com/search/Rick%20Astley%20Never%20Gonna%20Give%20You%20Up;;;;Niet gecontroleerd
+61;60s–80s;Cyndi Lauper;Girls Just Want to Have Fun;https://open.spotify.com/search/Cyndi%20Lauper%20Girls%20Just%20Want%20to%20Have%20Fun;;;;Niet gecontroleerd
+62;60s–80s;Whitney Houston;I Wanna Dance with Somebody (Who Loves Me);https://open.spotify.com/search/Whitney%20Houston%20I%20Wanna%20Dance%20with%20Somebody%20%28Who%20Loves%20Me%29;;;;Niet gecontroleerd
+63;60s–80s;Madonna;Like a Prayer;https://open.spotify.com/search/Madonna%20Like%20a%20Prayer;;;;Niet gecontroleerd
+64;60s–80s;Katrina and the Waves;Walking on Sunshine;https://open.spotify.com/search/Katrina%20and%20the%20Waves%20Walking%20on%20Sunshine;;;;Niet gecontroleerd
+65;60s–80s;Earth, Wind & Fire;September;https://open.spotify.com/search/Earth%2C%20Wind%20%26%20Fire%20September;;;;Niet gecontroleerd
+66;60s–80s;Gloria Gaynor;I Will Survive;https://open.spotify.com/search/Gloria%20Gaynor%20I%20Will%20Survive;;;;Niet gecontroleerd
+67;60s–80s;Village People;Y.M.C.A.;https://open.spotify.com/search/Village%20People%20Y.M.C.A.;;;;Niet gecontroleerd
+68;60s–80s;Bee Gees;Stayin' Alive;https://open.spotify.com/search/Bee%20Gees%20Stayin%27%20Alive;;;;Niet gecontroleerd
+69;60s–80s;Boney M.;Rasputin;https://open.spotify.com/search/Boney%20M.%20Rasputin;;;;Niet gecontroleerd
+70;60s–80s;Status Quo;Rockin' All Over the World;https://open.spotify.com/search/Status%20Quo%20Rockin%27%20All%20Over%20the%20World;;;;Niet gecontroleerd
+71;60s–80s;Bruce Springsteen;Dancing in the Dark;https://open.spotify.com/search/Bruce%20Springsteen%20Dancing%20in%20the%20Dark;;;;Niet gecontroleerd
+72;60s–80s;Billy Joel;Piano Man;https://open.spotify.com/search/Billy%20Joel%20Piano%20Man;;;;Niet gecontroleerd
+73;60s–80s;The Police;Every Breath You Take;https://open.spotify.com/search/The%20Police%20Every%20Breath%20You%20Take;;;;Niet gecontroleerd
+74;60s–80s;Dire Straits;Sultans of Swing;https://open.spotify.com/search/Dire%20Straits%20Sultans%20of%20Swing;;;;Niet gecontroleerd
+75;60s–80s;Europe;The Final Countdown;https://open.spotify.com/search/Europe%20The%20Final%20Countdown;;;;Niet gecontroleerd
+76;60s–80s;Survivor;Eye of the Tiger;https://open.spotify.com/search/Survivor%20Eye%20of%20the%20Tiger;;;;Niet gecontroleerd
+77;60s–80s;AC/DC;Highway to Hell;https://open.spotify.com/search/AC/DC%20Highway%20to%20Hell;;;;Niet gecontroleerd
+78;60s–80s;AC/DC;You Shook Me All Night Long;https://open.spotify.com/search/AC/DC%20You%20Shook%20Me%20All%20Night%20Long;;;;Niet gecontroleerd
+79;60s–80s;The Rolling Stones;Start Me Up;https://open.spotify.com/search/The%20Rolling%20Stones%20Start%20Me%20Up;;;;Niet gecontroleerd
+80;60s–80s;The Buggles;Video Killed the Radio Star;https://open.spotify.com/search/The%20Buggles%20Video%20Killed%20the%20Radio%20Star;;;;Niet gecontroleerd
+81;90s & 00s;Robbie Williams;Angels;https://open.spotify.com/search/Robbie%20Williams%20Angels;;;;Niet gecontroleerd
+82;90s & 00s;Robbie Williams;Let Me Entertain You;https://open.spotify.com/search/Robbie%20Williams%20Let%20Me%20Entertain%20You;;;;Niet gecontroleerd
+83;90s & 00s;Backstreet Boys;I Want It That Way;https://open.spotify.com/search/Backstreet%20Boys%20I%20Want%20It%20That%20Way;;;;Niet gecontroleerd
+84;90s & 00s;Backstreet Boys;Everybody (Backstreet's Back);https://open.spotify.com/search/Backstreet%20Boys%20Everybody%20%28Backstreet%27s%20Back%29;;;;Niet gecontroleerd
+85;90s & 00s;Spice Girls;Wannabe;https://open.spotify.com/search/Spice%20Girls%20Wannabe;;;;Niet gecontroleerd
+86;90s & 00s;Britney Spears;...Baby One More Time;https://open.spotify.com/search/Britney%20Spears%20...Baby%20One%20More%20Time;;;;Niet gecontroleerd
+87;90s & 00s;Britney Spears;Toxic;https://open.spotify.com/search/Britney%20Spears%20Toxic;;;;Niet gecontroleerd
+88;90s & 00s;Hanson;MMMBop;https://open.spotify.com/search/Hanson%20MMMBop;;;;Niet gecontroleerd
+89;90s & 00s;Oasis;Wonderwall;https://open.spotify.com/search/Oasis%20Wonderwall;;;;Niet gecontroleerd
+90;90s & 00s;Blur;Song 2;https://open.spotify.com/search/Blur%20Song%202;;;;Niet gecontroleerd
+91;90s & 00s;The Killers;Mr. Brightside;https://open.spotify.com/search/The%20Killers%20Mr.%20Brightside;;;;Niet gecontroleerd
+92;90s & 00s;The White Stripes;Seven Nation Army;https://open.spotify.com/search/The%20White%20Stripes%20Seven%20Nation%20Army;;;;Niet gecontroleerd
+93;90s & 00s;Gala;Freed from Desire;https://open.spotify.com/search/Gala%20Freed%20from%20Desire;;;;Niet gecontroleerd
+94;90s & 00s;Darude;Sandstorm;https://open.spotify.com/search/Darude%20Sandstorm;;;;Niet gecontroleerd
+95;90s & 00s;Charly Lownoise & Mental Theo;Wonderful Days;https://open.spotify.com/search/Charly%20Lownoise%20%26%20Mental%20Theo%20Wonderful%20Days;;;;Niet gecontroleerd
+96;90s & 00s;2 Unlimited;No Limit;https://open.spotify.com/search/2%20Unlimited%20No%20Limit;;;;Niet gecontroleerd
+97;90s & 00s;Haddaway;What Is Love;https://open.spotify.com/search/Haddaway%20What%20Is%20Love;;;;Niet gecontroleerd
+98;90s & 00s;Culture Beat;Mr. Vain;https://open.spotify.com/search/Culture%20Beat%20Mr.%20Vain;;;;Niet gecontroleerd
+99;90s & 00s;Snap!;Rhythm Is a Dancer;https://open.spotify.com/search/Snap%21%20Rhythm%20Is%20a%20Dancer;;;;Niet gecontroleerd
+100;90s & 00s;Vengaboys;We Like to Party! (The Vengabus);https://open.spotify.com/search/Vengaboys%20We%20Like%20to%20Party%21%20%28The%20Vengabus%29;;;;Niet gecontroleerd
+101;90s & 00s;Vengaboys;Boom, Boom, Boom, Boom!!;https://open.spotify.com/search/Vengaboys%20Boom%2C%20Boom%2C%20Boom%2C%20Boom%21%21;;;;Niet gecontroleerd
+102;90s & 00s;Aqua;Barbie Girl;https://open.spotify.com/search/Aqua%20Barbie%20Girl;;;;Niet gecontroleerd
+103;90s & 00s;Eiffel 65;Blue (Da Ba Dee);https://open.spotify.com/search/Eiffel%2065%20Blue%20%28Da%20Ba%20Dee%29;;;;Niet gecontroleerd
+104;90s & 00s;Lou Bega;Mambo No. 5;https://open.spotify.com/search/Lou%20Bega%20Mambo%20No.%205;;;;Niet gecontroleerd
+105;90s & 00s;Shania Twain;Man! I Feel Like a Woman!;https://open.spotify.com/search/Shania%20Twain%20Man%21%20I%20Feel%20Like%20a%20Woman%21;;;;Niet gecontroleerd
+106;90s & 00s;Ricky Martin;Livin' la Vida Loca;https://open.spotify.com/search/Ricky%20Martin%20Livin%27%20la%20Vida%20Loca;;;;Niet gecontroleerd
+107;90s & 00s;Shakira;Whenever, Wherever;https://open.spotify.com/search/Shakira%20Whenever%2C%20Wherever;;;;Niet gecontroleerd
+108;90s & 00s;Shakira feat. Wyclef Jean;Hips Don't Lie;https://open.spotify.com/search/Shakira%20feat.%20Wyclef%20Jean%20Hips%20Don%27t%20Lie;;;;Niet gecontroleerd
+109;90s & 00s;Outkast;Hey Ya!;https://open.spotify.com/search/Outkast%20Hey%20Ya%21;;;;Niet gecontroleerd
+110;90s & 00s;Gnarls Barkley;Crazy;https://open.spotify.com/search/Gnarls%20Barkley%20Crazy;;;;Niet gecontroleerd
+111;90s & 00s;Amy Winehouse;Rehab;https://open.spotify.com/search/Amy%20Winehouse%20Rehab;;;;Niet gecontroleerd
+112;90s & 00s;Coldplay;Viva la Vida;https://open.spotify.com/search/Coldplay%20Viva%20la%20Vida;;;;Niet gecontroleerd
+113;90s & 00s;Coldplay;Clocks;https://open.spotify.com/search/Coldplay%20Clocks;;;;Niet gecontroleerd
+114;90s & 00s;Kings of Leon;Sex on Fire;https://open.spotify.com/search/Kings%20of%20Leon%20Sex%20on%20Fire;;;;Niet gecontroleerd
+115;90s & 00s;The Black Eyed Peas;I Gotta Feeling;https://open.spotify.com/search/The%20Black%20Eyed%20Peas%20I%20Gotta%20Feeling;;;;Niet gecontroleerd
+116;90s & 00s;Lady Gaga;Poker Face;https://open.spotify.com/search/Lady%20Gaga%20Poker%20Face;;;;Niet gecontroleerd
+117;90s & 00s;Katy Perry;I Kissed a Girl;https://open.spotify.com/search/Katy%20Perry%20I%20Kissed%20a%20Girl;;;;Niet gecontroleerd
+118;90s & 00s;P!nk;So What;https://open.spotify.com/search/P%21nk%20So%20What;;;;Niet gecontroleerd
+119;90s & 00s;Nirvana;Smells Like Teen Spirit;https://open.spotify.com/search/Nirvana%20Smells%20Like%20Teen%20Spirit;;;;Niet gecontroleerd
+120;90s & 00s;Green Day;Basket Case;https://open.spotify.com/search/Green%20Day%20Basket%20Case;;;;Niet gecontroleerd
+121;2010–nu;Adele;Rolling in the Deep;https://open.spotify.com/search/Adele%20Rolling%20in%20the%20Deep;;;;Niet gecontroleerd
+122;2010–nu;Adele;Someone Like You;https://open.spotify.com/search/Adele%20Someone%20Like%20You;;;;Niet gecontroleerd
+123;2010–nu;Avicii;Wake Me Up;https://open.spotify.com/search/Avicii%20Wake%20Me%20Up;;;;Niet gecontroleerd
+124;2010–nu;Avicii;Levels;https://open.spotify.com/search/Avicii%20Levels;;;;Niet gecontroleerd
+125;2010–nu;Avicii;Hey Brother;https://open.spotify.com/search/Avicii%20Hey%20Brother;;;;Niet gecontroleerd
+126;2010–nu;Pharrell Williams;Happy;https://open.spotify.com/search/Pharrell%20Williams%20Happy;;;;Niet gecontroleerd
+127;2010–nu;Mark Ronson feat. Bruno Mars;Uptown Funk;https://open.spotify.com/search/Mark%20Ronson%20feat.%20Bruno%20Mars%20Uptown%20Funk;;;;Niet gecontroleerd
+128;2010–nu;Bruno Mars;Locked Out of Heaven;https://open.spotify.com/search/Bruno%20Mars%20Locked%20Out%20of%20Heaven;;;;Niet gecontroleerd
+129;2010–nu;Daft Punk feat. Pharrell Williams;Get Lucky;https://open.spotify.com/search/Daft%20Punk%20feat.%20Pharrell%20Williams%20Get%20Lucky;;;;Niet gecontroleerd
+130;2010–nu;Taylor Swift;Shake It Off;https://open.spotify.com/search/Taylor%20Swift%20Shake%20It%20Off;;;;Niet gecontroleerd
+131;2010–nu;Taylor Swift;Cruel Summer;https://open.spotify.com/search/Taylor%20Swift%20Cruel%20Summer;;;;Niet gecontroleerd
+132;2010–nu;Katy Perry;Roar;https://open.spotify.com/search/Katy%20Perry%20Roar;;;;Niet gecontroleerd
+133;2010–nu;Sia;Chandelier;https://open.spotify.com/search/Sia%20Chandelier;;;;Niet gecontroleerd
+134;2010–nu;Ed Sheeran;Shape of You;https://open.spotify.com/search/Ed%20Sheeran%20Shape%20of%20You;;;;Niet gecontroleerd
+135;2010–nu;Ed Sheeran;Perfect;https://open.spotify.com/search/Ed%20Sheeran%20Perfect;;;;Niet gecontroleerd
+136;2010–nu;The Weeknd;Blinding Lights;https://open.spotify.com/search/The%20Weeknd%20Blinding%20Lights;;;;Niet gecontroleerd
+137;2010–nu;Dua Lipa;Don't Start Now;https://open.spotify.com/search/Dua%20Lipa%20Don%27t%20Start%20Now;;;;Niet gecontroleerd
+138;2010–nu;Dua Lipa;Levitating;https://open.spotify.com/search/Dua%20Lipa%20Levitating;;;;Niet gecontroleerd
+139;2010–nu;Harry Styles;As It Was;https://open.spotify.com/search/Harry%20Styles%20As%20It%20Was;;;;Niet gecontroleerd
+140;2010–nu;Miley Cyrus;Flowers;https://open.spotify.com/search/Miley%20Cyrus%20Flowers;;;;Niet gecontroleerd
+141;2010–nu;Miley Cyrus;Wrecking Ball;https://open.spotify.com/search/Miley%20Cyrus%20Wrecking%20Ball;;;;Niet gecontroleerd
+142;2010–nu;Imagine Dragons;Believer;https://open.spotify.com/search/Imagine%20Dragons%20Believer;;;;Niet gecontroleerd
+143;2010–nu;OneRepublic;Counting Stars;https://open.spotify.com/search/OneRepublic%20Counting%20Stars;;;;Niet gecontroleerd
+144;2010–nu;Walk the Moon;Shut Up and Dance;https://open.spotify.com/search/Walk%20the%20Moon%20Shut%20Up%20and%20Dance;;;;Niet gecontroleerd
+145;2010–nu;George Ezra;Shotgun;https://open.spotify.com/search/George%20Ezra%20Shotgun;;;;Niet gecontroleerd
+146;2010–nu;Lewis Capaldi;Someone You Loved;https://open.spotify.com/search/Lewis%20Capaldi%20Someone%20You%20Loved;;;;Niet gecontroleerd
+147;2010–nu;Justin Timberlake;CAN'T STOP THE FEELING!;https://open.spotify.com/search/Justin%20Timberlake%20CAN%27T%20STOP%20THE%20FEELING%21;;;;Niet gecontroleerd
+148;2010–nu;Benson Boone;Beautiful Things;https://open.spotify.com/search/Benson%20Boone%20Beautiful%20Things;;;;Niet gecontroleerd
+149;2010–nu;Sabrina Carpenter;Espresso;https://open.spotify.com/search/Sabrina%20Carpenter%20Espresso;;;;Niet gecontroleerd
+150;2010–nu;Chappell Roan;Pink Pony Club;https://open.spotify.com/search/Chappell%20Roan%20Pink%20Pony%20Club;;;;Niet gecontroleerd
+151;Feest & fout;Snollebollekes;Links Rechts;https://open.spotify.com/search/Snollebollekes%20Links%20Rechts;;;;Niet gecontroleerd
+152;Feest & fout;Snollebollekes;Vrouwkes;https://open.spotify.com/search/Snollebollekes%20Vrouwkes;;;;Niet gecontroleerd
+153;Feest & fout;Jody Bernal;Que Si, Que No;https://open.spotify.com/search/Jody%20Bernal%20Que%20Si%2C%20Que%20No;;;;Niet gecontroleerd
+154;Feest & fout;Gebroeders Ko;Toeter op m'n waterscooter;https://open.spotify.com/search/Gebroeders%20Ko%20Toeter%20op%20m%27n%20waterscooter;;;;Niet gecontroleerd
+155;Feest & fout;Lawineboys;Sex met die kale;https://open.spotify.com/search/Lawineboys%20Sex%20met%20die%20kale;;;;Niet gecontroleerd
+156;Feest & fout;Django Wagner;Kali;https://open.spotify.com/search/Django%20Wagner%20Kali;;;;Niet gecontroleerd
+157;Feest & fout;Wolter Kroes;Viva Hollandia;https://open.spotify.com/search/Wolter%20Kroes%20Viva%20Hollandia;;;;Niet gecontroleerd
+158;Feest & fout;Jan Smit;Als de morgen is gekomen;https://open.spotify.com/search/Jan%20Smit%20Als%20de%20morgen%20is%20gekomen;;;;Niet gecontroleerd
+159;Feest & fout;Gerard Joling;Maak me gek;https://open.spotify.com/search/Gerard%20Joling%20Maak%20me%20gek;;;;Niet gecontroleerd
+160;Feest & fout;René Froger;Alles kan een mens gelukkig maken;https://open.spotify.com/search/Ren%C3%A9%20Froger%20Alles%20kan%20een%20mens%20gelukkig%20maken;;;;Niet gecontroleerd
+161;Feest & fout;De Toppers;Shine;https://open.spotify.com/search/De%20Toppers%20Shine;;;;Niet gecontroleerd
+162;Feest & fout;Pater Moeskroen;Roodkapje;https://open.spotify.com/search/Pater%20Moeskroen%20Roodkapje;;;;Niet gecontroleerd
+163;Feest & fout;Feestteam;Let It Be;https://open.spotify.com/search/Feestteam%20Let%20It%20Be;;;;Niet gecontroleerd
+164;Feest & fout;Stef Ekkel & René Karst;Liever te dik in de kist;https://open.spotify.com/search/Stef%20Ekkel%20%26%20Ren%C3%A9%20Karst%20Liever%20te%20dik%20in%20de%20kist;;;;Niet gecontroleerd
+165;Feest & fout;René Karst;Atje voor de sfeer;https://open.spotify.com/search/Ren%C3%A9%20Karst%20Atje%20voor%20de%20sfeer;;;;Niet gecontroleerd
+166;Feest & fout;Dolly Parton;9 to 5;https://open.spotify.com/search/Dolly%20Parton%209%20to%205;;;;Niet gecontroleerd
+167;Feest & fout;Los del Río;Macarena;https://open.spotify.com/search/Los%20del%20R%C3%ADo%20Macarena;;;;Niet gecontroleerd
+168;Feest & fout;Las Ketchup;The Ketchup Song (Aserejé);https://open.spotify.com/search/Las%20Ketchup%20The%20Ketchup%20Song%20%28Aserej%C3%A9%29;;;;Niet gecontroleerd
+169;Feest & fout;Rednex;Cotton Eye Joe;https://open.spotify.com/search/Rednex%20Cotton%20Eye%20Joe;;;;Niet gecontroleerd
+170;Feest & fout;DJ Ötzi;Hey Baby (Uhh, Ahh);https://open.spotify.com/search/DJ%20%C3%96tzi%20Hey%20Baby%20%28Uhh%2C%20Ahh%29;;;;Niet gecontroleerd
+171;Feest & fout;Marianne Rosenberg;Er gehört zu mir;https://open.spotify.com/search/Marianne%20Rosenberg%20Er%20geh%C3%B6rt%20zu%20mir;;;;Niet gecontroleerd
+172;Feest & fout;Matthias Reim;Verdammt, ich lieb' dich;https://open.spotify.com/search/Matthias%20Reim%20Verdammt%2C%20ich%20lieb%27%20dich;;;;Niet gecontroleerd
+173;Feest & fout;Peter Wackel;Joana;https://open.spotify.com/search/Peter%20Wackel%20Joana;;;;Niet gecontroleerd
+174;Feest & fout;Helene Fischer;Atemlos durch die Nacht;https://open.spotify.com/search/Helene%20Fischer%20Atemlos%20durch%20die%20Nacht;;;;Niet gecontroleerd
+175;Feest & fout;Mickie Krause;Schatzi schenk mir ein Foto;https://open.spotify.com/search/Mickie%20Krause%20Schatzi%20schenk%20mir%20ein%20Foto;;;;Niet gecontroleerd
+176;Feest & fout;Gigi D'Agostino;L'Amour Toujours;https://open.spotify.com/search/Gigi%20D%27Agostino%20L%27Amour%20Toujours;;;;Niet gecontroleerd
+177;Feest & fout;DJ Paul Elstak;Rainbow in the Sky;https://open.spotify.com/search/DJ%20Paul%20Elstak%20Rainbow%20in%20the%20Sky;;;;Niet gecontroleerd
+178;Feest & fout;Party Animals;Have You Ever Been Mellow;https://open.spotify.com/search/Party%20Animals%20Have%20You%20Ever%20Been%20Mellow;;;;Niet gecontroleerd
+179;Feest & fout;Hermes House Band;I Will Survive;https://open.spotify.com/search/Hermes%20House%20Band%20I%20Will%20Survive;;;;Niet gecontroleerd
+180;Feest & fout;Günther & The Sunshine Girls;Ding Dong Song;https://open.spotify.com/search/G%C3%BCnther%20%26%20The%20Sunshine%20Girls%20Ding%20Dong%20Song;;;;Niet gecontroleerd
+181;Kerst;Wham!;Last Christmas;https://open.spotify.com/search/Wham%21%20Last%20Christmas;;;;Niet gecontroleerd
+182;Kerst;Mariah Carey;All I Want for Christmas Is You;https://open.spotify.com/search/Mariah%20Carey%20All%20I%20Want%20for%20Christmas%20Is%20You;;;;Niet gecontroleerd
+183;Kerst;Chris Rea;Driving Home for Christmas;https://open.spotify.com/search/Chris%20Rea%20Driving%20Home%20for%20Christmas;;;;Niet gecontroleerd
+184;Kerst;Band Aid;Do They Know It's Christmas?;https://open.spotify.com/search/Band%20Aid%20Do%20They%20Know%20It%27s%20Christmas%3F;;;;Niet gecontroleerd
+185;Kerst;Slade;Merry Xmas Everybody;https://open.spotify.com/search/Slade%20Merry%20Xmas%20Everybody;;;;Niet gecontroleerd
+186;Kerst;José Feliciano;Feliz Navidad;https://open.spotify.com/search/Jos%C3%A9%20Feliciano%20Feliz%20Navidad;;;;Niet gecontroleerd
+187;Kerst;Bobby Helms;Jingle Bell Rock;https://open.spotify.com/search/Bobby%20Helms%20Jingle%20Bell%20Rock;;;;Niet gecontroleerd
+188;Kerst;Brenda Lee;Rockin' Around the Christmas Tree;https://open.spotify.com/search/Brenda%20Lee%20Rockin%27%20Around%20the%20Christmas%20Tree;;;;Niet gecontroleerd
+189;Kerst;Andy Williams;It's the Most Wonderful Time of the Year;https://open.spotify.com/search/Andy%20Williams%20It%27s%20the%20Most%20Wonderful%20Time%20of%20the%20Year;;;;Niet gecontroleerd
+190;Kerst;Bing Crosby;White Christmas;https://open.spotify.com/search/Bing%20Crosby%20White%20Christmas;;;;Niet gecontroleerd
+191;Kerst;John Lennon & Yoko Ono;Happy Xmas (War Is Over);https://open.spotify.com/search/John%20Lennon%20%26%20Yoko%20Ono%20Happy%20Xmas%20%28War%20Is%20Over%29;;;;Niet gecontroleerd
+192;Kerst;Paul McCartney;Wonderful Christmastime;https://open.spotify.com/search/Paul%20McCartney%20Wonderful%20Christmastime;;;;Niet gecontroleerd
+193;Kerst;Shakin' Stevens;Merry Christmas Everyone;https://open.spotify.com/search/Shakin%27%20Stevens%20Merry%20Christmas%20Everyone;;;;Niet gecontroleerd
+194;Kerst;Elton John;Step into Christmas;https://open.spotify.com/search/Elton%20John%20Step%20into%20Christmas;;;;Niet gecontroleerd
+195;Kerst;Michael Bublé;It's Beginning to Look a Lot Like Christmas;https://open.spotify.com/search/Michael%20Bubl%C3%A9%20It%27s%20Beginning%20to%20Look%20a%20Lot%20Like%20Christmas;;;;Niet gecontroleerd
+196;Kerst;Kelly Clarkson;Underneath the Tree;https://open.spotify.com/search/Kelly%20Clarkson%20Underneath%20the%20Tree;;;;Niet gecontroleerd
+197;Kerst;Ariana Grande;Santa Tell Me;https://open.spotify.com/search/Ariana%20Grande%20Santa%20Tell%20Me;;;;Niet gecontroleerd
+198;Kerst;Sia;Snowman;https://open.spotify.com/search/Sia%20Snowman;;;;Niet gecontroleerd
+199;Kerst;Train;Shake Up Christmas;https://open.spotify.com/search/Train%20Shake%20Up%20Christmas;;;;Niet gecontroleerd
+200;Kerst;Queen;Thank God It's Christmas;https://open.spotify.com/search/Queen%20Thank%20God%20It%27s%20Christmas;;;;Niet gecontroleerd
+201;Kerst;The Pogues feat. Kirsty MacColl;Fairytale of New York;https://open.spotify.com/search/The%20Pogues%20feat.%20Kirsty%20MacColl%20Fairytale%20of%20New%20York;;;;Niet gecontroleerd
+202;Kerst;Mud;Lonely This Christmas;https://open.spotify.com/search/Mud%20Lonely%20This%20Christmas;;;;Niet gecontroleerd
+203;Kerst;Darlene Love;Christmas (Baby Please Come Home);https://open.spotify.com/search/Darlene%20Love%20Christmas%20%28Baby%20Please%20Come%20Home%29;;;;Niet gecontroleerd
+204;Kerst;The Ronettes;Sleigh Ride;https://open.spotify.com/search/The%20Ronettes%20Sleigh%20Ride;;;;Niet gecontroleerd
+205;Piratenhits / Geheime Zender;Paladijns;Jouw Liefste Wens;https://open.spotify.com/search/Paladijns%20Jouw%20Liefste%20Wens;;;;Niet gecontroleerd
+206;Piratenhits / Geheime Zender;The Classics;Ashes & Diamonds;https://open.spotify.com/search/The%20Classics%20Ashes%20%26%20Diamonds;;;;Niet gecontroleerd
+207;Piratenhits / Geheime Zender;Het Radi Ensemble;'n Lentenacht;https://open.spotify.com/search/Het%20Radi%20Ensemble%20%27n%20Lentenacht;;;;Niet gecontroleerd
+208;Piratenhits / Geheime Zender;Siska & De Rainaldo's;De Zilveren Ster;https://open.spotify.com/search/Siska%20%26%20De%20Rainaldo%27s%20De%20Zilveren%20Ster;;;;Niet gecontroleerd
+209;Piratenhits / Geheime Zender;The Sunstreams;Duizend Mijlen;https://open.spotify.com/search/The%20Sunstreams%20Duizend%20Mijlen;;;;Niet gecontroleerd
+210;Piratenhits / Geheime Zender;Sanne;Welterusten;https://open.spotify.com/search/Sanne%20Welterusten;;;;Niet gecontroleerd
+211;Piratenhits / Geheime Zender;Corry Van Niel;Ons Verschil;https://open.spotify.com/search/Corry%20Van%20Niel%20Ons%20Verschil;;;;Niet gecontroleerd
+212;Piratenhits / Geheime Zender;The Sparkings;Kleine Muis;https://open.spotify.com/search/The%20Sparkings%20Kleine%20Muis;;;;Niet gecontroleerd
+213;Piratenhits / Geheime Zender;De Tijdbrekers;Rosemarie;https://open.spotify.com/search/De%20Tijdbrekers%20Rosemarie;;;;Niet gecontroleerd
+214;Piratenhits / Geheime Zender;Het Radi Ensemble;Bruidsklokken Luiden;https://open.spotify.com/search/Het%20Radi%20Ensemble%20Bruidsklokken%20Luiden;;;;Niet gecontroleerd
+215;Piratenhits / Geheime Zender;Quintus;De Grote Race;https://open.spotify.com/search/Quintus%20De%20Grote%20Race;;;;Niet gecontroleerd
+216;Piratenhits / Geheime Zender;Johnny Cash;Cat's In The Cradle;https://open.spotify.com/search/Johnny%20Cash%20Cat%27s%20In%20The%20Cradle;;;;Niet gecontroleerd
+217;Piratenhits / Geheime Zender;The Cats;Scarlet Ribbons;https://open.spotify.com/search/The%20Cats%20Scarlet%20Ribbons;;;;Niet gecontroleerd
+218;Piratenhits / Geheime Zender;The Sunstreams;Huil Maar Niet Om Mij;https://open.spotify.com/search/The%20Sunstreams%20Huil%20Maar%20Niet%20Om%20Mij;;;;Niet gecontroleerd
+219;Piratenhits / Geheime Zender;Normaal;Achter Wolken;https://open.spotify.com/search/Normaal%20Achter%20Wolken;;;;Niet gecontroleerd
+220;Piratenhits / Geheime Zender;Josje;Zilveren Vogel;https://open.spotify.com/search/Josje%20Zilveren%20Vogel;;;;Niet gecontroleerd
+221;Piratenhits / Geheime Zender;The Mozam Skiffle Group;'t Stalen Monster;https://open.spotify.com/search/The%20Mozam%20Skiffle%20Group%20%27t%20Stalen%20Monster;;;;Niet gecontroleerd
+222;Piratenhits / Geheime Zender;De Four Tak;Kus Me Voor De Laatste Keer;https://open.spotify.com/search/De%20Four%20Tak%20Kus%20Me%20Voor%20De%20Laatste%20Keer;;;;Niet gecontroleerd
+223;Piratenhits / Geheime Zender;Ede Staal;Life Is More Than A Song;https://open.spotify.com/search/Ede%20Staal%20Life%20Is%20More%20Than%20A%20Song;;;;Niet gecontroleerd
+224;Piratenhits / Geheime Zender;Armand;Vrijheid;https://open.spotify.com/search/Armand%20Vrijheid;;;;Niet gecontroleerd
+225;Piratenhits / Geheime Zender;Silvertop;Oh Als Je Bij Me Bent;https://open.spotify.com/search/Silvertop%20Oh%20Als%20Je%20Bij%20Me%20Bent;;;;Niet gecontroleerd
+226;Piratenhits / Geheime Zender;Harm Wierstra;Het Jochie;https://open.spotify.com/search/Harm%20Wierstra%20Het%20Jochie;;;;Niet gecontroleerd
+227;Piratenhits / Geheime Zender;Henk Wijngaard;De Vlam Is Gedoofd;https://open.spotify.com/search/Henk%20Wijngaard%20De%20Vlam%20Is%20Gedoofd;;;;Niet gecontroleerd
+228;Piratenhits / Geheime Zender;The Sunstreams;Afscheidsbrief;https://open.spotify.com/search/The%20Sunstreams%20Afscheidsbrief;;;;Niet gecontroleerd
+229;Piratenhits / Geheime Zender;Geschwister Messner;Bohmischer Traum;https://open.spotify.com/search/Geschwister%20Messner%20Bohmischer%20Traum;;;;Niet gecontroleerd
+230;Piratenhits / Geheime Zender;Wilma;Zou Het Erg Zijn Lieve Opa;https://open.spotify.com/search/Wilma%20Zou%20Het%20Erg%20Zijn%20Lieve%20Opa;;;;Niet gecontroleerd
+231;Piratenhits / Geheime Zender;Het Radi Ensemble;Eenzame Uren;https://open.spotify.com/search/Het%20Radi%20Ensemble%20Eenzame%20Uren;;;;Niet gecontroleerd
+232;Piratenhits / Geheime Zender;De Four Tak;Je Bent Veel Te Vroeg;https://open.spotify.com/search/De%20Four%20Tak%20Je%20Bent%20Veel%20Te%20Vroeg;;;;Niet gecontroleerd
+233;Piratenhits / Geheime Zender;The Cats;We Should Be Together;https://open.spotify.com/search/The%20Cats%20We%20Should%20Be%20Together;;;;Niet gecontroleerd
+234;Piratenhits / Geheime Zender;Dimitri Van Toren;Er Staren Steeds Meer Mensen Naar De Hemel;https://open.spotify.com/search/Dimitri%20Van%20Toren%20Er%20Staren%20Steeds%20Meer%20Mensen%20Naar%20De%20Hemel;;;;Niet gecontroleerd
+235;Piratenhits / Geheime Zender;Vader Abraham;In De C Klasse;https://open.spotify.com/search/Vader%20Abraham%20In%20De%20C%20Klasse;;;;Niet gecontroleerd
+236;Piratenhits / Geheime Zender;Karst & Company;Samen Zeilen;https://open.spotify.com/search/Karst%20%26%20Company%20Samen%20Zeilen;;;;Niet gecontroleerd
+237;Piratenhits / Geheime Zender;Normaal;Weekend;https://open.spotify.com/search/Normaal%20Weekend;;;;Niet gecontroleerd
+238;Piratenhits / Geheime Zender;Normaal;Ballade Van Een Muzikant;https://open.spotify.com/search/Normaal%20Ballade%20Van%20Een%20Muzikant;;;;Niet gecontroleerd
+239;Piratenhits / Geheime Zender;Johnny Kendall;Camouflage;https://open.spotify.com/search/Johnny%20Kendall%20Camouflage;;;;Niet gecontroleerd
+240;Piratenhits / Geheime Zender;The Walkers;There's No More Corn On The Brasos;https://open.spotify.com/search/The%20Walkers%20There%27s%20No%20More%20Corn%20On%20The%20Brasos;;;;Niet gecontroleerd
+241;Piratenhits / Geheime Zender;Alias Berger;Rocky Mountain Music;https://open.spotify.com/search/Alias%20Berger%20Rocky%20Mountain%20Music;;;;Niet gecontroleerd
+242;Piratenhits / Geheime Zender;Pussycat;Georgie;https://open.spotify.com/search/Pussycat%20Georgie;;;;Niet gecontroleerd
+243;Piratenhits / Geheime Zender;De Heikrekels;Oh Anita;https://open.spotify.com/search/De%20Heikrekels%20Oh%20Anita;;;;Niet gecontroleerd
+244;Piratenhits / Geheime Zender;De Teddy Boys;Kleine Rosa;https://open.spotify.com/search/De%20Teddy%20Boys%20Kleine%20Rosa;;;;Niet gecontroleerd
+245;Piratenhits / Geheime Zender;De Evening Stars;De Cowboys Van De Rio Grande;https://open.spotify.com/search/De%20Evening%20Stars%20De%20Cowboys%20Van%20De%20Rio%20Grande;;;;Niet gecontroleerd
+246;Piratenhits / Geheime Zender;De Tornado's;Ik Hou Je Vast;https://open.spotify.com/search/De%20Tornado%27s%20Ik%20Hou%20Je%20Vast;;;;Niet gecontroleerd
+247;Piratenhits / Geheime Zender;The Sunstreams;Ik Hou Nog Steeds Van Jou;https://open.spotify.com/search/The%20Sunstreams%20Ik%20Hou%20Nog%20Steeds%20Van%20Jou;;;;Niet gecontroleerd
+248;Piratenhits / Geheime Zender;Duo Wim & Henk;Een Vreemd Adres;https://open.spotify.com/search/Duo%20Wim%20%26%20Henk%20Een%20Vreemd%20Adres;;;;Niet gecontroleerd
+249;Piratenhits / Geheime Zender;Emile Hartkamp;Wat Over Blijft Zijn Tranen;https://open.spotify.com/search/Emile%20Hartkamp%20Wat%20Over%20Blijft%20Zijn%20Tranen;;;;Niet gecontroleerd
+250;Piratenhits / Geheime Zender;Gaby;Bye Bye Bis Morgen;https://open.spotify.com/search/Gaby%20Bye%20Bye%20Bis%20Morgen;;;;Niet gecontroleerd
+251;Piratenhits / Geheime Zender;Carola Britten;Alle Reden Von Liebe;https://open.spotify.com/search/Carola%20Britten%20Alle%20Reden%20Von%20Liebe;;;;Niet gecontroleerd
+252;Piratenhits / Geheime Zender;De Four Tak;Duizend Bloemen;https://open.spotify.com/search/De%20Four%20Tak%20Duizend%20Bloemen;;;;Niet gecontroleerd
+253;Piratenhits / Geheime Zender;Hepie;Heimwee;https://open.spotify.com/search/Hepie%20Heimwee;;;;Niet gecontroleerd
+254;Piratenhits / Geheime Zender;Henk Wijngaard;18 Wielen;https://open.spotify.com/search/Henk%20Wijngaard%2018%20Wielen;;;;Niet gecontroleerd
+255;Piratenhits / Geheime Zender;Anna Lena;Fällt Es Dir So Leicht;https://open.spotify.com/search/Anna%20Lena%20F%C3%A4llt%20Es%20Dir%20So%20Leicht;;;;Niet gecontroleerd
+256;Piratenhits / Geheime Zender;Con Amour;Je Bent Zo Veranderd;https://open.spotify.com/search/Con%20Amour%20Je%20Bent%20Zo%20Veranderd;;;;Niet gecontroleerd
+257;Piratenhits / Geheime Zender;Duo Onbekend;Liefste Schat;https://open.spotify.com/search/Duo%20Onbekend%20Liefste%20Schat;;;;Niet gecontroleerd
+258;Piratenhits / Geheime Zender;Herman Lippinkhof;Mario De Muzikant;https://open.spotify.com/search/Herman%20Lippinkhof%20Mario%20De%20Muzikant;;;;Niet gecontroleerd
+259;Piratenhits / Geheime Zender;De Triola's;Ellert & Brammert;https://open.spotify.com/search/De%20Triola%27s%20Ellert%20%26%20Brammert;;;;Niet gecontroleerd
+260;Piratenhits / Geheime Zender;The Sparkings;Zeven Dagen Lang;https://open.spotify.com/search/The%20Sparkings%20Zeven%20Dagen%20Lang;;;;Niet gecontroleerd
+261;Piratenhits / Geheime Zender;Wipe Outs;Zonder Jou;https://open.spotify.com/search/Wipe%20Outs%20Zonder%20Jou;;;;Niet gecontroleerd
+262;Piratenhits / Geheime Zender;Het Radi Ensemble;Roza Linda;https://open.spotify.com/search/Het%20Radi%20Ensemble%20Roza%20Linda;;;;Niet gecontroleerd
+263;Piratenhits / Geheime Zender;Orion Combo;Marianne;https://open.spotify.com/search/Orion%20Combo%20Marianne;;;;Niet gecontroleerd
+264;Piratenhits / Geheime Zender;Normaal;De Boer Dat Is De Keerl;https://open.spotify.com/search/Normaal%20De%20Boer%20Dat%20Is%20De%20Keerl;;;;Niet gecontroleerd
+265;Piratenhits / Geheime Zender;Canyon;Praat Me Niet Van Liefde;https://open.spotify.com/search/Canyon%20Praat%20Me%20Niet%20Van%20Liefde;;;;Niet gecontroleerd
+266;Piratenhits / Geheime Zender;De Klokkenstoelers;Reis Naar Het Geluk;https://open.spotify.com/search/De%20Klokkenstoelers%20Reis%20Naar%20Het%20Geluk;;;;Niet gecontroleerd
+267;Piratenhits / Geheime Zender;Left Side;Welcome To My House;https://open.spotify.com/search/Left%20Side%20Welcome%20To%20My%20House;;;;Niet gecontroleerd
+268;Piratenhits / Geheime Zender;Tina Trucker;Bl-80-hb;https://open.spotify.com/search/Tina%20Trucker%20Bl-80-hb;;;;Niet gecontroleerd
+269;Piratenhits / Geheime Zender;Thomas Berge;Ik Wil Alleen Maar Vrede;https://open.spotify.com/search/Thomas%20Berge%20Ik%20Wil%20Alleen%20Maar%20Vrede;;;;Niet gecontroleerd
+270;Piratenhits / Geheime Zender;The Rapsodie's;Die Kleine Merel;https://open.spotify.com/search/The%20Rapsodie%27s%20Die%20Kleine%20Merel;;;;Niet gecontroleerd
+271;Piratenhits / Geheime Zender;Queen;39;https://open.spotify.com/search/Queen%2039;;;;Niet gecontroleerd
+272;Piratenhits / Geheime Zender;Dynacords;Wil Het Jou Wel Leren;https://open.spotify.com/search/Dynacords%20Wil%20Het%20Jou%20Wel%20Leren;;;;Niet gecontroleerd
+273;Piratenhits / Geheime Zender;Gerard Schoonebeek;De Lafaard Van De Stad;https://open.spotify.com/search/Gerard%20Schoonebeek%20De%20Lafaard%20Van%20De%20Stad;;;;Niet gecontroleerd
+274;Piratenhits / Geheime Zender;De Rodeo's;Zon & Maan;https://open.spotify.com/search/De%20Rodeo%27s%20Zon%20%26%20Maan;;;;Niet gecontroleerd
+275;Piratenhits / Geheime Zender;Highway;Droom;https://open.spotify.com/search/Highway%20Droom;;;;Niet gecontroleerd
+276;Piratenhits / Geheime Zender;Boudewijn De Groot;Welterusten Mijnheer De President;https://open.spotify.com/search/Boudewijn%20De%20Groot%20Welterusten%20Mijnheer%20De%20President;;;;Niet gecontroleerd
+277;Piratenhits / Geheime Zender;De Tijdbrekers;De Rok Van Netje;https://open.spotify.com/search/De%20Tijdbrekers%20De%20Rok%20Van%20Netje;;;;Niet gecontroleerd
+278;Piratenhits / Geheime Zender;The Sunstreams;De Foto;https://open.spotify.com/search/The%20Sunstreams%20De%20Foto;;;;Niet gecontroleerd
+279;Piratenhits / Geheime Zender;De Four Tak;Rosemaria;https://open.spotify.com/search/De%20Four%20Tak%20Rosemaria;;;;Niet gecontroleerd
+280;Piratenhits / Geheime Zender;Mavericks;Dance The Night Away;https://open.spotify.com/search/Mavericks%20Dance%20The%20Night%20Away;;;;Niet gecontroleerd
+281;Piratenhits / Geheime Zender;De Teddy Boys;Ik Gaf Je Bloemen;https://open.spotify.com/search/De%20Teddy%20Boys%20Ik%20Gaf%20Je%20Bloemen;;;;Niet gecontroleerd
+282;Piratenhits / Geheime Zender;Die Paldauer;Auch In Der Taiga Bluhen Rosen;https://open.spotify.com/search/Die%20Paldauer%20Auch%20In%20Der%20Taiga%20Bluhen%20Rosen;;;;Niet gecontroleerd
+283;Piratenhits / Geheime Zender;The Blue Nights;Rosaline;https://open.spotify.com/search/The%20Blue%20Nights%20Rosaline;;;;Niet gecontroleerd
+284;Piratenhits / Geheime Zender;Henk Wijngaard;Jou Flat;https://open.spotify.com/search/Henk%20Wijngaard%20Jou%20Flat;;;;Niet gecontroleerd
+285;Piratenhits / Geheime Zender;Tanja Jonak;Rote Sonne In Der Nacht;https://open.spotify.com/search/Tanja%20Jonak%20Rote%20Sonne%20In%20Der%20Nacht;;;;Niet gecontroleerd
+286;Piratenhits / Geheime Zender;Alex Meixner;Radio Olympia Polka;https://open.spotify.com/search/Alex%20Meixner%20Radio%20Olympia%20Polka;;;;Niet gecontroleerd
+287;Piratenhits / Geheime Zender;Tina York;Das Haus Am Meer;https://open.spotify.com/search/Tina%20York%20Das%20Haus%20Am%20Meer;;;;Niet gecontroleerd
+288;Piratenhits / Geheime Zender;Paladijns;Marion;https://open.spotify.com/search/Paladijns%20Marion;;;;Niet gecontroleerd
+289;Piratenhits / Geheime Zender;The Cats;Lea;https://open.spotify.com/search/The%20Cats%20Lea;;;;Niet gecontroleerd
+290;Piratenhits / Geheime Zender;Jessie;Als Een Vogel Zo Vrij;https://open.spotify.com/search/Jessie%20Als%20Een%20Vogel%20Zo%20Vrij;;;;Niet gecontroleerd
+291;Piratenhits / Geheime Zender;Ricky Clair;Bij De Acrapolis;https://open.spotify.com/search/Ricky%20Clair%20Bij%20De%20Acrapolis;;;;Niet gecontroleerd
+292;Piratenhits / Geheime Zender;Peggy;De Ware Man;https://open.spotify.com/search/Peggy%20De%20Ware%20Man;;;;Niet gecontroleerd
+293;Piratenhits / Geheime Zender;Sandy Van Ry;Ob Ich Einfach Mit Dem Regenbogen Geh';https://open.spotify.com/search/Sandy%20Van%20Ry%20Ob%20Ich%20Einfach%20Mit%20Dem%20Regenbogen%20Geh%27;;;;Niet gecontroleerd
+294;Piratenhits / Geheime Zender;Dana Winner;De Oude Man & De Zee;https://open.spotify.com/search/Dana%20Winner%20De%20Oude%20Man%20%26%20De%20Zee;;;;Niet gecontroleerd
+295;Piratenhits / Geheime Zender;De Muiters;Me & Bobby Megee;https://open.spotify.com/search/De%20Muiters%20Me%20%26%20Bobby%20Megee;;;;Niet gecontroleerd
+296;Piratenhits / Geheime Zender;Lowland Trio;Kleine Vogel;https://open.spotify.com/search/Lowland%20Trio%20Kleine%20Vogel;;;;Niet gecontroleerd
+297;Piratenhits / Geheime Zender;Suzie;Der Alte Zauber;https://open.spotify.com/search/Suzie%20Der%20Alte%20Zauber;;;;Niet gecontroleerd
+298;Piratenhits / Geheime Zender;The Sunstreams;Mijn Allerbeste Vriend;https://open.spotify.com/search/The%20Sunstreams%20Mijn%20Allerbeste%20Vriend;;;;Niet gecontroleerd
+299;Piratenhits / Geheime Zender;Dennie Christian;Auto Kino;https://open.spotify.com/search/Dennie%20Christian%20Auto%20Kino;;;;Niet gecontroleerd
+300;Piratenhits / Geheime Zender;Maren;Mein Schatz Dein Platz Is Neben Mir;https://open.spotify.com/search/Maren%20Mein%20Schatz%20Dein%20Platz%20Is%20Neben%20Mir;;;;Niet gecontroleerd
+301;Piratenhits / Geheime Zender;Die Crazy Girls;Lass Dir Zeit;https://open.spotify.com/search/Die%20Crazy%20Girls%20Lass%20Dir%20Zeit;;;;Niet gecontroleerd
+302;Piratenhits / Geheime Zender;De Four Tak;Op De Tandem;https://open.spotify.com/search/De%20Four%20Tak%20Op%20De%20Tandem;;;;Niet gecontroleerd
+303;Piratenhits / Geheime Zender;The Merry Boys;Beste Bill;https://open.spotify.com/search/The%20Merry%20Boys%20Beste%20Bill;;;;Niet gecontroleerd
+304;Piratenhits / Geheime Zender;Bruce Springsteen;I'm Goin' Down;https://open.spotify.com/search/Bruce%20Springsteen%20I%27m%20Goin%27%20Down;;;;Niet gecontroleerd
+305;Hollands;Guus Meeuwis;Per spoor (Kedeng kedeng);https://open.spotify.com/search/Guus%20Meeuwis%20Per%20spoor%20%28Kedeng%20kedeng%29;;;;Niet gecontroleerd
+306;Hollands;Guus Meeuwis;Geef mij je angst;https://open.spotify.com/search/Guus%20Meeuwis%20Geef%20mij%20je%20angst;;;;Niet gecontroleerd
+307;Hollands;Guus Meeuwis;Tranen gelachen;https://open.spotify.com/search/Guus%20Meeuwis%20Tranen%20gelachen;;;;Niet gecontroleerd
+308;Hollands;Guus Meeuwis;Proosten;https://open.spotify.com/search/Guus%20Meeuwis%20Proosten;;;;Niet gecontroleerd
+309;Hollands;André Hazes;Kleine jongen;https://open.spotify.com/search/Andr%C3%A9%20Hazes%20Kleine%20jongen;;;;Niet gecontroleerd
+310;Hollands;André Hazes;Ik meen 't;https://open.spotify.com/search/Andr%C3%A9%20Hazes%20Ik%20meen%20%27t;;;;Niet gecontroleerd
+311;Hollands;André Hazes;Waarom;https://open.spotify.com/search/Andr%C3%A9%20Hazes%20Waarom;;;;Niet gecontroleerd
+312;Hollands;André Hazes;De hoogste tijd;https://open.spotify.com/search/Andr%C3%A9%20Hazes%20De%20hoogste%20tijd;;;;Niet gecontroleerd
+313;Hollands;André Hazes;Het is koud zonder jou;https://open.spotify.com/search/Andr%C3%A9%20Hazes%20Het%20is%20koud%20zonder%20jou;;;;Niet gecontroleerd
+314;Hollands;De Dijk;Bloedend hart;https://open.spotify.com/search/De%20Dijk%20Bloedend%20hart;;;;Niet gecontroleerd
+315;Hollands;De Dijk;Mag het licht uit;https://open.spotify.com/search/De%20Dijk%20Mag%20het%20licht%20uit;;;;Niet gecontroleerd
+316;Hollands;De Dijk;Dansen op de vulkaan;https://open.spotify.com/search/De%20Dijk%20Dansen%20op%20de%20vulkaan;;;;Niet gecontroleerd
+317;Hollands;De Dijk;Groot hart;https://open.spotify.com/search/De%20Dijk%20Groot%20hart;;;;Niet gecontroleerd
+318;Hollands;BLØF;Liefs uit Londen;https://open.spotify.com/search/BL%C3%98F%20Liefs%20uit%20Londen;;;;Niet gecontroleerd
+319;Hollands;BLØF;Harder dan ik hebben kan;https://open.spotify.com/search/BL%C3%98F%20Harder%20dan%20ik%20hebben%20kan;;;;Niet gecontroleerd
+320;Hollands;BLØF;Alles is liefde;https://open.spotify.com/search/BL%C3%98F%20Alles%20is%20liefde;;;;Niet gecontroleerd
+321;Hollands;BLØF;Omarm;https://open.spotify.com/search/BL%C3%98F%20Omarm;;;;Niet gecontroleerd
+322;Hollands;BLØF;Hier;https://open.spotify.com/search/BL%C3%98F%20Hier;;;;Niet gecontroleerd
+323;Hollands;Acda en de Munnik;De kapitein deel II;https://open.spotify.com/search/Acda%20en%20de%20Munnik%20De%20kapitein%20deel%20II;;;;Niet gecontroleerd
+324;Hollands;Acda en de Munnik;Ren Lenny ren;https://open.spotify.com/search/Acda%20en%20de%20Munnik%20Ren%20Lenny%20ren;;;;Niet gecontroleerd
+325;Hollands;Acda en de Munnik;Laat me slapen;https://open.spotify.com/search/Acda%20en%20de%20Munnik%20Laat%20me%20slapen;;;;Niet gecontroleerd
+326;Hollands;Doe Maar;Is dit alles;https://open.spotify.com/search/Doe%20Maar%20Is%20dit%20alles;;;;Niet gecontroleerd
+327;Hollands;Doe Maar;Smoorverliefd;https://open.spotify.com/search/Doe%20Maar%20Smoorverliefd;;;;Niet gecontroleerd
+328;Hollands;Doe Maar;Doris Day;https://open.spotify.com/search/Doe%20Maar%20Doris%20Day;;;;Niet gecontroleerd
+329;Hollands;Doe Maar;Nederwiet;https://open.spotify.com/search/Doe%20Maar%20Nederwiet;;;;Niet gecontroleerd
+330;Hollands;Het Goede Doel;Vriendschap;https://open.spotify.com/search/Het%20Goede%20Doel%20Vriendschap;;;;Niet gecontroleerd
+331;Hollands;Het Goede Doel;Alles geprobeerd;https://open.spotify.com/search/Het%20Goede%20Doel%20Alles%20geprobeerd;;;;Niet gecontroleerd
+332;Hollands;Toontje Lager;Zoveel te doen;https://open.spotify.com/search/Toontje%20Lager%20Zoveel%20te%20doen;;;;Niet gecontroleerd
+333;Hollands;Frank Boeijen Groep;Zwart wit;https://open.spotify.com/search/Frank%20Boeijen%20Groep%20Zwart%20wit;;;;Niet gecontroleerd
+334;Hollands;Frank Boeijen Groep;De verzoening;https://open.spotify.com/search/Frank%20Boeijen%20Groep%20De%20verzoening;;;;Niet gecontroleerd
+335;Hollands;Boudewijn de Groot;Het land van Maas en Waal;https://open.spotify.com/search/Boudewijn%20de%20Groot%20Het%20land%20van%20Maas%20en%20Waal;;;;Niet gecontroleerd
+336;Hollands;Boudewijn de Groot;Testament;https://open.spotify.com/search/Boudewijn%20de%20Groot%20Testament;;;;Niet gecontroleerd
+337;Hollands;Boudewijn de Groot;Jimmy;https://open.spotify.com/search/Boudewijn%20de%20Groot%20Jimmy;;;;Niet gecontroleerd
+338;Hollands;Klein Orkest;Laat mij maar alleen;https://open.spotify.com/search/Klein%20Orkest%20Laat%20mij%20maar%20alleen;;;;Niet gecontroleerd
+339;Hollands;Herman van Veen;Anne;https://open.spotify.com/search/Herman%20van%20Veen%20Anne;;;;Niet gecontroleerd
+340;Hollands;Herman van Veen;Hilversum 3;https://open.spotify.com/search/Herman%20van%20Veen%20Hilversum%203;;;;Niet gecontroleerd
+341;Hollands;Ramses Shaffy;Laat me;https://open.spotify.com/search/Ramses%20Shaffy%20Laat%20me;;;;Niet gecontroleerd
+342;Hollands;Ramses Shaffy;Zing, vecht, huil, bid, lach, werk en bewonder;https://open.spotify.com/search/Ramses%20Shaffy%20Zing%2C%20vecht%2C%20huil%2C%20bid%2C%20lach%2C%20werk%20en%20bewonder;;;;Niet gecontroleerd
+343;Hollands;Ramses Shaffy & Liesbeth List;Pastorale;https://open.spotify.com/search/Ramses%20Shaffy%20%26%20Liesbeth%20List%20Pastorale;;;;Niet gecontroleerd
+344;Hollands;Rob de Nijs;Banger hart;https://open.spotify.com/search/Rob%20de%20Nijs%20Banger%20hart;;;;Niet gecontroleerd
+345;Hollands;Rob de Nijs;Malle Babbe;https://open.spotify.com/search/Rob%20de%20Nijs%20Malle%20Babbe;;;;Niet gecontroleerd
+346;Hollands;Rob de Nijs;Het werd zomer;https://open.spotify.com/search/Rob%20de%20Nijs%20Het%20werd%20zomer;;;;Niet gecontroleerd
+347;Hollands;Marco Borsato;Rood;https://open.spotify.com/search/Marco%20Borsato%20Rood;;;;Niet gecontroleerd
+348;Hollands;Marco Borsato;Binnen;https://open.spotify.com/search/Marco%20Borsato%20Binnen;;;;Niet gecontroleerd
+349;Hollands;Marco Borsato;Afscheid nemen bestaat niet;https://open.spotify.com/search/Marco%20Borsato%20Afscheid%20nemen%20bestaat%20niet;;;;Niet gecontroleerd
+350;Hollands;Nick & Simon;Pak maar m'n hand;https://open.spotify.com/search/Nick%20%26%20Simon%20Pak%20maar%20m%27n%20hand;;;;Niet gecontroleerd
+351;Hollands;Nick & Simon;Kijk omhoog;https://open.spotify.com/search/Nick%20%26%20Simon%20Kijk%20omhoog;;;;Niet gecontroleerd
+352;Hollands;Jan Smit;Laura;https://open.spotify.com/search/Jan%20Smit%20Laura;;;;Niet gecontroleerd
+353;Hollands;Jan Smit;Echte vrienden;https://open.spotify.com/search/Jan%20Smit%20Echte%20vrienden;;;;Niet gecontroleerd
+354;Hollands;Volumia!;Hou me vast;https://open.spotify.com/search/Volumia%21%20Hou%20me%20vast;;;;Niet gecontroleerd
+355;Hollands;Volumia!;Afscheid;https://open.spotify.com/search/Volumia%21%20Afscheid;;;;Niet gecontroleerd
+356;Hollands;IOS;Voltooid verleden tijd;https://open.spotify.com/search/IOS%20Voltooid%20verleden%20tijd;;;;Niet gecontroleerd
+357;Hollands;Suzan & Freek;Blauwe dag;https://open.spotify.com/search/Suzan%20%26%20Freek%20Blauwe%20dag;;;;Niet gecontroleerd
+358;Hollands;Suzan & Freek;Goud;https://open.spotify.com/search/Suzan%20%26%20Freek%20Goud;;;;Niet gecontroleerd
+359;Hollands;Suzan & Freek;Onderweg naar later;https://open.spotify.com/search/Suzan%20%26%20Freek%20Onderweg%20naar%20later;;;;Niet gecontroleerd
+360;Hollands;Flemming;Automatisch;https://open.spotify.com/search/Flemming%20Automatisch;;;;Niet gecontroleerd
+361;Hollands;Flemming;Paracetamollen;https://open.spotify.com/search/Flemming%20Paracetamollen;;;;Niet gecontroleerd
+362;Hollands;MEAU;Stukje van mij;https://open.spotify.com/search/MEAU%20Stukje%20van%20mij;;;;Niet gecontroleerd
+363;Hollands;Antoon;Hallo;https://open.spotify.com/search/Antoon%20Hallo;;;;Niet gecontroleerd
+364;Hollands;Antoon;Hyperventilatie;https://open.spotify.com/search/Antoon%20Hyperventilatie;;;;Niet gecontroleerd
+365;60s–80s;The Beatles;Hey Jude;https://open.spotify.com/search/The%20Beatles%20Hey%20Jude;;;;Niet gecontroleerd
+366;60s–80s;The Beatles;Let It Be;https://open.spotify.com/search/The%20Beatles%20Let%20It%20Be;;;;Niet gecontroleerd
+367;60s–80s;The Beatles;Yesterday;https://open.spotify.com/search/The%20Beatles%20Yesterday;;;;Niet gecontroleerd
+368;60s–80s;The Beatles;Come Together;https://open.spotify.com/search/The%20Beatles%20Come%20Together;;;;Niet gecontroleerd
+369;60s–80s;The Beatles;Twist and Shout;https://open.spotify.com/search/The%20Beatles%20Twist%20and%20Shout;;;;Niet gecontroleerd
+370;60s–80s;The Beatles;Help!;https://open.spotify.com/search/The%20Beatles%20Help%21;;;;Niet gecontroleerd
+371;60s–80s;The Beatles;Here Comes the Sun;https://open.spotify.com/search/The%20Beatles%20Here%20Comes%20the%20Sun;;;;Niet gecontroleerd
+372;60s–80s;The Rolling Stones;(I Can't Get No) Satisfaction;https://open.spotify.com/search/The%20Rolling%20Stones%20%28I%20Can%27t%20Get%20No%29%20Satisfaction;;;;Niet gecontroleerd
+373;60s–80s;The Rolling Stones;Paint It Black;https://open.spotify.com/search/The%20Rolling%20Stones%20Paint%20It%20Black;;;;Niet gecontroleerd
+374;60s–80s;The Rolling Stones;Angie;https://open.spotify.com/search/The%20Rolling%20Stones%20Angie;;;;Niet gecontroleerd
+375;60s–80s;The Rolling Stones;Sympathy for the Devil;https://open.spotify.com/search/The%20Rolling%20Stones%20Sympathy%20for%20the%20Devil;;;;Niet gecontroleerd
+376;60s–80s;Queen;Bohemian Rhapsody;https://open.spotify.com/search/Queen%20Bohemian%20Rhapsody;;;;Niet gecontroleerd
+377;60s–80s;Queen;We Are the Champions;https://open.spotify.com/search/Queen%20We%20Are%20the%20Champions;;;;Niet gecontroleerd
+378;60s–80s;Queen;I Want to Break Free;https://open.spotify.com/search/Queen%20I%20Want%20to%20Break%20Free;;;;Niet gecontroleerd
+379;60s–80s;Queen;Somebody to Love;https://open.spotify.com/search/Queen%20Somebody%20to%20Love;;;;Niet gecontroleerd
+380;60s–80s;Queen;Under Pressure;https://open.spotify.com/search/Queen%20Under%20Pressure;;;;Niet gecontroleerd
+381;60s–80s;ABBA;Gimme! Gimme! Gimme! (A Man After Midnight);https://open.spotify.com/search/ABBA%20Gimme%21%20Gimme%21%20Gimme%21%20%28A%20Man%20After%20Midnight%29;;;;Niet gecontroleerd
+382;60s–80s;ABBA;The Winner Takes It All;https://open.spotify.com/search/ABBA%20The%20Winner%20Takes%20It%20All;;;;Niet gecontroleerd
+383;60s–80s;ABBA;Take a Chance on Me;https://open.spotify.com/search/ABBA%20Take%20a%20Chance%20on%20Me;;;;Niet gecontroleerd
+384;60s–80s;ABBA;Voulez-Vous;https://open.spotify.com/search/ABBA%20Voulez-Vous;;;;Niet gecontroleerd
+385;60s–80s;Elvis Presley;Suspicious Minds;https://open.spotify.com/search/Elvis%20Presley%20Suspicious%20Minds;;;;Niet gecontroleerd
+386;60s–80s;Elvis Presley;Can't Help Falling in Love;https://open.spotify.com/search/Elvis%20Presley%20Can%27t%20Help%20Falling%20in%20Love;;;;Niet gecontroleerd
+387;60s–80s;Elvis Presley;In the Ghetto;https://open.spotify.com/search/Elvis%20Presley%20In%20the%20Ghetto;;;;Niet gecontroleerd
+388;60s–80s;The Beach Boys;Good Vibrations;https://open.spotify.com/search/The%20Beach%20Boys%20Good%20Vibrations;;;;Niet gecontroleerd
+389;60s–80s;The Beach Boys;Wouldn't It Be Nice;https://open.spotify.com/search/The%20Beach%20Boys%20Wouldn%27t%20It%20Be%20Nice;;;;Niet gecontroleerd
+390;60s–80s;The Beach Boys;Surfin' U.S.A.;https://open.spotify.com/search/The%20Beach%20Boys%20Surfin%27%20U.S.A.;;;;Niet gecontroleerd
+391;60s–80s;The Monkees;I'm a Believer;https://open.spotify.com/search/The%20Monkees%20I%27m%20a%20Believer;;;;Niet gecontroleerd
+392;60s–80s;The Mamas & The Papas;California Dreamin';https://open.spotify.com/search/The%20Mamas%20%26%20The%20Papas%20California%20Dreamin%27;;;;Niet gecontroleerd
+393;60s–80s;Creedence Clearwater Revival;Bad Moon Rising;https://open.spotify.com/search/Creedence%20Clearwater%20Revival%20Bad%20Moon%20Rising;;;;Niet gecontroleerd
+394;60s–80s;Creedence Clearwater Revival;Have You Ever Seen the Rain;https://open.spotify.com/search/Creedence%20Clearwater%20Revival%20Have%20You%20Ever%20Seen%20the%20Rain;;;;Niet gecontroleerd
+395;60s–80s;Creedence Clearwater Revival;Proud Mary;https://open.spotify.com/search/Creedence%20Clearwater%20Revival%20Proud%20Mary;;;;Niet gecontroleerd
+396;60s–80s;Simon & Garfunkel;The Sound of Silence;https://open.spotify.com/search/Simon%20%26%20Garfunkel%20The%20Sound%20of%20Silence;;;;Niet gecontroleerd
+397;60s–80s;Simon & Garfunkel;Mrs. Robinson;https://open.spotify.com/search/Simon%20%26%20Garfunkel%20Mrs.%20Robinson;;;;Niet gecontroleerd
+398;60s–80s;Simon & Garfunkel;Bridge Over Troubled Water;https://open.spotify.com/search/Simon%20%26%20Garfunkel%20Bridge%20Over%20Troubled%20Water;;;;Niet gecontroleerd
+399;60s–80s;David Bowie;Heroes;https://open.spotify.com/search/David%20Bowie%20Heroes;;;;Niet gecontroleerd
+400;60s–80s;David Bowie;Let's Dance;https://open.spotify.com/search/David%20Bowie%20Let%27s%20Dance;;;;Niet gecontroleerd
+401;60s–80s;David Bowie;Space Oddity;https://open.spotify.com/search/David%20Bowie%20Space%20Oddity;;;;Niet gecontroleerd
+402;60s–80s;Elton John;Rocket Man;https://open.spotify.com/search/Elton%20John%20Rocket%20Man;;;;Niet gecontroleerd
+403;60s–80s;Elton John;Your Song;https://open.spotify.com/search/Elton%20John%20Your%20Song;;;;Niet gecontroleerd
+404;60s–80s;Elton John;Tiny Dancer;https://open.spotify.com/search/Elton%20John%20Tiny%20Dancer;;;;Niet gecontroleerd
+405;60s–80s;Elton John;I'm Still Standing;https://open.spotify.com/search/Elton%20John%20I%27m%20Still%20Standing;;;;Niet gecontroleerd
+406;60s–80s;Electric Light Orchestra;Mr. Blue Sky;https://open.spotify.com/search/Electric%20Light%20Orchestra%20Mr.%20Blue%20Sky;;;;Niet gecontroleerd
+407;60s–80s;Electric Light Orchestra;Don't Bring Me Down;https://open.spotify.com/search/Electric%20Light%20Orchestra%20Don%27t%20Bring%20Me%20Down;;;;Niet gecontroleerd
+408;60s–80s;Fleetwood Mac;Dreams;https://open.spotify.com/search/Fleetwood%20Mac%20Dreams;;;;Niet gecontroleerd
+409;60s–80s;Fleetwood Mac;The Chain;https://open.spotify.com/search/Fleetwood%20Mac%20The%20Chain;;;;Niet gecontroleerd
+410;60s–80s;Fleetwood Mac;Little Lies;https://open.spotify.com/search/Fleetwood%20Mac%20Little%20Lies;;;;Niet gecontroleerd
+411;60s–80s;Eagles;Hotel California;https://open.spotify.com/search/Eagles%20Hotel%20California;;;;Niet gecontroleerd
+412;60s–80s;Eagles;Take It Easy;https://open.spotify.com/search/Eagles%20Take%20It%20Easy;;;;Niet gecontroleerd
+413;60s–80s;The Who;Baba O'Riley;https://open.spotify.com/search/The%20Who%20Baba%20O%27Riley;;;;Niet gecontroleerd
+414;60s–80s;Led Zeppelin;Stairway to Heaven;https://open.spotify.com/search/Led%20Zeppelin%20Stairway%20to%20Heaven;;;;Niet gecontroleerd
+415;60s–80s;Led Zeppelin;Whole Lotta Love;https://open.spotify.com/search/Led%20Zeppelin%20Whole%20Lotta%20Love;;;;Niet gecontroleerd
+416;60s–80s;Pink Floyd;Another Brick in the Wall, Pt. 2;https://open.spotify.com/search/Pink%20Floyd%20Another%20Brick%20in%20the%20Wall%2C%20Pt.%202;;;;Niet gecontroleerd
+417;60s–80s;Pink Floyd;Wish You Were Here;https://open.spotify.com/search/Pink%20Floyd%20Wish%20You%20Were%20Here;;;;Niet gecontroleerd
+418;60s–80s;Bruce Springsteen;Born in the U.S.A.;https://open.spotify.com/search/Bruce%20Springsteen%20Born%20in%20the%20U.S.A.;;;;Niet gecontroleerd
+419;60s–80s;Bruce Springsteen;Born to Run;https://open.spotify.com/search/Bruce%20Springsteen%20Born%20to%20Run;;;;Niet gecontroleerd
+420;60s–80s;Phil Collins;In the Air Tonight;https://open.spotify.com/search/Phil%20Collins%20In%20the%20Air%20Tonight;;;;Niet gecontroleerd
+421;60s–80s;Phil Collins;Against All Odds (Take a Look at Me Now);https://open.spotify.com/search/Phil%20Collins%20Against%20All%20Odds%20%28Take%20a%20Look%20at%20Me%20Now%29;;;;Niet gecontroleerd
+422;60s–80s;Genesis;Invisible Touch;https://open.spotify.com/search/Genesis%20Invisible%20Touch;;;;Niet gecontroleerd
+423;60s–80s;The Cure;Boys Don't Cry;https://open.spotify.com/search/The%20Cure%20Boys%20Don%27t%20Cry;;;;Niet gecontroleerd
+424;60s–80s;The Cure;Just Like Heaven;https://open.spotify.com/search/The%20Cure%20Just%20Like%20Heaven;;;;Niet gecontroleerd
+425;90s & 00s;Oasis;Don't Look Back in Anger;https://open.spotify.com/search/Oasis%20Don%27t%20Look%20Back%20in%20Anger;;;;Niet gecontroleerd
+426;90s & 00s;Oasis;Champagne Supernova;https://open.spotify.com/search/Oasis%20Champagne%20Supernova;;;;Niet gecontroleerd
+427;90s & 00s;Nirvana;Come As You Are;https://open.spotify.com/search/Nirvana%20Come%20As%20You%20Are;;;;Niet gecontroleerd
+428;90s & 00s;Nirvana;Lithium;https://open.spotify.com/search/Nirvana%20Lithium;;;;Niet gecontroleerd
+429;90s & 00s;R.E.M.;Losing My Religion;https://open.spotify.com/search/R.E.M.%20Losing%20My%20Religion;;;;Niet gecontroleerd
+430;90s & 00s;R.E.M.;Everybody Hurts;https://open.spotify.com/search/R.E.M.%20Everybody%20Hurts;;;;Niet gecontroleerd
+431;90s & 00s;Red Hot Chili Peppers;Under the Bridge;https://open.spotify.com/search/Red%20Hot%20Chili%20Peppers%20Under%20the%20Bridge;;;;Niet gecontroleerd
+432;90s & 00s;Red Hot Chili Peppers;Californication;https://open.spotify.com/search/Red%20Hot%20Chili%20Peppers%20Californication;;;;Niet gecontroleerd
+433;90s & 00s;Red Hot Chili Peppers;By the Way;https://open.spotify.com/search/Red%20Hot%20Chili%20Peppers%20By%20the%20Way;;;;Niet gecontroleerd
+434;90s & 00s;Red Hot Chili Peppers;Can't Stop;https://open.spotify.com/search/Red%20Hot%20Chili%20Peppers%20Can%27t%20Stop;;;;Niet gecontroleerd
+435;90s & 00s;Green Day;American Idiot;https://open.spotify.com/search/Green%20Day%20American%20Idiot;;;;Niet gecontroleerd
+436;90s & 00s;Green Day;Boulevard of Broken Dreams;https://open.spotify.com/search/Green%20Day%20Boulevard%20of%20Broken%20Dreams;;;;Niet gecontroleerd
+437;90s & 00s;Foo Fighters;Everlong;https://open.spotify.com/search/Foo%20Fighters%20Everlong;;;;Niet gecontroleerd
+438;90s & 00s;Foo Fighters;Learn to Fly;https://open.spotify.com/search/Foo%20Fighters%20Learn%20to%20Fly;;;;Niet gecontroleerd
+439;90s & 00s;Foo Fighters;Best of You;https://open.spotify.com/search/Foo%20Fighters%20Best%20of%20You;;;;Niet gecontroleerd
+440;90s & 00s;Linkin Park;In the End;https://open.spotify.com/search/Linkin%20Park%20In%20the%20End;;;;Niet gecontroleerd
+441;90s & 00s;Linkin Park;Numb;https://open.spotify.com/search/Linkin%20Park%20Numb;;;;Niet gecontroleerd
+442;90s & 00s;Linkin Park;What I've Done;https://open.spotify.com/search/Linkin%20Park%20What%20I%27ve%20Done;;;;Niet gecontroleerd
+443;90s & 00s;Coldplay;Yellow;https://open.spotify.com/search/Coldplay%20Yellow;;;;Niet gecontroleerd
+444;90s & 00s;Coldplay;The Scientist;https://open.spotify.com/search/Coldplay%20The%20Scientist;;;;Niet gecontroleerd
+445;90s & 00s;Coldplay;Fix You;https://open.spotify.com/search/Coldplay%20Fix%20You;;;;Niet gecontroleerd
+446;90s & 00s;Snow Patrol;Chasing Cars;https://open.spotify.com/search/Snow%20Patrol%20Chasing%20Cars;;;;Niet gecontroleerd
+447;90s & 00s;Keane;Somewhere Only We Know;https://open.spotify.com/search/Keane%20Somewhere%20Only%20We%20Know;;;;Niet gecontroleerd
+448;90s & 00s;The Verve;Bitter Sweet Symphony;https://open.spotify.com/search/The%20Verve%20Bitter%20Sweet%20Symphony;;;;Niet gecontroleerd
+449;90s & 00s;Radiohead;Creep;https://open.spotify.com/search/Radiohead%20Creep;;;;Niet gecontroleerd
+450;90s & 00s;Radiohead;Karma Police;https://open.spotify.com/search/Radiohead%20Karma%20Police;;;;Niet gecontroleerd
+451;90s & 00s;U2;Beautiful Day;https://open.spotify.com/search/U2%20Beautiful%20Day;;;;Niet gecontroleerd
+452;90s & 00s;U2;One;https://open.spotify.com/search/U2%20One;;;;Niet gecontroleerd
+453;90s & 00s;Alanis Morissette;Ironic;https://open.spotify.com/search/Alanis%20Morissette%20Ironic;;;;Niet gecontroleerd
+454;90s & 00s;Alanis Morissette;You Oughta Know;https://open.spotify.com/search/Alanis%20Morissette%20You%20Oughta%20Know;;;;Niet gecontroleerd
+455;90s & 00s;No Doubt;Don't Speak;https://open.spotify.com/search/No%20Doubt%20Don%27t%20Speak;;;;Niet gecontroleerd
+456;90s & 00s;No Doubt;Just a Girl;https://open.spotify.com/search/No%20Doubt%20Just%20a%20Girl;;;;Niet gecontroleerd
+457;90s & 00s;Natalie Imbruglia;Torn;https://open.spotify.com/search/Natalie%20Imbruglia%20Torn;;;;Niet gecontroleerd
+458;90s & 00s;TLC;No Scrubs;https://open.spotify.com/search/TLC%20No%20Scrubs;;;;Niet gecontroleerd
+459;90s & 00s;TLC;Waterfalls;https://open.spotify.com/search/TLC%20Waterfalls;;;;Niet gecontroleerd
+460;90s & 00s;Destiny's Child;Survivor;https://open.spotify.com/search/Destiny%27s%20Child%20Survivor;;;;Niet gecontroleerd
+461;90s & 00s;Destiny's Child;Say My Name;https://open.spotify.com/search/Destiny%27s%20Child%20Say%20My%20Name;;;;Niet gecontroleerd
+462;90s & 00s;Destiny's Child;Bootylicious;https://open.spotify.com/search/Destiny%27s%20Child%20Bootylicious;;;;Niet gecontroleerd
+463;90s & 00s;Beyoncé;Crazy in Love;https://open.spotify.com/search/Beyonc%C3%A9%20Crazy%20in%20Love;;;;Niet gecontroleerd
+464;90s & 00s;Beyoncé;Single Ladies (Put a Ring on It);https://open.spotify.com/search/Beyonc%C3%A9%20Single%20Ladies%20%28Put%20a%20Ring%20on%20It%29;;;;Niet gecontroleerd
+465;90s & 00s;Beyoncé;Halo;https://open.spotify.com/search/Beyonc%C3%A9%20Halo;;;;Niet gecontroleerd
+466;90s & 00s;Rihanna;Umbrella;https://open.spotify.com/search/Rihanna%20Umbrella;;;;Niet gecontroleerd
+467;90s & 00s;Rihanna;Don't Stop the Music;https://open.spotify.com/search/Rihanna%20Don%27t%20Stop%20the%20Music;;;;Niet gecontroleerd
+468;90s & 00s;Rihanna;Disturbia;https://open.spotify.com/search/Rihanna%20Disturbia;;;;Niet gecontroleerd
+469;90s & 00s;Lady Gaga;Bad Romance;https://open.spotify.com/search/Lady%20Gaga%20Bad%20Romance;;;;Niet gecontroleerd
+470;90s & 00s;Lady Gaga;Just Dance;https://open.spotify.com/search/Lady%20Gaga%20Just%20Dance;;;;Niet gecontroleerd
+471;90s & 00s;Katy Perry;Hot N Cold;https://open.spotify.com/search/Katy%20Perry%20Hot%20N%20Cold;;;;Niet gecontroleerd
+472;90s & 00s;P!nk;Get the Party Started;https://open.spotify.com/search/P%21nk%20Get%20the%20Party%20Started;;;;Niet gecontroleerd
+473;90s & 00s;P!nk;Just Like a Pill;https://open.spotify.com/search/P%21nk%20Just%20Like%20a%20Pill;;;;Niet gecontroleerd
+474;90s & 00s;Christina Aguilera;Genie in a Bottle;https://open.spotify.com/search/Christina%20Aguilera%20Genie%20in%20a%20Bottle;;;;Niet gecontroleerd
+475;90s & 00s;Christina Aguilera;Beautiful;https://open.spotify.com/search/Christina%20Aguilera%20Beautiful;;;;Niet gecontroleerd
+476;90s & 00s;NSYNC;Bye Bye Bye;https://open.spotify.com/search/NSYNC%20Bye%20Bye%20Bye;;;;Niet gecontroleerd
+477;90s & 00s;NSYNC;Tearin' Up My Heart;https://open.spotify.com/search/NSYNC%20Tearin%27%20Up%20My%20Heart;;;;Niet gecontroleerd
+478;90s & 00s;Take That;Back for Good;https://open.spotify.com/search/Take%20That%20Back%20for%20Good;;;;Niet gecontroleerd
+479;90s & 00s;Take That;Never Forget;https://open.spotify.com/search/Take%20That%20Never%20Forget;;;;Niet gecontroleerd
+480;90s & 00s;Westlife;Flying Without Wings;https://open.spotify.com/search/Westlife%20Flying%20Without%20Wings;;;;Niet gecontroleerd
+481;90s & 00s;Cher;Believe;https://open.spotify.com/search/Cher%20Believe;;;;Niet gecontroleerd
+482;90s & 00s;Jennifer Lopez;Let's Get Loud;https://open.spotify.com/search/Jennifer%20Lopez%20Let%27s%20Get%20Loud;;;;Niet gecontroleerd
+483;90s & 00s;Jennifer Lopez;Jenny from the Block;https://open.spotify.com/search/Jennifer%20Lopez%20Jenny%20from%20the%20Block;;;;Niet gecontroleerd
+484;90s & 00s;Enrique Iglesias;Hero;https://open.spotify.com/search/Enrique%20Iglesias%20Hero;;;;Niet gecontroleerd
+485;2010–nu;Adele;Hello;https://open.spotify.com/search/Adele%20Hello;;;;Niet gecontroleerd
+486;2010–nu;Adele;Set Fire to the Rain;https://open.spotify.com/search/Adele%20Set%20Fire%20to%20the%20Rain;;;;Niet gecontroleerd
+487;2010–nu;Adele;Easy on Me;https://open.spotify.com/search/Adele%20Easy%20on%20Me;;;;Niet gecontroleerd
+488;2010–nu;Bruno Mars;Just the Way You Are;https://open.spotify.com/search/Bruno%20Mars%20Just%20the%20Way%20You%20Are;;;;Niet gecontroleerd
+489;2010–nu;Bruno Mars;Grenade;https://open.spotify.com/search/Bruno%20Mars%20Grenade;;;;Niet gecontroleerd
+490;2010–nu;Bruno Mars;The Lazy Song;https://open.spotify.com/search/Bruno%20Mars%20The%20Lazy%20Song;;;;Niet gecontroleerd
+491;2010–nu;Bruno Mars;24K Magic;https://open.spotify.com/search/Bruno%20Mars%2024K%20Magic;;;;Niet gecontroleerd
+492;2010–nu;Bruno Mars;That's What I Like;https://open.spotify.com/search/Bruno%20Mars%20That%27s%20What%20I%20Like;;;;Niet gecontroleerd
+493;2010–nu;Ed Sheeran;Thinking Out Loud;https://open.spotify.com/search/Ed%20Sheeran%20Thinking%20Out%20Loud;;;;Niet gecontroleerd
+494;2010–nu;Ed Sheeran;Castle on the Hill;https://open.spotify.com/search/Ed%20Sheeran%20Castle%20on%20the%20Hill;;;;Niet gecontroleerd
+495;2010–nu;Ed Sheeran;Bad Habits;https://open.spotify.com/search/Ed%20Sheeran%20Bad%20Habits;;;;Niet gecontroleerd
+496;2010–nu;Ed Sheeran;Shivers;https://open.spotify.com/search/Ed%20Sheeran%20Shivers;;;;Niet gecontroleerd
+497;2010–nu;Taylor Swift;Blank Space;https://open.spotify.com/search/Taylor%20Swift%20Blank%20Space;;;;Niet gecontroleerd
+498;2010–nu;Taylor Swift;Style;https://open.spotify.com/search/Taylor%20Swift%20Style;;;;Niet gecontroleerd
+499;2010–nu;Taylor Swift;Anti-Hero;https://open.spotify.com/search/Taylor%20Swift%20Anti-Hero;;;;Niet gecontroleerd
+500;2010–nu;Taylor Swift;Love Story (Taylor's Version);https://open.spotify.com/search/Taylor%20Swift%20Love%20Story%20%28Taylor%27s%20Version%29;;;;Niet gecontroleerd
+501;2010–nu;The Weeknd;Save Your Tears;https://open.spotify.com/search/The%20Weeknd%20Save%20Your%20Tears;;;;Niet gecontroleerd
+502;2010–nu;The Weeknd;Can't Feel My Face;https://open.spotify.com/search/The%20Weeknd%20Can%27t%20Feel%20My%20Face;;;;Niet gecontroleerd
+503;2010–nu;The Weeknd;Starboy;https://open.spotify.com/search/The%20Weeknd%20Starboy;;;;Niet gecontroleerd
+504;2010–nu;Dua Lipa;New Rules;https://open.spotify.com/search/Dua%20Lipa%20New%20Rules;;;;Niet gecontroleerd
+505;2010–nu;Dua Lipa;Physical;https://open.spotify.com/search/Dua%20Lipa%20Physical;;;;Niet gecontroleerd
+506;2010–nu;Dua Lipa;Dance the Night;https://open.spotify.com/search/Dua%20Lipa%20Dance%20the%20Night;;;;Niet gecontroleerd
+507;2010–nu;Harry Styles;Watermelon Sugar;https://open.spotify.com/search/Harry%20Styles%20Watermelon%20Sugar;;;;Niet gecontroleerd
+508;2010–nu;Harry Styles;Sign of the Times;https://open.spotify.com/search/Harry%20Styles%20Sign%20of%20the%20Times;;;;Niet gecontroleerd
+509;2010–nu;Miley Cyrus;Midnight Sky;https://open.spotify.com/search/Miley%20Cyrus%20Midnight%20Sky;;;;Niet gecontroleerd
+510;2010–nu;Miley Cyrus;Used to Be Young;https://open.spotify.com/search/Miley%20Cyrus%20Used%20to%20Be%20Young;;;;Niet gecontroleerd
+511;2010–nu;Justin Bieber;Sorry;https://open.spotify.com/search/Justin%20Bieber%20Sorry;;;;Niet gecontroleerd
+512;2010–nu;Justin Bieber;Love Yourself;https://open.spotify.com/search/Justin%20Bieber%20Love%20Yourself;;;;Niet gecontroleerd
+513;2010–nu;Justin Bieber;What Do You Mean?;https://open.spotify.com/search/Justin%20Bieber%20What%20Do%20You%20Mean%3F;;;;Niet gecontroleerd
+514;2010–nu;Rihanna;Diamonds;https://open.spotify.com/search/Rihanna%20Diamonds;;;;Niet gecontroleerd
+515;2010–nu;Rihanna;We Found Love;https://open.spotify.com/search/Rihanna%20We%20Found%20Love;;;;Niet gecontroleerd
+516;2010–nu;Rihanna;Only Girl (In the World);https://open.spotify.com/search/Rihanna%20Only%20Girl%20%28In%20the%20World%29;;;;Niet gecontroleerd
+517;2010–nu;Lady Gaga;Born This Way;https://open.spotify.com/search/Lady%20Gaga%20Born%20This%20Way;;;;Niet gecontroleerd
+518;2010–nu;Lady Gaga;Shallow;https://open.spotify.com/search/Lady%20Gaga%20Shallow;;;;Niet gecontroleerd
+519;2010–nu;Lady Gaga;Abracadabra;https://open.spotify.com/search/Lady%20Gaga%20Abracadabra;;;;Niet gecontroleerd
+520;2010–nu;Katy Perry;Firework;https://open.spotify.com/search/Katy%20Perry%20Firework;;;;Niet gecontroleerd
+521;2010–nu;Katy Perry;Teenage Dream;https://open.spotify.com/search/Katy%20Perry%20Teenage%20Dream;;;;Niet gecontroleerd
+522;2010–nu;Katy Perry;Dark Horse;https://open.spotify.com/search/Katy%20Perry%20Dark%20Horse;;;;Niet gecontroleerd
+523;2010–nu;Sia;Cheap Thrills;https://open.spotify.com/search/Sia%20Cheap%20Thrills;;;;Niet gecontroleerd
+524;2010–nu;Sia;Elastic Heart;https://open.spotify.com/search/Sia%20Elastic%20Heart;;;;Niet gecontroleerd
+525;2010–nu;Imagine Dragons;Radioactive;https://open.spotify.com/search/Imagine%20Dragons%20Radioactive;;;;Niet gecontroleerd
+526;2010–nu;Imagine Dragons;Thunder;https://open.spotify.com/search/Imagine%20Dragons%20Thunder;;;;Niet gecontroleerd
+527;2010–nu;Imagine Dragons;Demons;https://open.spotify.com/search/Imagine%20Dragons%20Demons;;;;Niet gecontroleerd
+528;2010–nu;OneRepublic;I Ain't Worried;https://open.spotify.com/search/OneRepublic%20I%20Ain%27t%20Worried;;;;Niet gecontroleerd
+529;2010–nu;OneRepublic;Love Runs Out;https://open.spotify.com/search/OneRepublic%20Love%20Runs%20Out;;;;Niet gecontroleerd
+530;2010–nu;Coldplay;A Sky Full of Stars;https://open.spotify.com/search/Coldplay%20A%20Sky%20Full%20of%20Stars;;;;Niet gecontroleerd
+531;2010–nu;Coldplay;Adventure of a Lifetime;https://open.spotify.com/search/Coldplay%20Adventure%20of%20a%20Lifetime;;;;Niet gecontroleerd
+532;2010–nu;Coldplay;Paradise;https://open.spotify.com/search/Coldplay%20Paradise;;;;Niet gecontroleerd
+533;2010–nu;Coldplay;Hymn for the Weekend;https://open.spotify.com/search/Coldplay%20Hymn%20for%20the%20Weekend;;;;Niet gecontroleerd
+534;2010–nu;David Guetta;Titanium;https://open.spotify.com/search/David%20Guetta%20Titanium;;;;Niet gecontroleerd
+535;2010–nu;David Guetta;Without You;https://open.spotify.com/search/David%20Guetta%20Without%20You;;;;Niet gecontroleerd
+536;2010–nu;Calvin Harris;Summer;https://open.spotify.com/search/Calvin%20Harris%20Summer;;;;Niet gecontroleerd
+537;2010–nu;Calvin Harris;Feel So Close;https://open.spotify.com/search/Calvin%20Harris%20Feel%20So%20Close;;;;Niet gecontroleerd
+538;2010–nu;Calvin Harris;This Is What You Came For;https://open.spotify.com/search/Calvin%20Harris%20This%20Is%20What%20You%20Came%20For;;;;Niet gecontroleerd
+539;2010–nu;Swedish House Mafia;Don't You Worry Child;https://open.spotify.com/search/Swedish%20House%20Mafia%20Don%27t%20You%20Worry%20Child;;;;Niet gecontroleerd
+540;2010–nu;Major Lazer;Lean On;https://open.spotify.com/search/Major%20Lazer%20Lean%20On;;;;Niet gecontroleerd
+541;2010–nu;Major Lazer;Cold Water;https://open.spotify.com/search/Major%20Lazer%20Cold%20Water;;;;Niet gecontroleerd
+542;2010–nu;The Chainsmokers;Closer;https://open.spotify.com/search/The%20Chainsmokers%20Closer;;;;Niet gecontroleerd
+543;2010–nu;The Chainsmokers;Something Just Like This;https://open.spotify.com/search/The%20Chainsmokers%20Something%20Just%20Like%20This;;;;Niet gecontroleerd
+544;2010–nu;Clean Bandit;Rather Be;https://open.spotify.com/search/Clean%20Bandit%20Rather%20Be;;;;Niet gecontroleerd
+545;2010–nu;Clean Bandit;Rockabye;https://open.spotify.com/search/Clean%20Bandit%20Rockabye;;;;Niet gecontroleerd
+546;2010–nu;Luis Fonsi;Despacito;https://open.spotify.com/search/Luis%20Fonsi%20Despacito;;;;Niet gecontroleerd
+547;2010–nu;Camila Cabello;Havana;https://open.spotify.com/search/Camila%20Cabello%20Havana;;;;Niet gecontroleerd
+548;2010–nu;Shawn Mendes;Stitches;https://open.spotify.com/search/Shawn%20Mendes%20Stitches;;;;Niet gecontroleerd
+549;2010–nu;Shawn Mendes;There's Nothing Holdin' Me Back;https://open.spotify.com/search/Shawn%20Mendes%20There%27s%20Nothing%20Holdin%27%20Me%20Back;;;;Niet gecontroleerd
+550;2010–nu;Billie Eilish;bad guy;https://open.spotify.com/search/Billie%20Eilish%20bad%20guy;;;;Niet gecontroleerd
+551;2010–nu;Billie Eilish;BIRDS OF A FEATHER;https://open.spotify.com/search/Billie%20Eilish%20BIRDS%20OF%20A%20FEATHER;;;;Niet gecontroleerd
+552;2010–nu;Olivia Rodrigo;drivers license;https://open.spotify.com/search/Olivia%20Rodrigo%20drivers%20license;;;;Niet gecontroleerd
+553;2010–nu;Olivia Rodrigo;good 4 u;https://open.spotify.com/search/Olivia%20Rodrigo%20good%204%20u;;;;Niet gecontroleerd
+554;2010–nu;Sabrina Carpenter;Please Please Please;https://open.spotify.com/search/Sabrina%20Carpenter%20Please%20Please%20Please;;;;Niet gecontroleerd
+555;Feest & fout;Snollebollekes;Non Stop Vol D'r Op;https://open.spotify.com/search/Snollebollekes%20Non%20Stop%20Vol%20D%27r%20Op;;;;Niet gecontroleerd
+556;Feest & fout;Snollebollekes;Bam Bam (Bam);https://open.spotify.com/search/Snollebollekes%20Bam%20Bam%20%28Bam%29;;;;Niet gecontroleerd
+557;Feest & fout;Snollebollekes;Springen Nondeju;https://open.spotify.com/search/Snollebollekes%20Springen%20Nondeju;;;;Niet gecontroleerd
+558;Feest & fout;Snollebollekes;Feest waarvan ik morgen niks meer weet;https://open.spotify.com/search/Snollebollekes%20Feest%20waarvan%20ik%20morgen%20niks%20meer%20weet;;;;Niet gecontroleerd
+559;Feest & fout;Gebroeders Ko;Boten Anna;https://open.spotify.com/search/Gebroeders%20Ko%20Boten%20Anna;;;;Niet gecontroleerd
+560;Feest & fout;Gebroeders Ko;Schatje mag ik je foto?;https://open.spotify.com/search/Gebroeders%20Ko%20Schatje%20mag%20ik%20je%20foto%3F;;;;Niet gecontroleerd
+561;Feest & fout;Lawineboys;Joost;https://open.spotify.com/search/Lawineboys%20Joost;;;;Niet gecontroleerd
+562;Feest & fout;Lawineboys;Wat zullen we drinken;https://open.spotify.com/search/Lawineboys%20Wat%20zullen%20we%20drinken;;;;Niet gecontroleerd
+563;Feest & fout;Pater Moeskroen;Laat maar waaien;https://open.spotify.com/search/Pater%20Moeskroen%20Laat%20maar%20waaien;;;;Niet gecontroleerd
+564;Feest & fout;Pater Moeskroen;Hela hola;https://open.spotify.com/search/Pater%20Moeskroen%20Hela%20hola;;;;Niet gecontroleerd
+565;Feest & fout;Stef Ekkel;De woonboot;https://open.spotify.com/search/Stef%20Ekkel%20De%20woonboot;;;;Niet gecontroleerd
+566;Feest & fout;Stef Ekkel;Jammer dan;https://open.spotify.com/search/Stef%20Ekkel%20Jammer%20dan;;;;Niet gecontroleerd
+567;Feest & fout;René Karst;Dat interesseert me echt geen ene reet;https://open.spotify.com/search/Ren%C3%A9%20Karst%20Dat%20interesseert%20me%20echt%20geen%20ene%20reet;;;;Niet gecontroleerd
+568;Feest & fout;René Karst;Supergave tijd;https://open.spotify.com/search/Ren%C3%A9%20Karst%20Supergave%20tijd;;;;Niet gecontroleerd
+569;Feest & fout;Frans Duijts;Jij denkt maar dat je alles mag van mij;https://open.spotify.com/search/Frans%20Duijts%20Jij%20denkt%20maar%20dat%20je%20alles%20mag%20van%20mij;;;;Niet gecontroleerd
+570;Feest & fout;Frans Duijts;Morgen is pas morgen;https://open.spotify.com/search/Frans%20Duijts%20Morgen%20is%20pas%20morgen;;;;Niet gecontroleerd
+571;Feest & fout;Django Wagner;Mooie blauwe ogen;https://open.spotify.com/search/Django%20Wagner%20Mooie%20blauwe%20ogen;;;;Niet gecontroleerd
+572;Feest & fout;Gerard Joling;Er hangt liefde in de lucht;https://open.spotify.com/search/Gerard%20Joling%20Er%20hangt%20liefde%20in%20de%20lucht;;;;Niet gecontroleerd
+573;Feest & fout;Gerard Joling;Ticket to the Tropics;https://open.spotify.com/search/Gerard%20Joling%20Ticket%20to%20the%20Tropics;;;;Niet gecontroleerd
+574;Feest & fout;Wolter Kroes;Ik heb de hele nacht liggen dromen;https://open.spotify.com/search/Wolter%20Kroes%20Ik%20heb%20de%20hele%20nacht%20liggen%20dromen;;;;Niet gecontroleerd
+575;Feest & fout;Jannes;Adio, amore, adio;https://open.spotify.com/search/Jannes%20Adio%2C%20amore%2C%20adio;;;;Niet gecontroleerd
+576;Feest & fout;Jannes;Ga maar weg;https://open.spotify.com/search/Jannes%20Ga%20maar%20weg;;;;Niet gecontroleerd
+577;Feest & fout;Marco Schuitmaker;Engelbewaarder;https://open.spotify.com/search/Marco%20Schuitmaker%20Engelbewaarder;;;;Niet gecontroleerd
+578;Feest & fout;Donnie & Frans Duijts;Frans Duits;https://open.spotify.com/search/Donnie%20%26%20Frans%20Duijts%20Frans%20Duits;;;;Niet gecontroleerd
+579;Feest & fout;Donnie & René Froger;Bon gepakt;https://open.spotify.com/search/Donnie%20%26%20Ren%C3%A9%20Froger%20Bon%20gepakt;;;;Niet gecontroleerd
+580;Feest & fout;Mart Hoogkamer;Ik ga zwemmen;https://open.spotify.com/search/Mart%20Hoogkamer%20Ik%20ga%20zwemmen;;;;Niet gecontroleerd
+581;Feest & fout;John de Bever;Jij krijgt die lach niet van mijn gezicht;https://open.spotify.com/search/John%20de%20Bever%20Jij%20krijgt%20die%20lach%20niet%20van%20mijn%20gezicht;;;;Niet gecontroleerd
+582;Feest & fout;Henk Dissel;Een bom;https://open.spotify.com/search/Henk%20Dissel%20Een%20bom;;;;Niet gecontroleerd
+583;Feest & fout;De Alpenzusjes;Naar voren, naar achter;https://open.spotify.com/search/De%20Alpenzusjes%20Naar%20voren%2C%20naar%20achter;;;;Niet gecontroleerd
+584;Feest & fout;De Deurzakkers;Het feest kan beginnen;https://open.spotify.com/search/De%20Deurzakkers%20Het%20feest%20kan%20beginnen;;;;Niet gecontroleerd
+585;Feest & fout;De Deurzakkers;Doe 'n stapje naar voren;https://open.spotify.com/search/De%20Deurzakkers%20Doe%20%27n%20stapje%20naar%20voren;;;;Niet gecontroleerd
+586;Feest & fout;De Havenzangers;'s Nachts na tweeën;https://open.spotify.com/search/De%20Havenzangers%20%27s%20Nachts%20na%20twee%C3%ABn;;;;Niet gecontroleerd
+587;Feest & fout;De Havenzangers;Aan het strand stil en verlaten;https://open.spotify.com/search/De%20Havenzangers%20Aan%20het%20strand%20stil%20en%20verlaten;;;;Niet gecontroleerd
+588;Feest & fout;Vader Abraham;Het kleine café aan de haven;https://open.spotify.com/search/Vader%20Abraham%20Het%20kleine%20caf%C3%A9%20aan%20de%20haven;;;;Niet gecontroleerd
+589;Feest & fout;André van Duin;Er staat een paard in de gang;https://open.spotify.com/search/Andr%C3%A9%20van%20Duin%20Er%20staat%20een%20paard%20in%20de%20gang;;;;Niet gecontroleerd
+590;Feest & fout;André van Duin;Als de zon schijnt;https://open.spotify.com/search/Andr%C3%A9%20van%20Duin%20Als%20de%20zon%20schijnt;;;;Niet gecontroleerd
+591;Feest & fout;De Sjonnies;Dans je de hele nacht met mij;https://open.spotify.com/search/De%20Sjonnies%20Dans%20je%20de%20hele%20nacht%20met%20mij;;;;Niet gecontroleerd
+592;Feest & fout;Guillermo & Tropical Danny;Toppertje!;https://open.spotify.com/search/Guillermo%20%26%20Tropical%20Danny%20Toppertje%21;;;;Niet gecontroleerd
+593;Feest & fout;Trafassi;Wasmasjien;https://open.spotify.com/search/Trafassi%20Wasmasjien;;;;Niet gecontroleerd
+594;Feest & fout;Def Rhymz;Schudden;https://open.spotify.com/search/Def%20Rhymz%20Schudden;;;;Niet gecontroleerd
+595;Feest & fout;Def Rhymz;Doekoe;https://open.spotify.com/search/Def%20Rhymz%20Doekoe;;;;Niet gecontroleerd
+596;Feest & fout;De Jeugd van Tegenwoordig;Watskeburt?!;https://open.spotify.com/search/De%20Jeugd%20van%20Tegenwoordig%20Watskeburt%3F%21;;;;Niet gecontroleerd
+597;Feest & fout;K3;Oya lélé;https://open.spotify.com/search/K3%20Oya%20l%C3%A9l%C3%A9;;;;Niet gecontroleerd
+598;Feest & fout;K3;Alle kleuren;https://open.spotify.com/search/K3%20Alle%20kleuren;;;;Niet gecontroleerd
+599;Feest & fout;Kabouter Plop;Kabouterdans;https://open.spotify.com/search/Kabouter%20Plop%20Kabouterdans;;;;Niet gecontroleerd
+600;Feest & fout;Vengaboys;We're Going to Ibiza!;https://open.spotify.com/search/Vengaboys%20We%27re%20Going%20to%20Ibiza%21;;;;Niet gecontroleerd
+601;Feest & fout;DJ Paul Elstak;Luv U More;https://open.spotify.com/search/DJ%20Paul%20Elstak%20Luv%20U%20More;;;;Niet gecontroleerd
+602;Feest & fout;DJ Paul Elstak;The Promised Land;https://open.spotify.com/search/DJ%20Paul%20Elstak%20The%20Promised%20Land;;;;Niet gecontroleerd
+603;Feest & fout;Party Animals;Hava Naquila;https://open.spotify.com/search/Party%20Animals%20Hava%20Naquila;;;;Niet gecontroleerd
+604;Feest & fout;Party Animals;Aquarius;https://open.spotify.com/search/Party%20Animals%20Aquarius;;;;Niet gecontroleerd
+605;Feest & fout;Scooter;Hyper Hyper;https://open.spotify.com/search/Scooter%20Hyper%20Hyper;;;;Niet gecontroleerd
+606;Feest & fout;Scooter;How Much Is the Fish?;https://open.spotify.com/search/Scooter%20How%20Much%20Is%20the%20Fish%3F;;;;Niet gecontroleerd
+607;Feest & fout;Basshunter;Boten Anna;https://open.spotify.com/search/Basshunter%20Boten%20Anna;;;;Niet gecontroleerd
+608;Feest & fout;Cascada;Everytime We Touch;https://open.spotify.com/search/Cascada%20Everytime%20We%20Touch;;;;Niet gecontroleerd
+609;Feest & fout;Cascada;Evacuate the Dancefloor;https://open.spotify.com/search/Cascada%20Evacuate%20the%20Dancefloor;;;;Niet gecontroleerd
+610;Feest & fout;Crazy Frog;Axel F;https://open.spotify.com/search/Crazy%20Frog%20Axel%20F;;;;Niet gecontroleerd
+611;Feest & fout;O-Zone;Dragostea Din Tei;https://open.spotify.com/search/O-Zone%20Dragostea%20Din%20Tei;;;;Niet gecontroleerd
+612;Feest & fout;PSY;Gangnam Style;https://open.spotify.com/search/PSY%20Gangnam%20Style;;;;Niet gecontroleerd
+613;Feest & fout;LMFAO;Party Rock Anthem;https://open.spotify.com/search/LMFAO%20Party%20Rock%20Anthem;;;;Niet gecontroleerd
+614;Feest & fout;LMFAO;Sexy and I Know It;https://open.spotify.com/search/LMFAO%20Sexy%20and%20I%20Know%20It;;;;Niet gecontroleerd
+615;Feest & fout;Village People;In the Navy;https://open.spotify.com/search/Village%20People%20In%20the%20Navy;;;;Niet gecontroleerd
+616;Feest & fout;Boney M.;Daddy Cool;https://open.spotify.com/search/Boney%20M.%20Daddy%20Cool;;;;Niet gecontroleerd
+617;Feest & fout;Boney M.;Ma Baker;https://open.spotify.com/search/Boney%20M.%20Ma%20Baker;;;;Niet gecontroleerd
+618;Feest & fout;Right Said Fred;I'm Too Sexy;https://open.spotify.com/search/Right%20Said%20Fred%20I%27m%20Too%20Sexy;;;;Niet gecontroleerd
+619;Feest & fout;Höhner;Viva Colonia;https://open.spotify.com/search/H%C3%B6hner%20Viva%20Colonia;;;;Niet gecontroleerd
+620;Feest & fout;DJ Ötzi;Ein Stern (der deinen Namen trägt);https://open.spotify.com/search/DJ%20%C3%96tzi%20Ein%20Stern%20%28der%20deinen%20Namen%20tr%C3%A4gt%29;;;;Niet gecontroleerd
+621;Feest & fout;Mickie Krause;Geh mal Bier hol'n;https://open.spotify.com/search/Mickie%20Krause%20Geh%20mal%20Bier%20hol%27n;;;;Niet gecontroleerd
+622;Feest & fout;Andreas Gabalier;Hulapalu;https://open.spotify.com/search/Andreas%20Gabalier%20Hulapalu;;;;Niet gecontroleerd
+623;Feest & fout;Andreas Gabalier;I sing a Liad für di;https://open.spotify.com/search/Andreas%20Gabalier%20I%20sing%20a%20Liad%20f%C3%BCr%20di;;;;Niet gecontroleerd
+624;Feest & fout;Wolfgang Petry;Wahnsinn;https://open.spotify.com/search/Wolfgang%20Petry%20Wahnsinn;;;;Niet gecontroleerd
+625;Kerst;Nat King Cole;The Christmas Song (Merry Christmas to You);https://open.spotify.com/search/Nat%20King%20Cole%20The%20Christmas%20Song%20%28Merry%20Christmas%20to%20You%29;;;;Niet gecontroleerd
+626;Kerst;Nat King Cole;Deck the Halls;https://open.spotify.com/search/Nat%20King%20Cole%20Deck%20the%20Halls;;;;Niet gecontroleerd
+627;Kerst;Nat King Cole;O Holy Night;https://open.spotify.com/search/Nat%20King%20Cole%20O%20Holy%20Night;;;;Niet gecontroleerd
+628;Kerst;Frank Sinatra;Have Yourself a Merry Little Christmas;https://open.spotify.com/search/Frank%20Sinatra%20Have%20Yourself%20a%20Merry%20Little%20Christmas;;;;Niet gecontroleerd
+629;Kerst;Frank Sinatra;Let It Snow! Let It Snow! Let It Snow!;https://open.spotify.com/search/Frank%20Sinatra%20Let%20It%20Snow%21%20Let%20It%20Snow%21%20Let%20It%20Snow%21;;;;Niet gecontroleerd
+630;Kerst;Frank Sinatra;The Christmas Waltz;https://open.spotify.com/search/Frank%20Sinatra%20The%20Christmas%20Waltz;;;;Niet gecontroleerd
+631;Kerst;Frank Sinatra;I'll Be Home for Christmas;https://open.spotify.com/search/Frank%20Sinatra%20I%27ll%20Be%20Home%20for%20Christmas;;;;Niet gecontroleerd
+632;Kerst;Dean Martin;Baby, It's Cold Outside;https://open.spotify.com/search/Dean%20Martin%20Baby%2C%20It%27s%20Cold%20Outside;;;;Niet gecontroleerd
+633;Kerst;Dean Martin;Winter Wonderland;https://open.spotify.com/search/Dean%20Martin%20Winter%20Wonderland;;;;Niet gecontroleerd
+634;Kerst;Dean Martin;A Marshmallow World;https://open.spotify.com/search/Dean%20Martin%20A%20Marshmallow%20World;;;;Niet gecontroleerd
+635;Kerst;Bing Crosby;Silver Bells;https://open.spotify.com/search/Bing%20Crosby%20Silver%20Bells;;;;Niet gecontroleerd
+636;Kerst;Bing Crosby;It's Beginning to Look a Lot Like Christmas;https://open.spotify.com/search/Bing%20Crosby%20It%27s%20Beginning%20to%20Look%20a%20Lot%20Like%20Christmas;;;;Niet gecontroleerd
+637;Kerst;Bing Crosby;Mele Kalikimaka;https://open.spotify.com/search/Bing%20Crosby%20Mele%20Kalikimaka;;;;Niet gecontroleerd
+638;Kerst;Perry Como;(There's No Place Like) Home for the Holidays;https://open.spotify.com/search/Perry%20Como%20%28There%27s%20No%20Place%20Like%29%20Home%20for%20the%20Holidays;;;;Niet gecontroleerd
+639;Kerst;Perry Como;Here We Come A-Caroling;https://open.spotify.com/search/Perry%20Como%20Here%20We%20Come%20A-Caroling;;;;Niet gecontroleerd
+640;Kerst;Gene Autry;Rudolph the Red-Nosed Reindeer;https://open.spotify.com/search/Gene%20Autry%20Rudolph%20the%20Red-Nosed%20Reindeer;;;;Niet gecontroleerd
+641;Kerst;Gene Autry;Here Comes Santa Claus (Right Down Santa Claus Lane);https://open.spotify.com/search/Gene%20Autry%20Here%20Comes%20Santa%20Claus%20%28Right%20Down%20Santa%20Claus%20Lane%29;;;;Niet gecontroleerd
+642;Kerst;Gene Autry;Frosty the Snowman;https://open.spotify.com/search/Gene%20Autry%20Frosty%20the%20Snowman;;;;Niet gecontroleerd
+643;Kerst;Burl Ives;A Holly Jolly Christmas;https://open.spotify.com/search/Burl%20Ives%20A%20Holly%20Jolly%20Christmas;;;;Niet gecontroleerd
+644;Kerst;Burl Ives;Silver and Gold;https://open.spotify.com/search/Burl%20Ives%20Silver%20and%20Gold;;;;Niet gecontroleerd
+645;Kerst;The Jackson 5;Santa Claus Is Coming to Town;https://open.spotify.com/search/The%20Jackson%205%20Santa%20Claus%20Is%20Coming%20to%20Town;;;;Niet gecontroleerd
+646;Kerst;The Jackson 5;I Saw Mommy Kissing Santa Claus;https://open.spotify.com/search/The%20Jackson%205%20I%20Saw%20Mommy%20Kissing%20Santa%20Claus;;;;Niet gecontroleerd
+647;Kerst;The Jackson 5;Give Love on Christmas Day;https://open.spotify.com/search/The%20Jackson%205%20Give%20Love%20on%20Christmas%20Day;;;;Niet gecontroleerd
+648;Kerst;The Beach Boys;Little Saint Nick;https://open.spotify.com/search/The%20Beach%20Boys%20Little%20Saint%20Nick;;;;Niet gecontroleerd
+649;Kerst;The Carpenters;Merry Christmas Darling;https://open.spotify.com/search/The%20Carpenters%20Merry%20Christmas%20Darling;;;;Niet gecontroleerd
+650;Kerst;The Supremes;My Favorite Things;https://open.spotify.com/search/The%20Supremes%20My%20Favorite%20Things;;;;Niet gecontroleerd
+651;Kerst;Stevie Wonder;Someday at Christmas;https://open.spotify.com/search/Stevie%20Wonder%20Someday%20at%20Christmas;;;;Niet gecontroleerd
+652;Kerst;Stevie Wonder;What Christmas Means to Me;https://open.spotify.com/search/Stevie%20Wonder%20What%20Christmas%20Means%20to%20Me;;;;Niet gecontroleerd
+653;Kerst;The Temptations;Silent Night;https://open.spotify.com/search/The%20Temptations%20Silent%20Night;;;;Niet gecontroleerd
+654;Kerst;Elvis Presley;Blue Christmas;https://open.spotify.com/search/Elvis%20Presley%20Blue%20Christmas;;;;Niet gecontroleerd
+655;Kerst;Elvis Presley;Santa Claus Is Back in Town;https://open.spotify.com/search/Elvis%20Presley%20Santa%20Claus%20Is%20Back%20in%20Town;;;;Niet gecontroleerd
+656;Kerst;Elvis Presley;Here Comes Santa Claus;https://open.spotify.com/search/Elvis%20Presley%20Here%20Comes%20Santa%20Claus;;;;Niet gecontroleerd
+657;Kerst;Chuck Berry;Run Rudolph Run;https://open.spotify.com/search/Chuck%20Berry%20Run%20Rudolph%20Run;;;;Niet gecontroleerd
+658;Kerst;Eartha Kitt;Santa Baby;https://open.spotify.com/search/Eartha%20Kitt%20Santa%20Baby;;;;Niet gecontroleerd
+659;Kerst;Louis Armstrong;Cool Yule;https://open.spotify.com/search/Louis%20Armstrong%20Cool%20Yule;;;;Niet gecontroleerd
+660;Kerst;Louis Armstrong;'Zat You, Santa Claus?;https://open.spotify.com/search/Louis%20Armstrong%20%27Zat%20You%2C%20Santa%20Claus%3F;;;;Niet gecontroleerd
+661;Kerst;Bette Midler;From a Distance (Christmas Version);https://open.spotify.com/search/Bette%20Midler%20From%20a%20Distance%20%28Christmas%20Version%29;;;;Niet gecontroleerd
+662;Kerst;Doris Day;The Christmas Song;https://open.spotify.com/search/Doris%20Day%20The%20Christmas%20Song;;;;Niet gecontroleerd
+663;Kerst;The Waitresses;Christmas Wrapping;https://open.spotify.com/search/The%20Waitresses%20Christmas%20Wrapping;;;;Niet gecontroleerd
+664;Kerst;The Pretenders;2000 Miles;https://open.spotify.com/search/The%20Pretenders%202000%20Miles;;;;Niet gecontroleerd
+665;Kerst;The Kinks;Father Christmas;https://open.spotify.com/search/The%20Kinks%20Father%20Christmas;;;;Niet gecontroleerd
+666;Kerst;The Darkness;Christmas Time (Don't Let the Bells End);https://open.spotify.com/search/The%20Darkness%20Christmas%20Time%20%28Don%27t%20Let%20the%20Bells%20End%29;;;;Niet gecontroleerd
+667;Kerst;Wizzard;I Wish It Could Be Christmas Everyday;https://open.spotify.com/search/Wizzard%20I%20Wish%20It%20Could%20Be%20Christmas%20Everyday;;;;Niet gecontroleerd
+668;Kerst;Jona Lewie;Stop the Cavalry;https://open.spotify.com/search/Jona%20Lewie%20Stop%20the%20Cavalry;;;;Niet gecontroleerd
+669;Kerst;Greg Lake;I Believe in Father Christmas;https://open.spotify.com/search/Greg%20Lake%20I%20Believe%20in%20Father%20Christmas;;;;Niet gecontroleerd
+670;Kerst;David Bowie & Bing Crosby;Peace on Earth/Little Drummer Boy;https://open.spotify.com/search/David%20Bowie%20%26%20Bing%20Crosby%20Peace%20on%20Earth/Little%20Drummer%20Boy;;;;Niet gecontroleerd
+671;Kerst;Bruce Springsteen;Santa Claus Is Comin' to Town;https://open.spotify.com/search/Bruce%20Springsteen%20Santa%20Claus%20Is%20Comin%27%20to%20Town;;;;Niet gecontroleerd
+672;Kerst;U2;Christmas (Baby Please Come Home);https://open.spotify.com/search/U2%20Christmas%20%28Baby%20Please%20Come%20Home%29;;;;Niet gecontroleerd
+673;Kerst;Coldplay;Christmas Lights;https://open.spotify.com/search/Coldplay%20Christmas%20Lights;;;;Niet gecontroleerd
+674;Kerst;The Killers;Don't Shoot Me Santa;https://open.spotify.com/search/The%20Killers%20Don%27t%20Shoot%20Me%20Santa;;;;Niet gecontroleerd
+675;Kerst;The Killers;A Great Big Sled;https://open.spotify.com/search/The%20Killers%20A%20Great%20Big%20Sled;;;;Niet gecontroleerd
+676;Kerst;Ed Sheeran & Elton John;Merry Christmas;https://open.spotify.com/search/Ed%20Sheeran%20%26%20Elton%20John%20Merry%20Christmas;;;;Niet gecontroleerd
+677;Kerst;Kelly Clarkson;Christmas Isn't Canceled (Just You);https://open.spotify.com/search/Kelly%20Clarkson%20Christmas%20Isn%27t%20Canceled%20%28Just%20You%29;;;;Niet gecontroleerd
+678;Kerst;Ariana Grande;December;https://open.spotify.com/search/Ariana%20Grande%20December;;;;Niet gecontroleerd
+679;Kerst;Ariana Grande;Wit It This Christmas;https://open.spotify.com/search/Ariana%20Grande%20Wit%20It%20This%20Christmas;;;;Niet gecontroleerd
+680;Kerst;Sia;Santa's Coming for Us;https://open.spotify.com/search/Sia%20Santa%27s%20Coming%20for%20Us;;;;Niet gecontroleerd
+681;Kerst;Sia;Candy Cane Lane;https://open.spotify.com/search/Sia%20Candy%20Cane%20Lane;;;;Niet gecontroleerd
+682;Kerst;Sia;Ho Ho Ho;https://open.spotify.com/search/Sia%20Ho%20Ho%20Ho;;;;Niet gecontroleerd
+683;Kerst;Michael Bublé;Holly Jolly Christmas;https://open.spotify.com/search/Michael%20Bubl%C3%A9%20Holly%20Jolly%20Christmas;;;;Niet gecontroleerd
+684;Kerst;Michael Bublé;Christmas (Baby Please Come Home);https://open.spotify.com/search/Michael%20Bubl%C3%A9%20Christmas%20%28Baby%20Please%20Come%20Home%29;;;;Niet gecontroleerd
+685;Kerst;Michael Bublé;Santa Claus Is Coming to Town;https://open.spotify.com/search/Michael%20Bubl%C3%A9%20Santa%20Claus%20Is%20Coming%20to%20Town;;;;Niet gecontroleerd
+686;Kerst;Justin Bieber;Mistletoe;https://open.spotify.com/search/Justin%20Bieber%20Mistletoe;;;;Niet gecontroleerd
+687;Kerst;Justin Bieber;Fa La La;https://open.spotify.com/search/Justin%20Bieber%20Fa%20La%20La;;;;Niet gecontroleerd
+688;Kerst;Taylor Swift;Christmas Tree Farm;https://open.spotify.com/search/Taylor%20Swift%20Christmas%20Tree%20Farm;;;;Niet gecontroleerd
+689;Kerst;Leona Lewis;One More Sleep;https://open.spotify.com/search/Leona%20Lewis%20One%20More%20Sleep;;;;Niet gecontroleerd
+690;Kerst;Kylie Minogue;Every Day's Like Christmas;https://open.spotify.com/search/Kylie%20Minogue%20Every%20Day%27s%20Like%20Christmas;;;;Niet gecontroleerd
+691;Kerst;Kylie Minogue;Santa Baby;https://open.spotify.com/search/Kylie%20Minogue%20Santa%20Baby;;;;Niet gecontroleerd
+692;Kerst;Meghan Trainor;Holidays;https://open.spotify.com/search/Meghan%20Trainor%20Holidays;;;;Niet gecontroleerd
+693;Kerst;Meghan Trainor;My Kind of Present;https://open.spotify.com/search/Meghan%20Trainor%20My%20Kind%20of%20Present;;;;Niet gecontroleerd
+694;Kerst;Jonas Brothers;Like It's Christmas;https://open.spotify.com/search/Jonas%20Brothers%20Like%20It%27s%20Christmas;;;;Niet gecontroleerd
+695;Kerst;Cher;DJ Play a Christmas Song;https://open.spotify.com/search/Cher%20DJ%20Play%20a%20Christmas%20Song;;;;Niet gecontroleerd
+696;Kerst;Katy Perry;Cozy Little Christmas;https://open.spotify.com/search/Katy%20Perry%20Cozy%20Little%20Christmas;;;;Niet gecontroleerd
+697;Kerst;Sam Smith;Have Yourself a Merry Little Christmas;https://open.spotify.com/search/Sam%20Smith%20Have%20Yourself%20a%20Merry%20Little%20Christmas;;;;Niet gecontroleerd
+698;Kerst;Norah Jones;Christmas Calling (Jolly Jones);https://open.spotify.com/search/Norah%20Jones%20Christmas%20Calling%20%28Jolly%20Jones%29;;;;Niet gecontroleerd
+699;Kerst;Robbie Williams;Time for Change;https://open.spotify.com/search/Robbie%20Williams%20Time%20for%20Change;;;;Niet gecontroleerd
+700;Kerst;Britney Spears;My Only Wish (This Year);https://open.spotify.com/search/Britney%20Spears%20My%20Only%20Wish%20%28This%20Year%29;;;;Niet gecontroleerd
+801;Basis;Queen;I Want It All;https://open.spotify.com/search/Queen%20I%20Want%20It%20All;;;;Niet gecontroleerd
+802;Basis;ABBA;Knowing Me Knowing You;https://open.spotify.com/search/ABBA%20Knowing%20Me%20Knowing%20You;;;;Niet gecontroleerd
+803;Basis;ABBA;Super Trouper;https://open.spotify.com/search/ABBA%20Super%20Trouper;;;;Niet gecontroleerd
+804;Basis;Michael Jackson;Bad;https://open.spotify.com/search/Michael%20Jackson%20Bad;;;;Niet gecontroleerd
+805;Basis;Michael Jackson;Man in the Mirror;https://open.spotify.com/search/Michael%20Jackson%20Man%20in%20the%20Mirror;;;;Niet gecontroleerd
+806;Basis;Michael Jackson;Smooth Criminal;https://open.spotify.com/search/Michael%20Jackson%20Smooth%20Criminal;;;;Niet gecontroleerd
+807;Basis;Madonna;Material Girl;https://open.spotify.com/search/Madonna%20Material%20Girl;;;;Niet gecontroleerd
+808;Basis;Madonna;Vogue;https://open.spotify.com/search/Madonna%20Vogue;;;;Niet gecontroleerd
+809;Basis;Billy Joel;We Didn't Start the Fire;https://open.spotify.com/search/Billy%20Joel%20We%20Didn%27t%20Start%20the%20Fire;;;;Niet gecontroleerd
+810;Basis;Billy Joel;Uptown Girl;https://open.spotify.com/search/Billy%20Joel%20Uptown%20Girl;;;;Niet gecontroleerd
+811;Basis;Fleetwood Mac;Don't Stop;https://open.spotify.com/search/Fleetwood%20Mac%20Don%27t%20Stop;;;;Niet gecontroleerd
+812;Basis;David Bowie;Starman;https://open.spotify.com/search/David%20Bowie%20Starman;;;;Niet gecontroleerd
+813;Basis;Bon Jovi;You Give Love a Bad Name;https://open.spotify.com/search/Bon%20Jovi%20You%20Give%20Love%20a%20Bad%20Name;;;;Niet gecontroleerd
+814;Basis;Bon Jovi;It's My Life;https://open.spotify.com/search/Bon%20Jovi%20It%27s%20My%20Life;;;;Niet gecontroleerd
+815;Basis;Bryan Adams;Heaven;https://open.spotify.com/search/Bryan%20Adams%20Heaven;;;;Niet gecontroleerd
+816;Basis;Bryan Adams;Run to You;https://open.spotify.com/search/Bryan%20Adams%20Run%20to%20You;;;;Niet gecontroleerd
+817;Basis;Tina Turner;Private Dancer;https://open.spotify.com/search/Tina%20Turner%20Private%20Dancer;;;;Niet gecontroleerd
+818;Basis;Tina Turner;What's Love Got to Do with It;https://open.spotify.com/search/Tina%20Turner%20What%27s%20Love%20Got%20to%20Do%20with%20It;;;;Niet gecontroleerd
+819;Basis;Phil Collins;Another Day in Paradise;https://open.spotify.com/search/Phil%20Collins%20Another%20Day%20in%20Paradise;;;;Niet gecontroleerd
+820;Basis;Genesis;Land of Confusion;https://open.spotify.com/search/Genesis%20Land%20of%20Confusion;;;;Niet gecontroleerd
+821;Basis;U2;Where the Streets Have No Name;https://open.spotify.com/search/U2%20Where%20the%20Streets%20Have%20No%20Name;;;;Niet gecontroleerd
+822;Basis;Ed Sheeran;Photograph;https://open.spotify.com/search/Ed%20Sheeran%20Photograph;;;;Niet gecontroleerd
+823;Basis;Taylor Swift;Love Story;https://open.spotify.com/search/Taylor%20Swift%20Love%20Story;;;;Niet gecontroleerd
+824;Basis;Lady Gaga;Paparazzi;https://open.spotify.com/search/Lady%20Gaga%20Paparazzi;;;;Niet gecontroleerd
+825;Basis;Lady Gaga;Alejandro;https://open.spotify.com/search/Lady%20Gaga%20Alejandro;;;;Niet gecontroleerd
+826;Basis;Robbie Williams;Feel;https://open.spotify.com/search/Robbie%20Williams%20Feel;;;;Niet gecontroleerd
+827;Basis;Robbie Williams;Rock DJ;https://open.spotify.com/search/Robbie%20Williams%20Rock%20DJ;;;;Niet gecontroleerd
+828;Basis;George Michael;Faith;https://open.spotify.com/search/George%20Michael%20Faith;;;;Niet gecontroleerd
+829;Basis;George Michael;Freedom! '90;https://open.spotify.com/search/George%20Michael%20Freedom%21%20%2790;;;;Niet gecontroleerd
+830;Basis;Wham!;Wake Me Up Before You Go-Go;https://open.spotify.com/search/Wham%21%20Wake%20Me%20Up%20Before%20You%20Go-Go;;;;Niet gecontroleerd
+831;Basis;a-ha;The Sun Always Shines on T.V.;https://open.spotify.com/search/a-ha%20The%20Sun%20Always%20Shines%20on%20T.V.;;;;Niet gecontroleerd
+832;Basis;Tears for Fears;Shout;https://open.spotify.com/search/Tears%20for%20Fears%20Shout;;;;Niet gecontroleerd
+833;Basis;Tears for Fears;Everybody Wants to Rule the World;https://open.spotify.com/search/Tears%20for%20Fears%20Everybody%20Wants%20to%20Rule%20the%20World;;;;Niet gecontroleerd
+834;Basis;Simple Minds;Alive and Kicking;https://open.spotify.com/search/Simple%20Minds%20Alive%20and%20Kicking;;;;Niet gecontroleerd
+835;Basis;Duran Duran;Hungry Like the Wolf;https://open.spotify.com/search/Duran%20Duran%20Hungry%20Like%20the%20Wolf;;;;Niet gecontroleerd
+836;Basis;Duran Duran;Ordinary World;https://open.spotify.com/search/Duran%20Duran%20Ordinary%20World;;;;Niet gecontroleerd
+837;Basis;Depeche Mode;Enjoy the Silence;https://open.spotify.com/search/Depeche%20Mode%20Enjoy%20the%20Silence;;;;Niet gecontroleerd
+838;Basis;Depeche Mode;Personal Jesus;https://open.spotify.com/search/Depeche%20Mode%20Personal%20Jesus;;;;Niet gecontroleerd
+839;Basis;Eurythmics;Here Comes the Rain Again;https://open.spotify.com/search/Eurythmics%20Here%20Comes%20the%20Rain%20Again;;;;Niet gecontroleerd
+840;Basis;The Police;Roxanne;https://open.spotify.com/search/The%20Police%20Roxanne;;;;Niet gecontroleerd
+841;Basis;The Police;Message in a Bottle;https://open.spotify.com/search/The%20Police%20Message%20in%20a%20Bottle;;;;Niet gecontroleerd
+842;Basis;Sting;Fields of Gold;https://open.spotify.com/search/Sting%20Fields%20of%20Gold;;;;Niet gecontroleerd
+843;Basis;Blur;Girls & Boys;https://open.spotify.com/search/Blur%20Girls%20%26%20Boys;;;;Niet gecontroleerd
+844;Basis;The Killers;Human;https://open.spotify.com/search/The%20Killers%20Human;;;;Niet gecontroleerd
+845;Basis;The Killers;Somebody Told Me;https://open.spotify.com/search/The%20Killers%20Somebody%20Told%20Me;;;;Niet gecontroleerd
+846;Basis;Kings of Leon;Use Somebody;https://open.spotify.com/search/Kings%20of%20Leon%20Use%20Somebody;;;;Niet gecontroleerd
+847;Basis;Travis;Sing;https://open.spotify.com/search/Travis%20Sing;;;;Niet gecontroleerd
+848;Basis;Bryan Ferry;Slave to Love;https://open.spotify.com/search/Bryan%20Ferry%20Slave%20to%20Love;;;;Niet gecontroleerd
+849;Basis;Roxette;Listen to Your Heart;https://open.spotify.com/search/Roxette%20Listen%20to%20Your%20Heart;;;;Niet gecontroleerd
+850;Basis;Roxette;The Look;https://open.spotify.com/search/Roxette%20The%20Look;;;;Niet gecontroleerd
+851;Basis;Roxette;It Must Have Been Love;https://open.spotify.com/search/Roxette%20It%20Must%20Have%20Been%20Love;;;;Niet gecontroleerd
+852;Basis;Europe;Carrie;https://open.spotify.com/search/Europe%20Carrie;;;;Niet gecontroleerd
+853;Basis;Scorpions;Wind of Change;https://open.spotify.com/search/Scorpions%20Wind%20of%20Change;;;;Niet gecontroleerd
+854;Basis;Guns N' Roses;November Rain;https://open.spotify.com/search/Guns%20N%27%20Roses%20November%20Rain;;;;Niet gecontroleerd
+855;Basis;Guns N' Roses;Paradise City;https://open.spotify.com/search/Guns%20N%27%20Roses%20Paradise%20City;;;;Niet gecontroleerd
+856;Basis;AC/DC;Back in Black;https://open.spotify.com/search/AC/DC%20Back%20in%20Black;;;;Niet gecontroleerd
+857;Basis;AC/DC;Thunderstruck;https://open.spotify.com/search/AC/DC%20Thunderstruck;;;;Niet gecontroleerd
+858;Basis;Metallica;Nothing Else Matters;https://open.spotify.com/search/Metallica%20Nothing%20Else%20Matters;;;;Niet gecontroleerd
+859;Basis;Metallica;Enter Sandman;https://open.spotify.com/search/Metallica%20Enter%20Sandman;;;;Niet gecontroleerd
+860;Basis;Journey;Any Way You Want It;https://open.spotify.com/search/Journey%20Any%20Way%20You%20Want%20It;;;;Niet gecontroleerd
+861;Basis;Boston;More Than a Feeling;https://open.spotify.com/search/Boston%20More%20Than%20a%20Feeling;;;;Niet gecontroleerd
+862;Basis;Toto;Rosanna;https://open.spotify.com/search/Toto%20Rosanna;;;;Niet gecontroleerd
+863;Basis;Toto;Hold the Line;https://open.spotify.com/search/Toto%20Hold%20the%20Line;;;;Niet gecontroleerd
+864;Basis;Foreigner;I Want to Know What Love Is;https://open.spotify.com/search/Foreigner%20I%20Want%20to%20Know%20What%20Love%20Is;;;;Niet gecontroleerd
+865;Basis;Survivor;Burning Heart;https://open.spotify.com/search/Survivor%20Burning%20Heart;;;;Niet gecontroleerd
+866;Basis;Chicago;If You Leave Me Now;https://open.spotify.com/search/Chicago%20If%20You%20Leave%20Me%20Now;;;;Niet gecontroleerd
+867;Basis;REO Speedwagon;Can't Fight This Feeling;https://open.spotify.com/search/REO%20Speedwagon%20Can%27t%20Fight%20This%20Feeling;;;;Niet gecontroleerd
+868;Basis;The Bangles;Eternal Flame;https://open.spotify.com/search/The%20Bangles%20Eternal%20Flame;;;;Niet gecontroleerd
+869;Basis;Cyndi Lauper;Time After Time;https://open.spotify.com/search/Cyndi%20Lauper%20Time%20After%20Time;;;;Niet gecontroleerd
+870;Basis;Cyndi Lauper;True Colors;https://open.spotify.com/search/Cyndi%20Lauper%20True%20Colors;;;;Niet gecontroleerd
+871;Basis;Whitney Houston;Greatest Love of All;https://open.spotify.com/search/Whitney%20Houston%20Greatest%20Love%20of%20All;;;;Niet gecontroleerd
+872;Basis;Whitney Houston;I Have Nothing;https://open.spotify.com/search/Whitney%20Houston%20I%20Have%20Nothing;;;;Niet gecontroleerd
+873;Basis;Mariah Carey;Hero;https://open.spotify.com/search/Mariah%20Carey%20Hero;;;;Niet gecontroleerd
+874;Basis;Celine Dion;Because You Loved Me;https://open.spotify.com/search/Celine%20Dion%20Because%20You%20Loved%20Me;;;;Niet gecontroleerd
+875;Basis;Shania Twain;That Don't Impress Me Much;https://open.spotify.com/search/Shania%20Twain%20That%20Don%27t%20Impress%20Me%20Much;;;;Niet gecontroleerd
+876;Basis;Shakira;Waka Waka (This Time for Africa);https://open.spotify.com/search/Shakira%20Waka%20Waka%20%28This%20Time%20for%20Africa%29;;;;Niet gecontroleerd
+877;Basis;Kelly Clarkson;Since U Been Gone;https://open.spotify.com/search/Kelly%20Clarkson%20Since%20U%20Been%20Gone;;;;Niet gecontroleerd
+878;Basis;Avril Lavigne;Complicated;https://open.spotify.com/search/Avril%20Lavigne%20Complicated;;;;Niet gecontroleerd
+879;Basis;Avril Lavigne;Sk8er Boi;https://open.spotify.com/search/Avril%20Lavigne%20Sk8er%20Boi;;;;Niet gecontroleerd
+880;Basis;Backstreet Boys;As Long as You Love Me;https://open.spotify.com/search/Backstreet%20Boys%20As%20Long%20as%20You%20Love%20Me;;;;Niet gecontroleerd
+881;Basis;Spice Girls;Stop;https://open.spotify.com/search/Spice%20Girls%20Stop;;;;Niet gecontroleerd
+882;Basis;Spice Girls;Say You'll Be There;https://open.spotify.com/search/Spice%20Girls%20Say%20You%27ll%20Be%20There;;;;Niet gecontroleerd
+883;Basis;Britney Spears;Oops!... I Did It Again;https://open.spotify.com/search/Britney%20Spears%20Oops%21...%20I%20Did%20It%20Again;;;;Niet gecontroleerd
+884;Basis;Britney Spears;Stronger;https://open.spotify.com/search/Britney%20Spears%20Stronger;;;;Niet gecontroleerd
+885;Basis;Nelly Furtado;Say It Right;https://open.spotify.com/search/Nelly%20Furtado%20Say%20It%20Right;;;;Niet gecontroleerd
+886;Basis;Nelly Furtado;I'm Like a Bird;https://open.spotify.com/search/Nelly%20Furtado%20I%27m%20Like%20a%20Bird;;;;Niet gecontroleerd
+887;Basis;Gwen Stefani;Hollaback Girl;https://open.spotify.com/search/Gwen%20Stefani%20Hollaback%20Girl;;;;Niet gecontroleerd
+888;Basis;Outkast;Ms. Jackson;https://open.spotify.com/search/Outkast%20Ms.%20Jackson;;;;Niet gecontroleerd
+889;Basis;Usher;Yeah!;https://open.spotify.com/search/Usher%20Yeah%21;;;;Niet gecontroleerd
+890;Basis;Daft Punk;One More Time;https://open.spotify.com/search/Daft%20Punk%20One%20More%20Time;;;;Niet gecontroleerd
+891;Basis;Daft Punk;Around the World;https://open.spotify.com/search/Daft%20Punk%20Around%20the%20World;;;;Niet gecontroleerd
+892;Basis;Avicii;The Nights;https://open.spotify.com/search/Avicii%20The%20Nights;;;;Niet gecontroleerd
+893;Basis;Armin van Buuren;This Is What It Feels Like;https://open.spotify.com/search/Armin%20van%20Buuren%20This%20Is%20What%20It%20Feels%20Like;;;;Niet gecontroleerd
+894;Basis;Martin Garrix;Animals;https://open.spotify.com/search/Martin%20Garrix%20Animals;;;;Niet gecontroleerd
+895;Basis;Faithless;Insomnia;https://open.spotify.com/search/Faithless%20Insomnia;;;;Niet gecontroleerd
+896;Basis;Moby;Porcelain;https://open.spotify.com/search/Moby%20Porcelain;;;;Niet gecontroleerd
+897;Basis;Massive Attack;Teardrop;https://open.spotify.com/search/Massive%20Attack%20Teardrop;;;;Niet gecontroleerd
+898;Basis;Fatboy Slim;Praise You;https://open.spotify.com/search/Fatboy%20Slim%20Praise%20You;;;;Niet gecontroleerd
+899;Basis;The Prodigy;Firestarter;https://open.spotify.com/search/The%20Prodigy%20Firestarter;;;;Niet gecontroleerd
+900;Basis;Gorillaz;Feel Good Inc.;https://open.spotify.com/search/Gorillaz%20Feel%20Good%20Inc.;;;;Niet gecontroleerd
