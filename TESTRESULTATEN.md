@@ -17,3 +17,11 @@ Uitgevoerd in lokale ontwikkelomgeving. Geen echte betaling, geen productie-depl
 
 ## Nog uit te voeren op de daadwerkelijke host
 Zie LIVEGANG.md: permanente schijf, e-mails, testbetaling met werkelijk Mollie-account, echte terugbetaling, proefspel en spelers op diverse apparaten, beheerinterface, foutmeldingen en QR-code, 100-verbindingen belastingtest op Render, back-up/herstel, beveiligingscontrole, rechten en juridische/administratieve controle. Optionele feedbackfunctie en lichtmodus zijn niet toegevoegd. Niet alle UI-varianten en alle individuele acties zijn automatisch getest. Geen garantie op absolute foutloosheid.
+
+## Aanvullende tests v0.18.1
+
+- `node --check web/app.js`: geslaagd.
+- `tests/test_navigation.py`: geslaagd op 320×640, 390×844 en 1440×900. Echte Chromium History API met gesimuleerde transportlaag: menu en footer, terugpijl, terug/vooruit, behoud naam/spelcode en winkelinvoer, cadeaucode-snelkoppeling, verificatie, wizard en annuleren van lobbyverlaten.
+- `tests/test_responsive.py`: opnieuw geslaagd op alle zes schermformaten.
+- `tests/test_support.py`: opnieuw geslaagd op alle vijf schermformaten.
+- Server- en betaalcode niet gewijzigd; eerdere v0.18 serverresultaten hierboven zijn niet opnieuw uitgevoerd voor deze UI-update. Geen fysieke Android/iPhone-test en geen productie-deploy uitgevoerd.

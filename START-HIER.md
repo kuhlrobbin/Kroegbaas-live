@@ -1,4 +1,4 @@
-# Kroegbaas Live v0.18 — installeren
+# Kroegbaas Live v0.18.1 — installeren
 
 Deze release vervangt v0.17. **Begin in testmodus.** Er is een technisch beveiligde livebetaalroute, maar de externe go-live-controles in LIVEGANG.md zijn nog nodig.
 
@@ -17,3 +17,6 @@ Eenmalige betaling door één organisator; vrienden spelen zonder account via QR
 
 ## Migratie en opslag
 Er draait geen aparte databaseserver. Wel is een lokaal SQLite-register op de permanente Render-schijf vereist voor apparaten, cadeaus, orderindex, audit en recente spelsnapshots. Houd deze schijf en sleutels intact; maak beveiligde back-ups. Oude sessies uit v0.17 vereisen een nieuwe verificatie; oude handmatig gesigneerde cadeaucodes moeten worden vervangen door een nieuwe beheercode. Testaankopen kunnen bij dezelfde testsleutel worden hersteld; testbetalingen zijn geen liveaankopen. Stop niet midden in een feest voor een deployment. Spellen zijn niet onbeperkt bewaard.
+
+## Navigatie-update v0.18.1
+Heb je v0.18 al draaien? Upload het updatepakket met behoud van de mapstructuur, commit naar GitHub en laat Render deployen. Er zijn geen nieuwe instellingen, secrets of databasemigraties nodig. Sluit en heropen de PWA of vernieuw de browser na de deploy. Controleer op de echte telefoon de systeem-terugknop en op iOS de browser-terugbeweging waar ondersteund.
