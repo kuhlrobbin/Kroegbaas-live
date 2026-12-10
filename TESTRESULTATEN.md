@@ -22,3 +22,36 @@ Uitgevoerd in lokale ontwikkelomgeving; geen externe accounts of echte betalinge
 | Echte Mollie / Resend / Render-belasting | Niet uitgevoerd; eerst configureren en end-to-end testen. |
 
 Bij de grote-quiztest was een eerdere poging verlopen door ontbrekende testbroadcast en ongecoördineerde updates. Gebundelde quizbroadcasts en de gecorrigeerde test hebben daarna een geslaagde 100-verbindingenproef opgeleverd. Er is geen garantie op productiebelasting of latency.
+
+
+# Update v0.14 — Responsive en nieuwe winkel
+
+Vervang uitsluitend de bestanden in de onderstaande lijst als v0.13 al volledig is geïnstalleerd. Anders gebruik de complete ZIP. Upload het bestand in web/assets op de juiste plek. Render: Manual Deploy → Deploy latest commit. Geen wijzigingen in Environment nodig.
+
+- web/app.js
+- web/index.html
+- web/style.css
+- web/sw.js
+- web/informatie.html
+- web/herroepen.html
+- web/assets/kroegbaas-logo-v14.webp (nieuw)
+
+Desktop: breed hoofdmenu en twee kolommen in hostlobby; tablet: aangepaste indeling; telefoon: verticale layout; liggende telefoon: compacte ronde. Winkel: Basis/Ultimate bovenaan, genreillustraties, prijzen ook bij slot, aparte quiz, cadeaucodepaneel, akkoordtekst naast checkbox. Bedrijfsgegevens blijven publiek op informatie.html#contact; prijzen op informatie.html#prijzen. Logo met nieuwe bestandsnaam om oude cache te omzeilen. Cache v14.
+
+Test: Chromium met inline assets en nagebootste servergegevens. Zes viewportformaten (320×640, 390×844, 768×1024, 1024×768, 1440×900, 844×390) voor hoofdmenu, winkel, lobby, bel, tussenstand en quiz; geen horizontale overflow of JavaScript-fouten. Informatie en herroepen op vier maten. Geen echte live browserverbinding, betalingen of e-mails getest (localhost-navigatie geblokkeerd). Backend, betaalcode, muziekcatalogus ongewijzigd. Safari/iOS en fysieke apparaten nog testen.
+
+## v0.15
+PASS: test_support.py (18 FAQ, links, Reply-To mock, 5 schermformaten); test_responsive.py (6 formaten); test_v12.py (server, licentie, betaling en mail met mocks). Geen echte Resend- of Mollie-transactie.
+
+## v0.16
+- `test_v16.py`: geslaagd, gastcheckout Basis/Ultimate, geen licentie vóór e-mailverificatie, alle acht uitbreidingen zonder geverifieerd Basis geblokkeerd, bewijs van ander e-mailadres geweigerd, geverifieerde uitbreidingsaankoop, dubbele aankoop geblokkeerd.
+- `test_v12.py`: geslaagd (regressie, nagemaakte Mollie/Resend).
+- `test_responsive.py`: geslaagd op zes schermformaten, inclusief gastcheckout en vergrendelde genres (nagebootste transportlaag).
+- Echte betaal-/mailtest op Render niet uitgevoerd.
+
+## v0.17 — opnieuw uitgevoerd
+- `test_responsive.py`: geslaagd op zes schermformaten (320×640, 390×844, 768×1024, 1024×768, 1440×900, 844×390). Hoofdmenu, zes regelkaarten en navigatie via headerlogo, winkel, betaaloverzicht, cadeaucode zichtbaar, pakketwisseling met behoud van invoer, lobby, bel, ranglijst en quiz. Chromium met inline assets en nagebootste transportlaag.
+- `test_support.py`: geslaagd op vijf schermformaten, FAQ, contactlinks, Reply-To met mock.
+- `test_v16.py`: geslaagd: gastcheckout, alle acht uitbreidingen zonder Basis geblokkeerd, aankopen herstellen, directe lobby na simulatie van herstart met bestaand inlogbewijs, ongeldige/vervangen/uitgelogde tokens geweigerd in hetzelfde serverproces.
+- `test_v12.py`: geslaagd: bestaande aankoop-, licentie-, mail-, gift-, tiebreak- en hostovernameproeven met nagebootste diensten.
+- Geen echte Mollie/Resend-transacties of live Render-tests. Een serverherstart wist actieve spellen en de tijdelijke intrekkingslijst van inlogbewijzen. Spotify-catalogus en muziekrechten blijven niet geverifieerd.

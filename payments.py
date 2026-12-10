@@ -184,8 +184,7 @@ async def endpoint(req):
         if action=='emailStart':return web.json_response({'challenge':await auth.start(m.get('email'),ip)})
         if action=='emailConfirm':return web.json_response({'auth':auth.confirm(m.get('challenge'),m.get('code'),ip)})
         if action=='logout':
-            t=m.get('auth');buyer=auth.session(t);auth.SESSIONS.pop(t,None)
-            if auth.BY_OWNER.get(buyer['owner'])==t:auth.BY_OWNER.pop(buyer['owner'],None)
+            t=m.get('auth');auth.session(t);auth.revoke(t)
             return web.json_response({'ok':True})
         if action=='giftBackup':
             buyer=auth.session(m.get('auth'));proof=m.get('license','')
