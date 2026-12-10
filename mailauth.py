@@ -41,7 +41,7 @@ async def send(to,subject,text,key=None):
     if key:headers['Idempotency-Key']=key
     try:
         async with ClientSession(timeout=ClientTimeout(total=15)) as c:
-            async with c.post('https://api.resend.com/emails',headers=headers,json={'from':FROM,'to':[email(to)],'subject':subject,'text':text}) as r:
+            async with c.post('https://api.resend.com/emails',headers=headers,json={'from':FROM,'to':[email(to)],'subject':subject,'text':text,'reply_to':email(SUPPORT)}) as r:
                 if r.status not in (200,201):raise ValueError('E-mail kon niet worden verzonden. Probeer opnieuw of mail De Tapkar.')
     except (OSError,asyncio.TimeoutError):raise ValueError('E-maildienst tijdelijk niet bereikbaar.')
 
