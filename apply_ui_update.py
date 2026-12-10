@@ -111,10 +111,15 @@ def patch_app(s):
 
 def patch_index(s):
     s=replace(s,'<button data-nav="buy">Muziekwinkel &amp; cadeaucode</button>','<button data-nav="buy">Muziekwinkel</button><button data-nav="gift">Cadeaucode activeren</button>')
-    s=replace(s,'app.js?v=18.1','app.js?v=18.5')
-    return replace(s,'style.css?v=18.1','style.css?v=18.5')
+    s=replace(s,'app.js?v=18.1','app.js?v=18.6')
+    return replace(s,'style.css?v=18.1','style.css?v=18.6')
+
+def remove_public_back(s, label):
+    # The brand logo stays a real, accessible link back to the main menu.
+    return replace(s, '<a class="public-back" href="/">'+label+'</a>', '')
 
 def patch_help(s):
+    s=remove_public_back(s,'Naar het spel ↗')
     s=cut(s,'<div class="support-grid">','</section><nav class="support-topics"')
     s=cut(s,'<nav class="support-topics"','<section class="card public-section faq-group" id="start">')
     s=replace(s,'Aankopen, licenties en cadeaus','Aankopen en licenties')
@@ -124,20 +129,46 @@ def patch_help(s):
     s=replace(s,'<p class="small">Vermeld bij een aankoopvraag','<a class="btn gold support-contact" href="mailto:info@de-tapkar.nl?subject=Kroegbaas%20-%20klantenservice">Mail ons</a><p class="small">Vermeld bij een aankoopvraag')
     s=replace(s,'je wachtwoord, inlogcode, cadeaucode of betaalgegevens','je wachtwoord, persoonlijke codes of betaalgegevens')
     s=replace(s,'Gebruik de knop Aankoop herroepen.','Gebruik de link Aankoop herroepen onderaan de website.')
-    return replace(s,'style.css?v=18.1','style.css?v=18.5')
+    return replace(s,'style.css?v=18.1','style.css?v=18.6')
 
 def patch_information(s):
+    s=remove_public_back(s,'Naar het spel ↗')
+    # Convert only the upper navigation. The footer keeps every original link.
+    old_nav='<nav class="legal-nav" aria-label="Bedrijfsinformatie"><a href="/informatie.html">Over Kroegbaas</a><a href="/informatie.html#prijzen">Prijzen</a><a href="/informatie.html#voorwaarden">Voorwaarden</a><a href="/informatie.html#privacy">Privacy</a><a href="/herroepen.html">Aankoop herroepen</a><a href="/hulp.html">Hulp</a><a href="/informatie.html#contact">Contact</a></nav>'
+    new_nav='<nav class="info-nav" aria-label="Informatienavigatie"><a href="/informatie.html">Over Kroegbaas</a><a href="/informatie.html#prijzen">Prijzen</a><a href="/informatie.html#voorwaarden">Voorwaarden</a><a href="/informatie.html#privacy">Privacy</a><a href="/hulp.html">Hulp</a><a href="/informatie.html#contact">Contact</a></nav>'
+    if s.count(old_nav)!=2 or s.index(old_nav)>s.index('<footer>'):
+        raise RuntimeError('Unexpected information page navigation')
+    s=s.replace(old_nav,new_nav,1)
     # Keep the legal explanation and the direct text link, rather than a gold CTA.
     s=replace(s,'<a class="btn gold" href="/herroepen.html">Aankoop herroepen</a>','<p>Je kunt je aankoop herroepen via de link <a href="/herroepen.html">Aankoop herroepen</a> in de footer.</p>')
-    return replace(s,'style.css?v=18.1','style.css?v=18.5')
+    return replace(s,'style.css?v=18.1','style.css?v=18.6')
+
+def patch_withdraw(s):
+    s=remove_public_back(s,'Start')
+    return replace(s,'style.css?v=18.1','style.css?v=18.6')
 
 def patch_css(s):
-    return s+'''\n/* v18.5: dedicated gift activation and simplified help. */
+    return s+'''\n/* v18.6: dedicated gift activation and simplified help. */
 .gift-shell textarea{width:100%;resize:vertical;min-height:70px;box-sizing:border-box;font:inherit;color:inherit;background:#160f28;border:1px solid #735392;border-radius:14px;padding:12px;line-height:1.4}
 .gift-shell form{margin:0 0 14px}.gift-shell .returning-player{overflow-wrap:anywhere}.gift-shell #otpForm:not([hidden]){border-top:1px solid #735392;padding-top:16px;margin-top:16px}.gift-shell #giftOtherEmail{margin:0 0 12px}
-/* Keep withdrawal visible and accessible in the standard footer. */
-footer .legal-nav a[href$="/herroepen.html"]{color:#f5eaff;font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px;display:inline-flex;align-items:center;min-height:44px;box-sizing:border-box}
-footer .legal-nav a[href$="/herroepen.html"]:focus-visible{outline:2px solid #ffce55;outline-offset:3px;border-radius:4px}
+/* Uniform, readable legal navigation with equal-sized touch targets. */
+footer .legal-nav{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 12px;padding:4px 0 7px;font-size:13px;font-weight:400;line-height:1.35;letter-spacing:0}
+footer .legal-nav a{color:#d9cde8;font:inherit;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:4px 0;box-sizing:border-box;white-space:nowrap;letter-spacing:0}
+footer .legal-nav a:hover,footer .legal-nav a:focus-visible{color:#f5eaff;text-decoration:underline;text-underline-offset:3px}
+footer .legal-nav a:focus-visible{outline:2px solid #ffce55;outline-offset:2px;border-radius:4px}
+/* Retain the existing compact game and presentation layouts. */
+body[data-view=lobby] footer .legal-nav,body[data-view=round] footer .legal-nav,body[data-view=result] footer .legal-nav,.presentation footer .legal-nav{display:none}
+/* Public pages share a calm, centered logo header. */
+main.public-page>header{justify-content:center;min-height:48px;margin-bottom:16px;padding-bottom:10px}
+main.public-page>header .home-logo-link{display:inline-flex;margin:0 auto}
+main.public-page>header .header-logo{display:block;visibility:visible;width:clamp(112px,28vw,150px);height:auto;max-height:64px;object-position:center}
+/* Information sections: compact navigation chips, not bare blue links. */
+.info-nav{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;margin:12px 0 18px;letter-spacing:0}
+.info-nav a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;box-sizing:border-box;padding:8px 14px;border:1px solid #735392;border-radius:999px;background:#251937;color:#f1e7ff;font-size:13px;font-weight:550;line-height:1.3;text-decoration:none;white-space:nowrap;transition:background .15s,border-color .15s}
+.info-nav a:hover,.info-nav a:focus-visible{background:#34234e;border-color:#ffce55;color:#fff4d2;text-decoration:none}
+.info-nav a:focus-visible{outline:2px solid #ffce55;outline-offset:2px}
+@media(max-width:480px){.info-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.info-nav a{padding:8px 5px;white-space:normal;text-align:center}.info-nav a:first-child{font-size:12px}}
+@media(max-width:330px){.info-nav{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .support-page a{text-decoration:none}.support-page a:focus-visible{outline:2px solid #ffce55;outline-offset:3px}.support-page .support-contact{display:block;text-align:center;margin:14px 0}.support-page .faq-group summary{text-decoration:none}.support-page .faq-group details{padding:0}.support-page .faq-group{scroll-margin-top:12px}
 '''
 
@@ -152,15 +183,15 @@ def patch_payments(s):
     return replace(s,'Activeer in de muziekwinkel na e-mailverificatie.','Kies Cadeaucode activeren in het menu en verifieer je e-mailadres.')
 
 def patch_sw(s):
-    return replace(s,'kroegbaas-static-v18.1','kroegbaas-static-v18.5')
+    return replace(s,'kroegbaas-static-v18.1','kroegbaas-static-v18.6')
 
 def main():
-    patches={'web/app.js':patch_app,'web/index.html':patch_index,'web/hulp.html':patch_help,'web/informatie.html':patch_information,'web/style.css':patch_css,'web/sw.js':patch_sw,'admin.py':patch_admin,'web/beheer.html':patch_beheer,'payments.py':patch_payments}
+    patches={'web/app.js':patch_app,'web/index.html':patch_index,'web/hulp.html':patch_help,'web/informatie.html':patch_information,'web/herroepen.html':patch_withdraw,'web/style.css':patch_css,'web/sw.js':patch_sw,'admin.py':patch_admin,'web/beheer.html':patch_beheer,'payments.py':patch_payments}
     # Read and validate all sources before writing any file.
     result={name:fn((ROOT/name).read_text(encoding='utf-8')) for name,fn in patches.items()}
     for name,s in result.items():
         (ROOT/name).write_text(s,encoding='utf-8')
         print('Updated:',name)
-    print('Kroegbaas v18.5 UI update applied. Payment and database logic unchanged.')
+    print('Kroegbaas v18.6 UI update applied. Payment and database logic unchanged.')
 
 if __name__=='__main__':main()

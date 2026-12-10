@@ -1,22 +1,20 @@
-DE KROEGBAAS LIVE — cumulatieve UI-update v18.5 voor backend 0.18.2
+DE KROEGBAAS LIVE — cumulatieve UI-update v18.6 voor backend 0.18.2
 
 1. Pak de ZIP uit.
-2. Upload apply_ui_update.py en Dockerfile naar de hoofdmap van GitHub.
-   Als de vorige UI-update al geïnstalleerd is, vervang alleen apply_ui_update.py.
+2. Vervang apply_ui_update.py in de hoofdmap van GitHub (niet in web).
+   Alleen als de vorige UI-update niet is geïnstalleerd: upload ook Dockerfile.
 3. Commit; controleer de Render-deployment. Bij uitgeschakelde auto-deploy:
    Manual Deploy > Deploy latest commit.
-4. In de buildlogs verschijnt: Kroegbaas v18.5 UI update applied.
-5. Open Mijn aankopen en Muziekwinkel: geen aparte herroepingsknop meer.
-   Controleer dat de duidelijke link in de footer rechtstreeks naar het
-   herroepingsformulier leidt, ook zonder inloggen.
+4. In de buildlogs verschijnt: Kroegbaas v18.6 UI update applied.
+5. Vernieuw de site. Controleer de footer, Hulpcentrum, Informatiepagina en
+   het herroepingsformulier. Alle footerlinks hebben gelijke vormgeving en
+   de herroepingslink blijft direct toegankelijk zonder inloggen.
 
-De eerdere cadeaucode- en hulpcentrumupdates blijven behouden. De uitleg in
-het hulpcentrum en de wettelijke informatie verwijst naar de footer. De
-juridische informatie behoudt een gewone tekstlink. De bestaande links in de
-aankoopbevestiging, het herroepingsformulier en de rechten van klanten blijven
-ongewijzigd. Geen SQL uitvoeren of instellingen aanpassen.
+De informatiepagina heeft compacte navigatiechips. De losse tekstlink rechts
+bovenaan de openbare pagina's is verwijderd. Het logo blijft klikbaar.
+De eerdere cadeaucode-, hulpcentrum- en herroepingsupdates blijven intact.
+Geen SQL uitvoeren of instellingen aanpassen. Geen veranderingen in de
+betaal-, mail-, licentie- of databasewerking. Geen verandering van klantrechten.
 
 Deze ZIP is een build-update voor de bestaande v0.18.2-broncode, niet de hele
-app. De backendstatusversie blijft 0.18.2; de webcache gaat naar 18.5.
-De wijziging is lokaal op syntax en op de specifieke vervangingen gecontroleerd.
-De live weergave en toegankelijkheid moeten na deployment nog worden getest.
+app. De backendstatusversie blijft 0.18.2; de webcache gaat naar 18.6.
