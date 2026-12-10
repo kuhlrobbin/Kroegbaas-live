@@ -1,4 +1,4 @@
-"""Apply the Kroegbaas v0.18.2 UI-only update at image build time.
+"""Apply the Kroegbaas v0.18.2 cumulative release update at image build time.
 The original v18.1 web assets must be present in the repository.
 Fail on unexpected source rather than silently deploying a partial change.
 """
@@ -107,12 +107,13 @@ def patch_app(s):
     s=replace(s,'<a class="btn outline support-link" href="/herroepen.html">Aankoop herroepen</a>','')
     # Keep the existing backend, license validation, and server-side redemption code.
     assert "checkout-gift" not in s and "giftShortcut" not in s and "giftAfterLogin" not in s
+    s=replace(s,"${conf.live?'':'Dit is een testbetaling.'}","${conf.live?'':conf.paymentMode==='live'?'Verkoop nog niet geopend.':'Dit is een testbetaling.'}")
     return s
 
 def patch_index(s):
     s=replace(s,'<button data-nav="buy">Muziekwinkel &amp; cadeaucode</button>','<button data-nav="buy">Muziekwinkel</button><button data-nav="gift">Cadeaucode activeren</button>')
-    s=replace(s,'app.js?v=18.1','app.js?v=18.6')
-    return replace(s,'style.css?v=18.1','style.css?v=18.6')
+    s=replace(s,'app.js?v=18.1','app.js?v=18.7')
+    return replace(s,'style.css?v=18.1','style.css?v=18.7')
 
 def remove_public_back(s, label):
     # The brand logo stays a real, accessible link back to the main menu.
@@ -129,7 +130,7 @@ def patch_help(s):
     s=replace(s,'<p class="small">Vermeld bij een aankoopvraag','<a class="btn gold support-contact" href="mailto:info@de-tapkar.nl?subject=Kroegbaas%20-%20klantenservice">Mail ons</a><p class="small">Vermeld bij een aankoopvraag')
     s=replace(s,'je wachtwoord, inlogcode, cadeaucode of betaalgegevens','je wachtwoord, persoonlijke codes of betaalgegevens')
     s=replace(s,'Gebruik de knop Aankoop herroepen.','Gebruik de link Aankoop herroepen onderaan de website.')
-    return replace(s,'style.css?v=18.1','style.css?v=18.6')
+    return replace(s,'style.css?v=18.1','style.css?v=18.7')
 
 def patch_information(s):
     s=remove_public_back(s,'Naar het spel ↗')
@@ -141,14 +142,17 @@ def patch_information(s):
     s=s.replace(old_nav,new_nav,1)
     # Keep the legal explanation and the direct text link, rather than a gold CTA.
     s=replace(s,'<a class="btn gold" href="/herroepen.html">Aankoop herroepen</a>','<p>Je kunt je aankoop herroepen via de link <a href="/herroepen.html">Aankoop herroepen</a> in de footer.</p>')
-    return replace(s,'style.css?v=18.1','style.css?v=18.6')
+    s=replace(s,'Op de permanente hostingschijf bewaren we tijdelijke spelsnapshots om recente spellen na een herstart te kunnen hervatten. Deze snapshots worden bij afsluiten verwijderd of na inactiviteit gewist.','In de afgeschermde database bij Supabase bewaren we tijdelijke spelsnapshots om recente spellen na een herstart te kunnen hervatten. De applicatie verwijdert deze snapshots bij normaal afsluiten of bij het verlopen van een sessie. Bij een herstart worden verouderde snapshots in de betreffende omgeving opgeruimd.')
+    s=replace(s,'Render verzorgt hosting; hosting- en betaalproviders kunnen technische logs en persoonsgegevens verwerken.','Render verzorgt de hosting, Supabase de PostgreSQL-database en Resend de e-mailverzending. Mollie verwerkt de betalingen. Deze dienstverleners kunnen in het kader van hun dienstverlening technische logs en persoonsgegevens verwerken. Test- en livegegevens worden in het licentieregister afzonderlijk bijgehouden. De database is uitsluitend via de server toegankelijk; klanten krijgen geen rechtstreekse databasetoegang.')
+    s=replace(s,'De online functie is beschikbaar zodra de maildienst is aangesloten. Je kunt ook altijd rechtstreeks mailen.','Via de online functie kun je een herroepingsverzoek indienen. Je kunt ook altijd rechtstreeks mailen.')
+    return replace(s,'style.css?v=18.1','style.css?v=18.7')
 
 def patch_withdraw(s):
     s=remove_public_back(s,'Start')
-    return replace(s,'style.css?v=18.1','style.css?v=18.6')
+    return replace(s,'style.css?v=18.1','style.css?v=18.7')
 
 def patch_css(s):
-    return s+'''\n/* v18.6: dedicated gift activation and simplified help. */
+    return s+'''\n/* v18.7: dedicated gift activation and simplified help. */
 .gift-shell textarea{width:100%;resize:vertical;min-height:70px;box-sizing:border-box;font:inherit;color:inherit;background:#160f28;border:1px solid #735392;border-radius:14px;padding:12px;line-height:1.4}
 .gift-shell form{margin:0 0 14px}.gift-shell .returning-player{overflow-wrap:anywhere}.gift-shell #otpForm:not([hidden]){border-top:1px solid #735392;padding-top:16px;margin-top:16px}.gift-shell #giftOtherEmail{margin:0 0 12px}
 /* Uniform, readable legal navigation with equal-sized touch targets. */
@@ -176,22 +180,47 @@ def patch_admin(s):
     return replace(s,'/?shop=1','/?gift=1',2)
 
 def patch_beheer(s):
-    return replace(s,'Mijn aankopen / cadeaucode · alleen voor dit e-mailadres','Menu → Cadeaucode activeren · alleen voor dit e-mailadres')
+    s=replace(s,'Mijn aankopen / cadeaucode · alleen voor dit e-mailadres','Menu → Cadeaucode activeren · alleen voor dit e-mailadres')
+    return replace(s,'style.css?v=18.1','style.css?v=18.7')
 
 def patch_payments(s):
     # Wording for the historical non-registry gift backup path only.
     return replace(s,'Activeer in de muziekwinkel na e-mailverificatie.','Kies Cadeaucode activeren in het menu en verifieer je e-mailadres.')
 
 def patch_sw(s):
-    return replace(s,'kroegbaas-static-v18.1','kroegbaas-static-v18.6')
+    return replace(s,'kroegbaas-static-v18.1','kroegbaas-static-v18.7')
+
+
+def patch_server(s):
+    # The source repository also contains accidental uploads under web/ (Python,
+    # SQL and installation notes). Never expose these through a catch-all static
+    # mount. Only explicitly named site files and image assets are public.
+    s=replace(s,"async def index(req):return web.FileResponse(ROOT/'web/index.html')", "async def index(req):return web.FileResponse(ROOT/'web/index.html',headers={'Cache-Control':'no-store'})")
+    s=replace(s,"    if req.path.startswith('/api/'):response.headers['Cache-Control']='no-store'", "    if req.path.startswith('/api/') or req.path in ('/health','/health/registry'):response.headers['Cache-Control']='no-store'")
+    s=replace(s,"        with registry.tx() as c:c.execute('SELECT 1 FROM devices LIMIT 1').fetchone()", "        with registry.tx() as c:\n            for table in ('devices','gifts','audit','customers','rooms','receipts','orders'):\n                c.execute('SELECT 1 FROM '+table+' LIMIT 1').fetchone()")
+    s=replace(s,"'version':'0.18.2'", "'version':'0.18.7'")
+    s=replace(s,"    return web.Response(text=content,content_type='text/html',headers={'Cache-Control':'no-store'})", '''    elif payments.LIVE:
+        content=content.replace('TESTOMGEVING — verkoop nog niet geopend','Verkoop nog niet geopend').replace('Bekijk de muziekwinkel (test)','Bekijk de muziekwinkel').replace('uitsluitend testbetalingen, zonder echte afschrijving. De testomgeving ondersteunt e-mailverificatie en aankoopherstel wanneer de e-maildienst is geconfigureerd. Testbewijzen zijn niet geldig voor latere verkoop.','Nieuwe betalingen zijn momenteel niet beschikbaar.').replace('De huidige omgeving gebruikt uitsluitend testbetalingen.','Nieuwe betalingen zijn momenteel niet beschikbaar.')
+    return web.Response(text=content,content_type='text/html',headers={'Cache-Control':'no-store'})''')
+    s=replace(s,"app.router.add_static('/',ROOT/'web')", '''app.router.add_get('/index.html',index);app.router.add_get('/beheer.html',beheer)
+# All non-public files (including source, SQL and instructions) are unreachable.
+PUBLIC_FILES=('app.js','style.css','config.js','sw.js','manifest.webmanifest','beheer.js','withdraw.js','herroepen.html','kroegbaas-logo-v14.webp')
+PUBLIC_IMAGES=('icon-192.png','icon-512.png','kroegbaas-email.png','kroegbaas-logo-v14.webp','logo.png','pub.webp')
+async def public_file(req):
+    return web.FileResponse(ROOT/'web'/req.path.lstrip('/'),headers={'Cache-Control':'no-cache'})
+for filename in PUBLIC_FILES:
+    app.router.add_get('/'+filename,public_file)
+for filename in PUBLIC_IMAGES:
+    app.router.add_get('/assets/'+filename,public_file)''')
+    return s
 
 def main():
-    patches={'web/app.js':patch_app,'web/index.html':patch_index,'web/hulp.html':patch_help,'web/informatie.html':patch_information,'web/herroepen.html':patch_withdraw,'web/style.css':patch_css,'web/sw.js':patch_sw,'admin.py':patch_admin,'web/beheer.html':patch_beheer,'payments.py':patch_payments}
+    patches={'web/app.js':patch_app,'web/index.html':patch_index,'web/hulp.html':patch_help,'web/informatie.html':patch_information,'web/herroepen.html':patch_withdraw,'web/style.css':patch_css,'web/sw.js':patch_sw,'admin.py':patch_admin,'web/beheer.html':patch_beheer,'payments.py':patch_payments,'server.py':patch_server}
     # Read and validate all sources before writing any file.
     result={name:fn((ROOT/name).read_text(encoding='utf-8')) for name,fn in patches.items()}
     for name,s in result.items():
         (ROOT/name).write_text(s,encoding='utf-8')
         print('Updated:',name)
-    print('Kroegbaas v18.6 UI update applied. Payment and database logic unchanged.')
+    print('Kroegbaas v18.7 release update applied. Payment and database logic unchanged.')
 
 if __name__=='__main__':main()

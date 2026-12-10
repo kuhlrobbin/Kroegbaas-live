@@ -1,20 +1,41 @@
-DE KROEGBAAS LIVE — cumulatieve UI-update v18.6 voor backend 0.18.2
+DE KROEGBAAS LIVE — laatste cumulatieve update v18.7 (backend 0.18.2 als bron)
 
-1. Pak de ZIP uit.
-2. Vervang apply_ui_update.py in de hoofdmap van GitHub (niet in web).
-   Alleen als de vorige UI-update niet is geïnstalleerd: upload ook Dockerfile.
-3. Commit; controleer de Render-deployment. Bij uitgeschakelde auto-deploy:
-   Manual Deploy > Deploy latest commit.
-4. In de buildlogs verschijnt: Kroegbaas v18.6 UI update applied.
-5. Vernieuw de site. Controleer de footer, Hulpcentrum, Informatiepagina en
-   het herroepingsformulier. Alle footerlinks hebben gelijke vormgeving en
-   de herroepingslink blijft direct toegankelijk zonder inloggen.
+INSTALLEREN
+1. Pak de ZIP uit en vervang alleen apply_ui_update.py in de hoofdmap van
+   GitHub (niet in web). Dockerfile is ongewijzigd t.o.v. v18.6 en alleen
+   nodig als de vorige update nog niet is geïnstalleerd.
+2. Commit. Render bouwt de update; anders Manual Deploy > Deploy latest commit.
+3. Controleer in de buildlogs: Kroegbaas v18.7 release update applied.
+4. Open https://kroegbaas.de-tapkar.nl/health/registry.
+   Verwacht: {"ok": true, "registry": "supabase", "version": "0.18.7"}
+   De status controleert nu alle zeven tabellen, zonder klantgegevens te tonen.
+5. Open het hoofdmenu en controleer Mijn aankopen. Bestaande gegevens blijven
+   behouden; er wordt geen migratie of verwijdering uitgevoerd.
 
-De informatiepagina heeft compacte navigatiechips. De losse tekstlink rechts
-bovenaan de openbare pagina's is verwijderd. Het logo blijft klikbaar.
-De eerdere cadeaucode-, hulpcentrum- en herroepingsupdates blijven intact.
-Geen SQL uitvoeren of instellingen aanpassen. Geen veranderingen in de
-betaal-, mail-, licentie- of databasewerking. Geen verandering van klantrechten.
+WAT VERANDERT
+- Eerdere UI-update v18.6 (cadeaupagina, hulp, footer, informatie) blijft intact.
+- Server publiceert uitsluitend bedoelde webbestanden en bekende afbeeldingen.
+  Technische bestanden in web/ zoals .py, .sql, installatiehandleidingen en
+  Dockerfile worden niet meer als statische bestanden aangeboden.
+- Status- en hoofdpagina worden niet vanuit een oude HTTP-cache aangeboden;
+  statische bestanden worden opnieuw gevalideerd en de webcache krijgt v18.7.
+- Statusinformatie onderscheidt test, live en nog niet geopende liveverkoop.
+- Privacytekst vermeldt Supabase en de daadwerkelijk gebruikte dienstverleners.
+  Geen verandering van herroepingsrecht, prijzen, spelregels of aankooprechten.
 
-Deze ZIP is een build-update voor de bestaande v0.18.2-broncode, niet de hele
-app. De backendstatusversie blijft 0.18.2; de webcache gaat naar 18.6.
+GEEN SQL UITVOEREN, GEEN SECRETS WIJZIGEN, GEEN EXTRA ABONNEMENT AFSLUITEN.
+De update zet echte betalingen niet aan. Laat de huidige testinstellingen
+staan totdat je zelf besluit commercieel te starten.
+
+LIVE (alleen wanneer je daar klaar voor bent)
+- Controleer of Mollie het profiel heeft goedgekeurd en uitbetalingen werken.
+- Houd KB_DEMO=0; behoud het Supabase-project en alle overige vaste secrets.
+- Pas MOLLIE_API_KEY aan naar je live-sleutel en KB_LIVE_READY naar 1.
+  Sla beide wijzigingen samen op en deploy. Deel nooit de geheime waarden.
+- Test één echte aankoop en een terugbetaling vóór brede promotie. Controleer
+  mail, aankooprechten en herroeping. Testrecords blijven in de database maar
+  geven geen live-aankooprechten; testcadeaucodes werken niet in live-modus.
+  Maak nieuwe cadeaucodes aan nadat de liveomgeving actief is.
+- Maak een beveiligde, versleutelde databaseback-up en regel herstel/monitoring.
+  Zie CONTROLE-EN-TESTS.txt. Gratis hosting kan in slaapstand gaan; de update
+  verandert dit niet en brengt geen nieuwe kosten mee.

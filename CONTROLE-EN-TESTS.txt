@@ -1,0 +1,50 @@
+Laatste releasecontrole v18.7
+
+Uitgevoerd met de v0.18.2-serverbron uit de aangeleverde ZIP. De Git-blobhash
+van server.py is gelijk aan de gelezen GitHub-bron. Ook de v18.6-buildpatch
+heeft dezelfde Git-blobhash als de gelezen GitHub-bron. Nieuwe tekstpatronen
+zijn gecontroleerd op een enkele match in de huidige GitHub-webbestanden.
+
+GESLAAGD
+- Python-syntax van de buildpatch en de gepatchte server.
+- Lokale aiohttp HTTP-test met echte SQLite en gesimuleerde externe diensten:
+  bedoelde publieke pagina's, scripts, afbeeldingen en adminpagina bereikbaar;
+  technische bestanden, verborgen bestanden en niet-toegestane assets 404;
+  admin noindex, hoofd- en healthpagina no-store; alle zeven tabellen gecontroleerd;
+  ontbrekende tabel geeft 503; teksten in test, gesloten live en actieve live.
+- Echte tijdelijke SQLite: gelijktijdige registratie van drie apparaten laat
+  precies twee toe; uitloggen maakt geen plek vrij; verkeerde eigenaar geweigerd;
+  gelijktijdig gebruik van cadeaucode lukt precies eenmaal; dubbele orderreferentie
+  geeft één record; aankoopbewijs en gift blijven bij herinitialisatie bestaan;
+  test- en livegegevens zijn gescheiden.
+- PostgreSQL-adaptertest met gesimuleerde driver: private schema-DDL, RLS en
+  ingetrokken grants, queryparameters, transactionele lock, rollback, hergebruik
+  van verbinding en geschoonde fout bij mislukte initialisatie.
+- Chromium met gesimuleerde shop-API: e-mailverificatie, foutieve en geldige OTP,
+  cadeau activeren, navigatie naar Mijn aankopen, foutieve cadeaucode en wisselen
+  van account.
+
+NIET UITGEVOERD / NIET GEWIJZIGD
+Geen productie-deployment door ChatGPT; GitHub-leestoegang, geen schrijfrechten.
+Geen PostgreSQL-integratietest tegen het echte Supabase-project, geen echte
+Mollie-transactie, terugbetaling of Resend-verzending vanuit deze testronde.
+Geen integrale hertest van alle oorspronkelijke app.js-regels of alle fysieke
+telefoons. De v18.6-vormgeving is door de gebruiker live goedgekeurd en blijft
+inhoudelijk gelijk. Geen onafhankelijke pentest, juridische certificering,
+verificatie van muziekrechten, fiscale factuureisen, back-up of belastingtest
+tegen de gratis Render-server uitgevoerd. De privacytekst is feitelijk bijgewerkt,
+niet juridisch volledig beoordeeld; het bestaande herroepingsrecht blijft intact.
+
+DATABASEBACK-UP (optioneel; uitvoeren op een vertrouwde computer)
+Maak een schema-export van kroegbaas_private met PostgreSQL pg_dump via de
+Supabase Session pooler. Gebruik de URI uit de huidige Render-omgeving lokaal,
+zonder deze in chat, GitHub of shellgeschiedenis te plaatsen. Bij een shell die
+read -s ondersteunt kan dit bijvoorbeeld zo, met een geschikte pg_dump-versie:
+  read -rsp 'Database URI: ' KB_BACKUP_URI; echo
+  pg_dump --dbname="$KB_BACKUP_URI" --schema=kroegbaas_private --format=custom --file=kroegbaas-backup.dump
+  unset KB_BACKUP_URI
+  pg_restore --list kroegbaas-backup.dump
+Bewaar het bestand versleuteld, beperk toegang en test herstel naar een aparte
+testdatabase. Een dump bevat persoonsgegevens en sessie-informatie. Upload deze
+niet naar GitHub. De update voert geen automatische export uit en maakt geen
+nieuwe database of betaald abonnement aan.
