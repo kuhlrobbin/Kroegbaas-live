@@ -18,7 +18,7 @@ async def main():
               for n in (3,8,12):
                 ws=[];ids=[];sessions=[]
                 for i in range(n):
-                    w=await sock();ws.append(w);await send(w,'create' if i==0 else 'join',name=f'P{i}',**({} if i==0 else {'code':code}));ss=await until(w,'session');sessions.append(ss);code=ss['code'];ids.append((await until(w))['me'])
+                    w=await sock();ws.append(w);await send(w,'create' if i==0 else 'join',name=f'P{i}',**({'trial':True} if i==0 else {'code':code}));ss=await until(w,'session');sessions.append(ss);code=ss['code'];ids.append((await until(w))['me'])
                 h=ws[0];r=server.ROOMS[code];assert r['djMode']=='rotate'
                 await send(ws[1],'settings',djMode='fixed');await until(ws[1],'error');assert r['djMode']=='rotate'
                 await send(h,'settings',djMode=mode,minutes=15);await until(h,pred=lambda v:v['djMode']==mode and v['minutes']==15)

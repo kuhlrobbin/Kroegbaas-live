@@ -52,7 +52,7 @@ with sync_playwright() as pw:
  for w,h in [(320,640),(390,844),(768,1024),(1440,900),(844,390)]:
   page=browser.new_page(viewport={'width':w,'height':h})
   for filename in ['hulp.html','informatie.html']:
-   html=(web/filename).read_text().replace('/assets/kroegbaas-logo-v14.webp',logo).replace('<link rel="stylesheet" href="/style.css?v=17">','<style>'+css+'</style>')
+   html=(web/filename).read_text().replace('/assets/kroegbaas-logo-v14.webp',logo).replace('<link rel="stylesheet" href="/style.css?v=18">','<style>'+css+'</style>')
    page.set_content(html,wait_until='domcontentloaded')
    if filename=='hulp.html':
     page.locator('summary').first.click();assert page.locator('details').first.get_attribute('open') is not None

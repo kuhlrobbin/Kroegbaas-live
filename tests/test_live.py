@@ -15,7 +15,7 @@ async def main():
   async with ClientSession() as c:
    ws=[];ids=[];ss=[]
    for i in range(12):
-    w=await c.ws_connect('http://127.0.0.1:8766/ws');ws.append(w);await send(w,'create' if i==0 else 'join',name=f'P{i}',**({} if i==0 else {'code':code}));s=await until(w,'session');ss.append(s);code=s['code'];ids.append((await until(w))['me'])
+    w=await c.ws_connect('http://127.0.0.1:8766/ws');ws.append(w);await send(w,'create' if i==0 else 'join',name=f'P{i}',**({'trial':True} if i==0 else {'code':code}));s=await until(w,'session');ss.append(s);code=s['code'];ids.append((await until(w))['me'])
    w=await c.ws_connect('http://127.0.0.1:8766/ws');await send(w,'join',code=code);assert 'vol' in (await until(w,'error'))['message'];await w.close()
    r=server.ROOMS[code];await send(ws[0],'settings',minutes=15);await send(ws[0],'start');v=await until(ws[0],phase='ready');assert v['total']==12 and v['dj']==ids[0] and 'track' in v;assert 'track' not in await until(ws[1],phase='ready')
    await send(ws[1],'open');await until(ws[1],'error');await send(ws[0],'open');await until(ws[0],phase='play');await send(ws[0],'buzz');await until(ws[0],'error')

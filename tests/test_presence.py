@@ -13,7 +13,7 @@ async def main():
  try:
   async with ClientSession() as c:
    async def sock():return await c.ws_connect('http://127.0.0.1:8768/ws')
-   h=await sock();await send(h,'create',name='Host');code=(await until(h,'session'))['code'];await until(h)
+   h=await sock();await send(h,'create',name='Host',trial=True);code=(await until(h,'session'))['code'];await until(h)
    w=[];sessions=[];ids=[]
    for name in ['Een','Twee','Drie']:
     x=await sock();w.append(x);await send(x,'join',code=code,name=name);sessions.append(await until(x,'session'));ids.append((await until(x))['me'])
