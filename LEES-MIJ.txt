@@ -1,13 +1,13 @@
-DE KROEGBAAS LIVE — laatste cumulatieve update v18.7 (backend 0.18.2 als bron)
+DE KROEGBAAS LIVE — officiële release v1.0 (backend 0.18.2 als bron)
 
 INSTALLEREN
 1. Pak de ZIP uit en vervang alleen apply_ui_update.py in de hoofdmap van
    GitHub (niet in web). Dockerfile is ongewijzigd t.o.v. v18.6 en alleen
    nodig als de vorige update nog niet is geïnstalleerd.
 2. Commit. Render bouwt de update; anders Manual Deploy > Deploy latest commit.
-3. Controleer in de buildlogs: Kroegbaas v18.7 release update applied.
+3. Controleer in de buildlogs: Kroegbaas v1.0 release update applied.
 4. Open https://kroegbaas.de-tapkar.nl/health/registry.
-   Verwacht: {"ok": true, "registry": "supabase", "version": "0.18.7"}
+   Verwacht: {"ok": true, "registry": "supabase", "version": "1.0"}
    De status controleert nu alle zeven tabellen, zonder klantgegevens te tonen.
 5. Open het hoofdmenu en controleer Mijn aankopen. Bestaande gegevens blijven
    behouden; er wordt geen migratie of verwijdering uitgevoerd.
@@ -18,7 +18,7 @@ WAT VERANDERT
   Technische bestanden in web/ zoals .py, .sql, installatiehandleidingen en
   Dockerfile worden niet meer als statische bestanden aangeboden.
 - Status- en hoofdpagina worden niet vanuit een oude HTTP-cache aangeboden;
-  statische bestanden worden opnieuw gevalideerd en de webcache krijgt v18.7.
+  statische bestanden worden opnieuw gevalideerd en de webcache krijgt v1.0.
 - Statusinformatie onderscheidt test, live en nog niet geopende liveverkoop.
 - Privacytekst vermeldt Supabase en de daadwerkelijk gebruikte dienstverleners.
   Geen verandering van herroepingsrecht, prijzen, spelregels of aankooprechten.

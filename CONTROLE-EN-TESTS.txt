@@ -1,4 +1,4 @@
-Laatste releasecontrole v18.7
+Releasecontrole v1.0 (functioneel gelijk aan de geteste v18.7)
 
 Uitgevoerd met de v0.18.2-serverbron uit de aangeleverde ZIP. De Git-blobhash
 van server.py is gelijk aan de gelezen GitHub-bron. Ook de v18.6-buildpatch

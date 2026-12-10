@@ -112,8 +112,8 @@ def patch_app(s):
 
 def patch_index(s):
     s=replace(s,'<button data-nav="buy">Muziekwinkel &amp; cadeaucode</button>','<button data-nav="buy">Muziekwinkel</button><button data-nav="gift">Cadeaucode activeren</button>')
-    s=replace(s,'app.js?v=18.1','app.js?v=18.7')
-    return replace(s,'style.css?v=18.1','style.css?v=18.7')
+    s=replace(s,'app.js?v=18.1','app.js?v=1.0')
+    return replace(s,'style.css?v=18.1','style.css?v=1.0')
 
 def remove_public_back(s, label):
     # The brand logo stays a real, accessible link back to the main menu.
@@ -130,7 +130,7 @@ def patch_help(s):
     s=replace(s,'<p class="small">Vermeld bij een aankoopvraag','<a class="btn gold support-contact" href="mailto:info@de-tapkar.nl?subject=Kroegbaas%20-%20klantenservice">Mail ons</a><p class="small">Vermeld bij een aankoopvraag')
     s=replace(s,'je wachtwoord, inlogcode, cadeaucode of betaalgegevens','je wachtwoord, persoonlijke codes of betaalgegevens')
     s=replace(s,'Gebruik de knop Aankoop herroepen.','Gebruik de link Aankoop herroepen onderaan de website.')
-    return replace(s,'style.css?v=18.1','style.css?v=18.7')
+    return replace(s,'style.css?v=18.1','style.css?v=1.0')
 
 def patch_information(s):
     s=remove_public_back(s,'Naar het spel ↗')
@@ -145,14 +145,14 @@ def patch_information(s):
     s=replace(s,'Op de permanente hostingschijf bewaren we tijdelijke spelsnapshots om recente spellen na een herstart te kunnen hervatten. Deze snapshots worden bij afsluiten verwijderd of na inactiviteit gewist.','In de afgeschermde database bij Supabase bewaren we tijdelijke spelsnapshots om recente spellen na een herstart te kunnen hervatten. De applicatie verwijdert deze snapshots bij normaal afsluiten of bij het verlopen van een sessie. Bij een herstart worden verouderde snapshots in de betreffende omgeving opgeruimd.')
     s=replace(s,'Render verzorgt hosting; hosting- en betaalproviders kunnen technische logs en persoonsgegevens verwerken.','Render verzorgt de hosting, Supabase de PostgreSQL-database en Resend de e-mailverzending. Mollie verwerkt de betalingen. Deze dienstverleners kunnen in het kader van hun dienstverlening technische logs en persoonsgegevens verwerken. Test- en livegegevens worden in het licentieregister afzonderlijk bijgehouden. De database is uitsluitend via de server toegankelijk; klanten krijgen geen rechtstreekse databasetoegang.')
     s=replace(s,'De online functie is beschikbaar zodra de maildienst is aangesloten. Je kunt ook altijd rechtstreeks mailen.','Via de online functie kun je een herroepingsverzoek indienen. Je kunt ook altijd rechtstreeks mailen.')
-    return replace(s,'style.css?v=18.1','style.css?v=18.7')
+    return replace(s,'style.css?v=18.1','style.css?v=1.0')
 
 def patch_withdraw(s):
     s=remove_public_back(s,'Start')
-    return replace(s,'style.css?v=18.1','style.css?v=18.7')
+    return replace(s,'style.css?v=18.1','style.css?v=1.0')
 
 def patch_css(s):
-    return s+'''\n/* v18.7: dedicated gift activation and simplified help. */
+    return s+'''\n/* v1.0: dedicated gift activation and simplified help. */
 .gift-shell textarea{width:100%;resize:vertical;min-height:70px;box-sizing:border-box;font:inherit;color:inherit;background:#160f28;border:1px solid #735392;border-radius:14px;padding:12px;line-height:1.4}
 .gift-shell form{margin:0 0 14px}.gift-shell .returning-player{overflow-wrap:anywhere}.gift-shell #otpForm:not([hidden]){border-top:1px solid #735392;padding-top:16px;margin-top:16px}.gift-shell #giftOtherEmail{margin:0 0 12px}
 /* Uniform, readable legal navigation with equal-sized touch targets. */
@@ -181,14 +181,14 @@ def patch_admin(s):
 
 def patch_beheer(s):
     s=replace(s,'Mijn aankopen / cadeaucode · alleen voor dit e-mailadres','Menu → Cadeaucode activeren · alleen voor dit e-mailadres')
-    return replace(s,'style.css?v=18.1','style.css?v=18.7')
+    return replace(s,'style.css?v=18.1','style.css?v=1.0')
 
 def patch_payments(s):
     # Wording for the historical non-registry gift backup path only.
     return replace(s,'Activeer in de muziekwinkel na e-mailverificatie.','Kies Cadeaucode activeren in het menu en verifieer je e-mailadres.')
 
 def patch_sw(s):
-    return replace(s,'kroegbaas-static-v18.1','kroegbaas-static-v18.7')
+    return replace(s,'kroegbaas-static-v18.1','kroegbaas-static-v1.0')
 
 
 def patch_server(s):
@@ -198,7 +198,7 @@ def patch_server(s):
     s=replace(s,"async def index(req):return web.FileResponse(ROOT/'web/index.html')", "async def index(req):return web.FileResponse(ROOT/'web/index.html',headers={'Cache-Control':'no-store'})")
     s=replace(s,"    if req.path.startswith('/api/'):response.headers['Cache-Control']='no-store'", "    if req.path.startswith('/api/') or req.path in ('/health','/health/registry'):response.headers['Cache-Control']='no-store'")
     s=replace(s,"        with registry.tx() as c:c.execute('SELECT 1 FROM devices LIMIT 1').fetchone()", "        with registry.tx() as c:\n            for table in ('devices','gifts','audit','customers','rooms','receipts','orders'):\n                c.execute('SELECT 1 FROM '+table+' LIMIT 1').fetchone()")
-    s=replace(s,"'version':'0.18.2'", "'version':'0.18.7'")
+    s=replace(s,"'version':'0.18.2'", "'version':'1.0'")
     s=replace(s,"    return web.Response(text=content,content_type='text/html',headers={'Cache-Control':'no-store'})", '''    elif payments.LIVE:
         content=content.replace('TESTOMGEVING — verkoop nog niet geopend','Verkoop nog niet geopend').replace('Bekijk de muziekwinkel (test)','Bekijk de muziekwinkel').replace('uitsluitend testbetalingen, zonder echte afschrijving. De testomgeving ondersteunt e-mailverificatie en aankoopherstel wanneer de e-maildienst is geconfigureerd. Testbewijzen zijn niet geldig voor latere verkoop.','Nieuwe betalingen zijn momenteel niet beschikbaar.').replace('De huidige omgeving gebruikt uitsluitend testbetalingen.','Nieuwe betalingen zijn momenteel niet beschikbaar.')
     return web.Response(text=content,content_type='text/html',headers={'Cache-Control':'no-store'})''')
@@ -221,6 +221,6 @@ def main():
     for name,s in result.items():
         (ROOT/name).write_text(s,encoding='utf-8')
         print('Updated:',name)
-    print('Kroegbaas v18.7 release update applied. Payment and database logic unchanged.')
+    print('Kroegbaas v1.0 release update applied. Payment and database logic unchanged.')
 
 if __name__=='__main__':main()
