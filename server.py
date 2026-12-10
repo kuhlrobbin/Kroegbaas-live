@@ -41,12 +41,19 @@ mailauth.ACTIVE_CHECK=lambda owner:owner in ACTIVE
 
 def room(code,host,license_id):
     return dict(code=code,host=host,license=license_id,players=[],phase='lobby',round=0,tracks=[],kind='title',eligible=[],excluded=[],answerer=None,winner=None,message='',bank=COIN_TOTAL,seq=0,deadline=0,updated=time.monotonic(),minutes=30,source='manual' if not DEMO else 'youtube',genre='Alles',genres=[],djMode='rotate',trial=not license_id,ownedBase=bool(license_id),ownedPacks=[],ownedQuiz=False,gameMode='classic',quizSeconds=30,quizAnswers={},events=[],eventSeq=0,paused=False,pauseRemaining=0,locked=False,quizCount=24,teams=False,lastJudge=None,practice=False,allowLate=False)
-def persist_room(r):
+async def persist_room(r):
     if not registry.PATH or ROOMS.get(r['code']) is not r:return
-    snapshot={k:v for k,v in r.items() if not k.startswith('_') and k!='players'}
-    snapshot['players']=[{k:v for k,v in p.items() if k!='ws'} for p in r['players']]
-    snapshot['savedRemaining']=max(1,r['deadline']-int(time.time()*1000)) if r['deadline'] else 0
-    registry.save_room(r['code'],snapshot)
+    lock=r.setdefault('_persistLock',asyncio.Lock())
+    async with lock:
+        if ROOMS.get(r['code']) is not r:return
+        snapshot={k:v for k,v in r.items() if not k.startswith('_') and k!='players'}
+        snapshot['players']=[{k:v for k,v in p.items() if k!='ws'} for p in r['players']]
+        snapshot['savedRemaining']=max(1,r['deadline']-int(time.time()*1000)) if r['deadline'] else 0
+        if registry.BACKEND=='supabase':
+            # Freeze nested structures before offloading DB I/O. Ordered per room.
+            snapshot=json.loads(json.dumps(snapshot,ensure_ascii=False))
+            await asyncio.to_thread(registry.save_room,r['code'],snapshot)
+        else:registry.save_room(r['code'],snapshot)
 
 def restore_rooms():
     if not registry.PATH:return
@@ -96,7 +103,7 @@ async def broadcast(r):
         while r.get('_dirty'):
             if r['gameMode']=='quiz':await asyncio.sleep(.035)
             r['_dirty']=False;r['seq']+=1
-            persist_room(r)
+            await persist_room(r)
             snapshots=[(p['ws'],view(r,p)) for p in r['players'] if online(p)]
             async def deliver(ws,data):
                 try:await asyncio.wait_for(send(ws,data),3)
@@ -337,7 +344,10 @@ async def command(r,p,m):
     await broadcast(r)
 async def close_room(r,msg):
     ROOMS.pop(r['code'],None)
-    if registry.PATH:registry.delete_room(r['code'])
+    if registry.PATH:
+        async with r.setdefault('_persistLock',asyncio.Lock()):
+            if registry.BACKEND=='supabase':await asyncio.to_thread(registry.delete_room,r['code'])
+            else:registry.delete_room(r['code'])
     if r['license'] and ACTIVE.get(r['license'])==r['code']:ACTIVE.pop(r['license'],None)
     for p in r['players']:await send(p['ws'],{'type':'closed','message':msg})
 async def socket(req):
@@ -402,7 +412,7 @@ async def socket(req):
                 await command(r,p,m);continue
             else:raise ValueError('Maak een spel aan of neem deel.')
             p['ws']=ws;p['offlineSince']=0;await send(ws,{'type':'session','code':r['code'],'resume':p['resume']});await broadcast(r)
-        except (ValueError,TypeError,KeyError) as e:await send(ws,{'type':'error','message':str(e)[:150]})
+        except (ValueError,TypeError,KeyError,registry.RegistryUnavailable) as e:await send(ws,{'type':'error','message':str(e)[:150]})
     if r and p and p['ws'] is ws:
         p['ws']=None
         if ROOMS.get(r['code']) is r and present(p):await depart(r,p)
@@ -419,7 +429,7 @@ async def cleanup(app):
             for r in list(ROOMS.values()):
                 idle=time.monotonic()-r['updated'];has_online=any(online(p) for p in r['players'])
                 if idle>TTL or (not has_online and idle>900) or (r['phase']=='end' and idle>900):await close_room(r,'Deze tijdelijke sessie is verlopen.')
-                elif has_online:persist_room(r)
+                elif has_online:await persist_room(r)
     task=asyncio.create_task(sweep());yield;task.cancel()
 async def scoreboard(req):
     r=ROOMS.get(req.match_info['code'])
@@ -429,6 +439,13 @@ async def scoreboard(req):
     safe['players']=[{'name':x['name'],'coins':x['coins']} for x in v['players'] if x['competing']]
     if r['phase'] in ('result','end') and 'track' in v:safe['track']={k:v['track'][k] for k in ('artist','title')}
     return web.json_response(safe,headers={'Cache-Control':'no-store'})
+async def registry_health(req):
+    if not registry.PATH:return web.json_response({'ok':False,'registry':'none'},status=503)
+    def check():
+        with registry.tx() as c:c.execute('SELECT 1 FROM devices LIMIT 1').fetchone()
+    try:await asyncio.to_thread(check)
+    except Exception:return web.json_response({'ok':False,'registry':registry.BACKEND},status=503)
+    return web.json_response({'ok':True,'registry':registry.BACKEND,'version':'0.18.2'})
 async def index(req):return web.FileResponse(ROOT/'web/index.html')
 @web.middleware
 async def no_cache(req,handler):
@@ -444,5 +461,5 @@ async def public_info(req):
         content=content.replace('TESTOMGEVING — verkoop nog niet geopend','Eenmalig kopen · direct spelen').replace('Bekijk de muziekwinkel (test)','Bekijk de muziekwinkel').replace('uitsluitend testbetalingen, zonder echte afschrijving. De testomgeving ondersteunt e-mailverificatie en aankoopherstel wanneer de e-maildienst is geconfigureerd. Testbewijzen zijn niet geldig voor latere verkoop.','echte betalingen via Mollie. Testaankopen geven geen toegang tot deze verkoopomgeving.').replace('Er zijn momenteel geen echte aankopen mogelijk. ','').replace('De huidige omgeving gebruikt uitsluitend testbetalingen.','')
     return web.Response(text=content,content_type='text/html',headers={'Cache-Control':'no-store'})
 async def beheer(req):return web.FileResponse(ROOT/'web/beheer.html',headers={'Cache-Control':'no-store','X-Robots-Tag':'noindex'})
-app=web.Application(client_max_size=32*1024,middlewares=[no_cache]);app['rooms']=ROOMS;app['active']=ACTIVE;app['close_room']=close_room;app.router.add_get('/beheer',beheer);app.router.add_get('/informatie.html',public_info);app.router.add_get('/hulp.html',public_info);app.router.add_post('/api/admin/{action}',admin.endpoint);app.router.add_post('/api/shop/{action}',payments.endpoint);app.router.add_post('/api/mollie/webhook',payments.webhook);app.cleanup_ctx.append(cleanup);app.router.add_get('/api/screen/{code}',scoreboard);app.router.add_get('/ws',socket);app.router.add_get('/qr/{code}',qr);app.router.add_get('/health',lambda r:web.json_response({'ok':True}));app.router.add_get('/',index);app.router.add_static('/',ROOT/'web')
+app=web.Application(client_max_size=32*1024,middlewares=[no_cache]);app['rooms']=ROOMS;app['active']=ACTIVE;app['close_room']=close_room;app.router.add_get('/beheer',beheer);app.router.add_get('/informatie.html',public_info);app.router.add_get('/hulp.html',public_info);app.router.add_post('/api/admin/{action}',admin.endpoint);app.router.add_post('/api/shop/{action}',payments.endpoint);app.router.add_post('/api/mollie/webhook',payments.webhook);app.cleanup_ctx.append(cleanup);app.router.add_get('/api/screen/{code}',scoreboard);app.router.add_get('/ws',socket);app.router.add_get('/qr/{code}',qr);app.router.add_get('/health/registry',registry_health);app.router.add_get('/health',lambda r:web.json_response({'ok':True}));app.router.add_get('/',index);app.router.add_static('/',ROOT/'web')
 if __name__=='__main__':web.run_app(app,host='0.0.0.0',port=int(os.getenv('PORT','8080')),access_log=None)

@@ -25,3 +25,13 @@ Zie LIVEGANG.md: permanente schijf, e-mails, testbetaling met werkelijk Mollie-a
 - `tests/test_responsive.py`: opnieuw geslaagd op alle zes schermformaten.
 - `tests/test_support.py`: opnieuw geslaagd op alle vijf schermformaten.
 - Server- en betaalcode niet gewijzigd; eerdere v0.18 serverresultaten hierboven zijn niet opnieuw uitgevoerd voor deze UI-update. Geen fysieke Android/iPhone-test en geen productie-deploy uitgevoerd.
+
+## Aanvullende tests v0.18.2 — Supabase
+- Python compile: geslaagd.
+- `test_registry_adapter.py`: geslaagd met gesimuleerde PostgreSQL-driver; parametervertaling, afgeschermde schema-initialisatie, advisory lock, rollback, verbindingshergebruik en foutmelding zonder geheim.
+- `test_v18.py`: opnieuw geslaagd met echte SQLite, gesimuleerde Mollie en Resend.
+- `test_v16.py`, `test_v12.py`: opnieuw geslaagd.
+- `test_100_ws.py`: opnieuw geslaagd: 100 echte lokale WebSockets (zonder externe Supabase).
+- `test_supabase.py`: niet uitgevoerd tegen PostgreSQL; geen testproject/driver beschikbaar in de ontwikkelomgeving. Opt-in test meegeleverd voor een afzonderlijk Supabase-testproject.
+- /health/registry toegevoegd om de werkelijk aangesloten database te controleren.
+- Nog nodig: echte Supabase-verbinding, restart- en concurrentietests via de externe database, netwerkvertraging en belastingtest op Render, echte Mollie/Resend-tests. Geen livebetalingen geactiveerd.
