@@ -1,0 +1,22 @@
+DE KROEGBAAS LIVE — cumulatieve UI-update v18.5 voor backend 0.18.2
+
+1. Pak de ZIP uit.
+2. Upload apply_ui_update.py en Dockerfile naar de hoofdmap van GitHub.
+   Als de vorige UI-update al geïnstalleerd is, vervang alleen apply_ui_update.py.
+3. Commit; controleer de Render-deployment. Bij uitgeschakelde auto-deploy:
+   Manual Deploy > Deploy latest commit.
+4. In de buildlogs verschijnt: Kroegbaas v18.5 UI update applied.
+5. Open Mijn aankopen en Muziekwinkel: geen aparte herroepingsknop meer.
+   Controleer dat de duidelijke link in de footer rechtstreeks naar het
+   herroepingsformulier leidt, ook zonder inloggen.
+
+De eerdere cadeaucode- en hulpcentrumupdates blijven behouden. De uitleg in
+het hulpcentrum en de wettelijke informatie verwijst naar de footer. De
+juridische informatie behoudt een gewone tekstlink. De bestaande links in de
+aankoopbevestiging, het herroepingsformulier en de rechten van klanten blijven
+ongewijzigd. Geen SQL uitvoeren of instellingen aanpassen.
+
+Deze ZIP is een build-update voor de bestaande v0.18.2-broncode, niet de hele
+app. De backendstatusversie blijft 0.18.2; de webcache gaat naar 18.5.
+De wijziging is lokaal op syntax en op de specifieke vervangingen gecontroleerd.
+De live weergave en toegankelijkheid moeten na deployment nog worden getest.
