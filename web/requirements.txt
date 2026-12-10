@@ -1,0 +1,3 @@
+aiohttp>=3.12,<4
+qrcode[pil]>=8,<9
+psycopg[binary]>=3.2,<4
