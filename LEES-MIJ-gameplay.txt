@@ -1,0 +1,36 @@
+AANVULLING — GEZELSCHAPSSPEL OP ÉÉN LOCATIE
+- Hoofdscherm, benodigdheden, muziekwinkel vóór aankoop, deelname, lobby, spelregels, informatie en hulp verduidelijken dat spelers samen op dezelfde locatie zijn en dezelfde muziek horen.
+- Geen locatiecontrole, geen technische blokkade; alleen uitleg.
+- Vorige lobby- en muziekupdate is volledig inbegrepen.
+- Nieuwe Python-update syntactisch gecontroleerd; vervangingsankers getest. Volledige build en visuele livecontrole nog niet uitgevoerd.
+
+DE KROEGBAAS LIVE — versie 1.0, onderhoudsupdate lobby en muziek
+
+INSTALLATIE (bestaande liveomgeving)
+1. Vervang uitsluitend apply_ui_update.py in de hoofdmap van GitHub.
+2. Commit. Render bouwt de update automatisch of kies Manual Deploy > Deploy latest commit.
+3. Wacht tot Live. Buildlog: Kroegbaas v1.0 gameplay update applied.
+4. Open de app opnieuw, zo nodig vernieuwen. De cacheversie wordt vernieuwd; de openbare versie blijft 1.0.
+
+WIJZIGINGEN
+- Hoofdmenu sluit/verlaat de lobby niet meer. Een compacte tegel Open lobby in de header laat de gebruiker terugkeren naar de bestaande lobby. Dezelfde verbinding en sessie blijven behouden. Spel verlaten, lobby sluiten en spel beëindigen zijn aparte acties. De normale spelklok loopt door; dit is geen pauzeknop.
+- Muziekbron is in de muziekstap van de wizard, het proefspel en de lobby te kiezen: eigen muziekbron, Spotify of YouTube. De server bewaart de keuze per lobby. Alle DJ's gebruiken de keuze van de host.
+- DJ krijgt Open Spotify of Open YouTube met een vooraf ingevulde zoekopdracht voor de artiest en titel. De app bevat geen Spotify/YouTube API, embeds, audio of automatische afspeelfunctie. Het juiste zoekresultaat moet zelf worden gekozen.
+- Bij Eigen muziekbron kan de DJ een HTTPS-webadres instellen, lokaal op dit apparaat. Een zoekadres met {query} krijgt de artiest en titel URL-gecodeerd ingevuld. Zonder zoekadres kan de DJ de zoekopdracht kopiëren en handmatig zoeken. Gebruik alleen bronnen waarvoor het gebruik is toegestaan; Spotify en YouTube voor toegestaan privégebruik. Externe zoeklinks geven geen garantie op rechten of beschikbaarheid van een nummer.
+- De vorige v1.0 beveiligings-, winkel-, cadeau-, privacy- en vormgevingswijzigingen blijven aanwezig.
+
+GEEN SQL UITVOEREN. GEEN RENDER-VARIABELEN OF MOLLIE-INSTELLINGEN WIJZIGEN.
+Bestaande database en aankopen blijven intact. Een deployment herstart de server; voer deze uit wanneer er geen actieve spellen zijn.
+
+CONTROLE NA DEPLOYMENT
+- Start een gratis proeflobby en ga naar Hoofdmenu. Controleer dat Open lobby verschijnt met dezelfde spelcode. Klik erop; controleer dat dezelfde spelers nog aanwezig zijn.
+- Doe dit ook vanaf een tweede deelnemend apparaat. Controleer expliciet Spel verlaten en Lobby sluiten.
+- Kies Spotify, start met twee spelers, open de DJ-link en controleer de zoekopdracht. Herhaal voor YouTube en eigen bron. Test ook wisselende DJ en Grote Kroegquiz indien in bezit.
+- Controleer dat een verlopen of gesloten lobby verdwijnt en dat een nieuw spel daarna mogelijk is.
+- Controleer Mijn aankopen (zonder nieuwe betaling). Bestaande aankopen en licentieregels zijn niet aangepast.
+
+UITGEVOERDE CONTROLES
+- Python syntax van het updatebestand en gepatchte server.py gecontroleerd.
+- Alle vervangingsankers van de nieuwe JavaScript-patch zijn uniek teruggevonden in de GitHub-broncode.
+- JavaScript-syntax van de nieuwe functies gecontroleerd; gesimuleerde tests voor tegel, minimaliseren/hervatten, opgeslagen sessie, URL-codering, veilige eigen URL en DJ-labels geslaagd.
+- Volledige build en echte multiplayer/browserpraktijktest nog niet uitgevoerd. De update stopt bij onverwachte broncode in plaats van een gedeeltelijke wijziging te deployen.

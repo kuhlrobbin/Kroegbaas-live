@@ -214,13 +214,129 @@ for filename in PUBLIC_IMAGES:
     app.router.add_get('/assets/'+filename,public_file)''')
     return s
 
+# Additional v1.0 gameplay update. Applied after the original release patch.
+GAME_HELPERS = r'''
+let lobbyHidden=false;
+const gameVisible=()=>!!S&&!lobbyHidden;
+function lobbyTile(){
+  const b=$('openLobbyTile');if(!b)return;
+  const active=S?{code:S.code}:savedSession||session;
+  b.hidden=!!screenCode||gameVisible()||!active||!/^\d{6}$/.test(String(active.code));
+  if(!b.hidden){b.querySelector('small').textContent=String(active.code);b.setAttribute('aria-label','Terug naar open lobby '+active.code)}
+}
+function minimizeLobby(push=true){
+  if(!S){navTo('home');return}
+  lobbyHidden=true;mode='home';pending=null;closeNav();
+  if(push&&navReady)writeRoute('home');notice('');render();window.scrollTo(0,0);
+}
+function resumeLobby(){
+  if(S){lobbyHidden=false;mode='home';if(navReady&&history.state?.view!=='game')writeRoute('game');notice('');render();window.scrollTo(0,0);return}
+  if(savedSession||session){lobbyHidden=false;session=savedSession||session;pending=null;connect(true);notice('Lobby herstellen…')}
+}
+function sourceOptions(source){return `<option value="manual" ${source==='manual'?'selected':''}>Eigen muziekbron</option><option value="spotify" ${source==='spotify'?'selected':''}>Spotify (privégebruik)</option><option value="youtube" ${source==='youtube'?'selected':''}>YouTube (privégebruik)</option>`}
+function sourceSelect(source='manual'){return `<label for="source">Muziekbron</label><select id="source">${sourceOptions(source)}</select><p class="small">De DJ speelt zelf muziek af via een bron die voor de situatie is toegestaan.</p>`}
+function trackQuery(t){return encodeURIComponent(t.artist+' '+t.title)}
+function externalTrackURL(t,source){const q=trackQuery(t);return source==='spotify'?'https://open.spotify.com/search/'+q:source==='youtube'?'https://www.youtube.com/results?search_query='+q:''}
+function ownSourceURL(t,template){try{const u=new URL(String(template).trim().replaceAll('{query}',trackQuery(t)));return u.protocol==='https:'&&!u.username&&!u.password?u.href:''}catch{return ''}}
+function readOwnSource(){try{return localStorage.getItem('kb-own-music-source')||''}catch{return ''}}
+function setOwnSource(){const prev=readOwnSource(),v=prompt('Webadres van je eigen muziekbron (https://). Gebruik eventueel {query} in een zoekadres om artiest en titel vooraf in te vullen. Laat leeg voor handmatig zoeken.',prev);if(v===null)return null;if(v.trim()&&!ownSourceURL(S.track,v)){notice('Gebruik een geldig https://-adres zonder gebruikersnaam of wachtwoord.');return null}saveLocal('kb-own-music-source',v.trim());return v.trim()}
+function openOwnSource(){if(!gameVisible()||S.me!==S.dj||!S.track)return;let template=readOwnSource();if(!template){template=setOwnSource();if(template===null)return}const url=ownSourceURL(S.track,template);if(url){window.open(url,'_blank','noopener,noreferrer');if(template.includes('{query}'))return}const query=S.track.artist+' '+S.track.title;try{navigator.clipboard.writeText(query).then(()=>notice('Artiest en titel gekopieerd. Zoek hiermee in je eigen muziekbron.')).catch(()=>prompt('Zoek dit nummer in je eigen muziekbron:',query))}catch{prompt('Zoek dit nummer in je eigen muziekbron:',query)}}
+'''
+TRACK_FUNCTION = r'''function track(){let t=S.track;if(!t)return '';const url=externalTrackURL(t,S.source);return `<div class="record"></div><p class="eyebrow">Alleen de DJ ziet dit</p><h3>${esc(t.title)}</h3><p>${esc(t.artist)}</p>${url?`<a class="btn gold music-source-link" href="${esc(url)}" target="_blank" rel="noopener noreferrer">♫ Open ${S.source==='spotify'?'Spotify':'YouTube'}</a>`:button('openOwnSource','♫ Open je muziekbron','gold')+button('editOwnSource','Eigen muziekbron instellen','outline')}<p class="small">${url?'De zoekopdracht staat klaar. Kies het juiste nummer en speel het zelf af.':'Gebruik je eigen muziekbron. Stel indien gewenst een webadres in.'} Gebruik alleen een bron die voor jouw situatie is toegestaan.</p>`}'''
+
+def patch_game_app(s):
+    s=replace(s,"function goHome(){",GAME_HELPERS+"\nfunction leaveGame(){")
+    # Keep destructive leave/close as a separate explicit action, not Home/back.
+    s=replace(s,"window.addEventListener('online',", "function goHome(){if(gameVisible()){minimizeLobby();return}navTo('home')}\nwindow.addEventListener('online',")
+    s=replace(s,"if(S&&!isReady)root.querySelectorAll", "if(gameVisible()&&!isReady)root.querySelectorAll")
+    s=replace(s,"if(!preserve)render()", "if(lobbyHidden){lobbyTile();connectionUI()}else if(!preserve)render()")
+    s=replace(s,"function reset(){clearTimeout(reconnect);", "function reset(){const keepPage=lobbyHidden&&mode!=='home';clearTimeout(reconnect);")
+    s=replace(s,"S=null;session=null;pending=null;screenKey='';", "S=null;lobbyHidden=false;session=null;pending=null;screenKey='';")
+    s=replace(s,"mode='home';joinCode='';if(navReady)writeRoute('home','',true);if(location.search){try{history.replaceState(history.state,'',location.pathname)}catch{}}notice('');connect(true);render()", "if(!keepPage){mode='home';joinCode='';if(navReady)writeRoute('home','',true);if(location.search){try{history.replaceState(history.state,'',location.pathname)}catch{}}}notice('');connect(true);if(keepPage)lobbyTile();else render()")
+    # Resume in place when an existing room is already connected. Never allow
+    # create/join commands to be sent over the socket of an existing lobby.
+    s=replace(s,"function navTo(view){if(S){goHome();return}","function navTo(view){if(gameVisible()){minimizeLobby();return}if((S||session||savedSession)&&['create','trial','join'].includes(view)){resumeLobby();return}")
+    s=replace(s,"function backView(){if(S){goHome();return}","function backView(){if(gameVisible()){minimizeLobby();return}")
+    s=replace(s,"let target=e.state;if(S){writeRoute('game');goHome();return}","let target=e.state;if(S&&target?.kbNav&&target.view==='game'){lobbyHidden=false;notice('');render();return}if(gameVisible()){minimizeLobby(false);if(navReady)writeRoute('home','',true);return}")
+    # When returning to main menu, display a single persistent compact tile in header.
+    s=replace(s,"${savedSession&&!session?button('resumeSaved','↻ Spel hervatten','gold'):''}","")
+    s=replace(s,"bind('resumeSaved',()=>{session=savedSession;connect(true)});","")
+    s=replace(s,"function render(){if(S&&navReady&&history.state?.view!=='game')writeRoute('game');if($('headerBack'))$('headerBack').hidden=!S&&mode==='home';closeNav();if($('hamburger'))$('hamburger').hidden=!!S;document.body.dataset.view=S?", "function render(){const visible=gameVisible();if(visible&&navReady&&history.state?.view!=='game')writeRoute('game');if($('headerBack'))$('headerBack').hidden=!visible&&mode==='home';closeNav();if($('hamburger'))$('hamburger').hidden=visible;lobbyTile();document.body.dataset.view=visible?")
+    s=replace(s,"document.body.dataset.host=S?.host?'yes':'no';if(!S){", "document.body.dataset.host=visible&&S?.host?'yes':'no';if(!visible){")
+    s=replace(s,"if(S){closeNav();goHome();return}if(v===mode)","if(gameVisible()){closeNav();goHome();return}if(v===mode)")
+    s=replace(s,"bind('headerBack',backView);", "bind('headerBack',backView);bind('openLobbyTile',resumeLobby);")
+    # Explicit leave action for non-hosts; original close and finish remain for hosts.
+    s=replace(s,"${button('mainmenu','⌂  Hoofdmenu','outline')}</nav>","${!S.host&&S.phase!=='end'?button('leaveGame','Spel verlaten','outline'):''}${button('mainmenu','⌂  Hoofdmenu','outline')}</nav>")
+    s=replace(s,"bind('mainmenu',goHome);", "bind('mainmenu',goHome);bind('leaveGame',leaveGame);")
+    # Source chosen on step 3 of the wizard, for trial, and inside the lobby.
+    s=replace(s,"let wizardStep=0,wizardState={gameMode:'classic',", "let wizardStep=0,wizardState={source:'manual',gameMode:'classic',")
+    s=replace(s,"<h2>Kies jouw muziek</h2><p class=\"small\">Selecteer één of meer pakketten", "<h2>Kies jouw muziek</h2>${sourceSelect(wizardState.source)}<p class=\"small\">Selecteer één of meer pakketten")
+    s=replace(s,"else wizardState.genres=Array.from(root.querySelectorAll('input[name=genre]:checked'),x=>x.value)","else{wizardState.source=$('source').value;wizardState.genres=Array.from(root.querySelectorAll('input[name=genre]:checked'),x=>x.value)}")
+    s=replace(s,"trial?'<p class=\"small\">Maximaal 12 nummers, geen aankoop of account nodig.</p>'", "trial?'<p class=\"small\">Maximaal 12 nummers, geen aankoop of account nodig.</p>'+sourceSelect(wizardState.source)")
+    s=replace(s,"extra.trial=true;extra.gameMode='classic'", "extra.trial=true;extra.gameMode='classic';extra.settings={source:$('source').value}")
+    s=replace(s,"<label for=\"source\">Muziekbron (zelf afspelen)</label><select id=\"source\"><option value=\"manual\" ${S.source==='manual'?'selected':''}>Eigen toegestane muziekbron</option>${S.demo?`<option value=\"youtube\" ${S.source==='youtube'?'selected':''}>YouTube (privégebruik)</option><option value=\"spotify\" ${S.source==='spotify'?'selected':''}>Spotify (privégebruik)</option>`:''}</select>", "${sourceSelect(S.source)}")
+    s=replace(s,"JSON.stringify({gameMode:S.gameMode,djMode:S.djMode,minutes:S.minutes,", "JSON.stringify({source:S.source,gameMode:S.gameMode,djMode:S.djMode,minutes:S.minutes,")
+    # The catalog has titles and artists only: links are external search URLs.
+    start=s.index('function track(){');end=s.index('\nlet drafts={};',start)
+    s=s[:start]+TRACK_FUNCTION+s[end:]
+    s=replace(s,"bind('copyTrack',async()=>{try{await navigator.clipboard.writeText(S.track.artist+' '+S.track.title);notice('Artiest en titel gekopieerd.')}catch{notice('Kopiëren niet beschikbaar; zoek handmatig.')}});", "bind('openOwnSource',openOwnSource);bind('editOwnSource',()=>{if(gameVisible()&&S.me===S.dj&&S.track)setOwnSource()});")
+    return s
+
+def patch_game_server(s):
+    s=replace(s,"if m.get('source')=='manual' or DEMO and m.get('source') in ('spotify','youtube'):r['source']=m['source']", "if m.get('source') in ('manual','spotify','youtube'):r['source']=m['source']")
+    s=replace(s,"if isinstance(opts,dict):\n                    if opts.get('minutes')", "if isinstance(opts,dict):\n                    if opts.get('source') in ('manual','spotify','youtube'):r['source']=opts['source']\n                    if opts.get('minutes')")
+    return s
+
+def patch_game_index(s):
+    s=replace(s,'<span id="status" class="status">● Verbinden</span>', '<span id="status" class="status">● Verbinden</span><button id="openLobbyTile" class="outline open-lobby-tile" type="button" hidden aria-label="Terug naar open lobby"><span>Open lobby</span><small></small></button>')
+    return replace(s,'app.js?v=1.0','app.js?v=1.0-game1').replace('style.css?v=1.0','style.css?v=1.0-game1')
+
+def patch_game_css(s):
+    return s+'''
+/* v1.0 gameplay maintenance: compact resume tile and source actions. */
+.open-lobby-tile{width:auto!important;min-width:66px;max-width:84px;min-height:44px!important;margin:0!important;padding:5px 7px!important;flex-shrink:0;display:inline-flex!important;flex-direction:column;justify-content:center;align-items:center;gap:2px;line-height:1.15;font-size:11px!important;white-space:nowrap;border-color:#ffce55!important;color:#ffdc79!important;border-radius:9px!important;box-shadow:none!important}
+.open-lobby-tile[hidden]{display:none!important}.open-lobby-tile small{font-size:11px;letter-spacing:1px;color:#f5eaff}.open-lobby-tile:focus-visible{outline:2px solid #ffce55;outline-offset:2px}.music-source-link{display:block;width:100%;text-align:center;box-sizing:border-box}.music-source-link:focus-visible{outline:2px solid #ffce55;outline-offset:2px}
+body[data-view=home] header:has(.open-lobby-tile:not([hidden])){min-height:50px!important}body[data-view=home] header:has(.open-lobby-tile:not([hidden])) .home-logo-link{display:none}
+'''
+
+
+def patch_party_app(s):
+    s=replace(s,'<p><b>Ken de hit. Sla de bel. Pak de macht.</b></p>', '<p><b>Ken de hit. Sla de bel. Pak de macht.</b></p><p class="party-intro"><strong>Het muziekgezelschapsspel voor thuis en op feestjes.</strong><br>Kom bij elkaar, speel samen op één locatie en gebruik je telefoon als spelcontroller.</p>')
+    s=replace(s,'<h3>Wat heb je nodig?</h3><div>🎧', '<h3>Wat heb je nodig?</h3><div>👥 <b>Iedereen op dezelfde locatie</b><small>Alle spelers luisteren naar dezelfde muziek van de DJ en spelen samen in dezelfde ruimte.</small></div><div>🎧')
+    s=replace(s,'''<h2>${trial?'Gratis proefspel':create?'Start spel':'Doe mee!'}</h2><form id="entry">''', '''<h2>${trial?'Gratis proefspel':create?'Start spel':'Doe mee!'}</h2>${create?'':'<p class="party-note">Zorg dat je bij de organisator en de andere spelers bent, zodat je dezelfde muziek hoort.</p>'}<form id="entry">''')
+    s=replace(s,'<h2>Wachten op je vrienden</h2><div class="center">','<h2>Wachten op je vrienden</h2><p class="party-note">Iedereen op dezelfde locatie? Laat je medespelers de QR-code scannen of de spelcode invullen.</p><div class="center">')
+    s=replace(s,'<h2>Jouw Kroegbaas</h2><div class="shop-shortcuts">','<h2>Jouw Kroegbaas</h2><p class="party-note">Een gezelschapsspel om samen op één locatie te spelen. De DJ speelt de muziek af voor iedereen. Dit is geen spel om op afstand te spelen.</p><div class="shop-shortcuts">')
+    s=replace(s,'<h3>01 · Voorbereiden</h3><div class="rules-grid">','<h3>01 · Voorbereiden</h3><p>Kom bij elkaar op dezelfde locatie. Iedereen moet de muziek van de DJ kunnen horen. Bij Kroegbaas geef je antwoorden hardop; bij de Grote Kroegquiz vul je ze in op je telefoon.</p><div class="rules-grid">')
+    return s
+
+
+def patch_party_info(s):
+    s=replace(s,'Een online muziekgezelschapsspel voor telefoons, zonder verplichte installatie.', 'Een digitaal muziekgezelschapsspel dat je samen op één locatie speelt, bijvoorbeeld thuis, in de kroeg of op een feest. Iedereen luistert naar dezelfde muziek van de DJ en gebruikt een telefoon om mee te spelen. Een app installeren is niet nodig. Het spel is niet bedoeld om op afstand te spelen.')
+    return s.replace('style.css?v=1.0"','style.css?v=1.0-game2"')
+
+
+def patch_party_help(s):
+    s=replace(s,'<summary>Wat heb ik nodig?</summary><p>Iedere speler', '<summary>Wat heb ik nodig?</summary><p>Alle deelnemers zijn bij elkaar op dezelfde locatie en moeten dezelfde muziek kunnen horen. Het is een gezelschapsspel, geen spel voor deelname op afstand. Iedere speler')
+    return s.replace('style.css?v=1.0"','style.css?v=1.0-game2"')
+
+
+def patch_party_css(s):
+    return s+"\n/* Samen op locatie */\n.party-intro{font-size:.95rem;line-height:1.45;margin:8px auto 10px;max-width:36rem}.party-intro strong{color:inherit}.party-note{font-size:.9rem;line-height:1.45;margin:8px 0 14px}\n"
+
+
 def main():
     patches={'web/app.js':patch_app,'web/index.html':patch_index,'web/hulp.html':patch_help,'web/informatie.html':patch_information,'web/herroepen.html':patch_withdraw,'web/style.css':patch_css,'web/sw.js':patch_sw,'admin.py':patch_admin,'web/beheer.html':patch_beheer,'payments.py':patch_payments,'server.py':patch_server}
     # Read and validate all sources before writing any file.
     result={name:fn((ROOT/name).read_text(encoding='utf-8')) for name,fn in patches.items()}
+    for name,fn in {'web/app.js':patch_game_app,'web/index.html':patch_game_index,'web/style.css':patch_game_css,'server.py':patch_game_server}.items():
+        result[name]=fn(result[name])
+    for name,fn in {'web/app.js':patch_party_app,'web/informatie.html':patch_party_info,'web/hulp.html':patch_party_help,'web/style.css':patch_party_css}.items():
+        result[name]=fn(result[name])
+    result['web/index.html']=result['web/index.html'].replace('v=1.0-game1','v=1.0-game2')
+    result['web/sw.js']=replace(result['web/sw.js'],'kroegbaas-static-v1.0','kroegbaas-static-v1.0-game2')
     for name,s in result.items():
         (ROOT/name).write_text(s,encoding='utf-8')
         print('Updated:',name)
-    print('Kroegbaas v1.0 release update applied. Payment and database logic unchanged.')
+    print('Kroegbaas v1.0 gameplay update applied. Payment and database logic unchanged.')
 
 if __name__=='__main__':main()
