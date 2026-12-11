@@ -1,0 +1,22 @@
+DE KROEGBAAS LIVE 1.0 – DJ-KEUZE EN DJ-STATION
+
+INSTALLATIE
+Vervang uitsluitend apply_ui_update.py in de hoofdmap van GitHub. Render past de cumulatieve patch tijdens de Docker-build toe op de oorspronkelijke webbestanden en serverbron. Geen SQL, nieuwe omgevingsvariabelen of wijzigingen in Mollie/Supabase nodig. De eerdere updates zijn inbegrepen. Installeer bij voorkeur wanneer niemand speelt.
+
+WERKING
+- Nieuw spel, stap 2: kies Vaste DJ of Wisselende DJ met aanklikbare kaarten, daarna Eigen telefoon (standaard) of Extra muziekapparaat. De Grote Kroegquiz heeft altijd een vaste DJ. Ook het proefspel heeft de keuzes.
+- Bij Extra muziekapparaat verschijnt na het maken van de lobby een aparte QR-code, plus Kopieer koppeling en Deel koppeling. Scan met het apparaat dat de muziek afspeelt. De echte verbindingsstatus verschijnt zodra dat apparaat contact maakt; bij wegvallen van contact verandert de status na ongeveer 25 seconden. De DJ-koppeling is alleen zichtbaar voor de organisator.
+- Het extra apparaat telt niet mee als speler. Het toont de huidige DJ en diens nummer via een aparte geheime link. De gewone spelers zien het nummer niet. Deel de link daarom alleen met het muziekapparaat. De link vervalt bij het sluiten van de lobby of bij terugschakelen naar Eigen telefoon.
+- Op de telefoon van de DJ staan muziek starten en bellen activeren als aparte stappen. Bij de Grote Kroegquiz is stap 2 Start antwoordtijd. Bij een centraal apparaat bedient de DJ de muziek daar, maar activeert de bellen/antwoordtijd op de eigen telefoon. De knoppen op de eigen telefoon blijven als reserve beschikbaar.
+- Spotify en YouTube openen externe zoeklinks; geen automatische weergave. Achtergrondweergave kan afhankelijk zijn van de dienst, browser en telefoon. De muziekcatalogus wordt tijdens de build aangepast: 18 vervangingen, 4 andere uitvoeringen en 7 metadata-correcties. Alle 800 ID’s en genres blijven behouden, 100 nummers per pakket. Het is niet nodig catalog.json apart te uploaden.
+
+CONTROLE
+Python-syntax en volledige serverpatch gecontroleerd. Lokale integratietest met de echte aangepaste server, testcatalogus en gesimuleerde betalings-/opslagmodules geslaagd: instellingen bij create, QR-code, verbindingsstatus, verkeerde sleutel, host-only sleutel, extra apparaat niet als speler, twee DJ's achtereen, afscherming nummers, terugschakelen, vervallen koppeling. JavaScript-helpers gecontroleerd op syntax en gericht getest op keuzeweergave en host-only koppelblok. De volledige frontendbuild, live-installatie, echte betaalflow en weergave op alle fysieke apparaten zijn niet integraal getest.
+
+PRAKTIJKTEST NA DEPLOYMENT
+1. Start proefspel met eigen telefoons, laat iemand aansluiten en test een DJ-wissel.
+2. Maak een nieuwe lobby met extra muziekapparaat. Scan de aparte QR-code, controleer groen verbonden, start het spel en controleer twee opeenvolgende DJ's. Controleer de aparte knoppen op de spelerstelefoon en het station.
+3. Sluit de lobby, controleer dat het DJ-station geen nummers meer toont. Test ook Vaste DJ en Grote Kroegquiz indien in bezit.
+
+MUZIEKCONTROLE
+De cataloguspatch controleert vooraf de oorspronkelijke artiest/titel, ID, pakket, aantallen en unieke artiest-titelcombinaties. De patch is ook lokaal getest op herhaalde toepassing en afwijkende invoer. Spotify-/YouTube-afspeelbaarheid is niet voor alle 800 nummers individueel getest. De links in het spel blijven zoeklinks.

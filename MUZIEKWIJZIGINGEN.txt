@@ -1,0 +1,31 @@
+MUZIEKWIJZIGINGEN – 18 vervangingen, 4 andere uitvoeringen, 7 metadata-correcties
+
+221 [replacement] The Mozam Skiffle Group – 't Stalen Monster  →  Henk Wijngaard – Met de vlam in de pijp
+212 [replacement] The Sparkings – Kleine Muis  →  Het Sneeuwbal Trio – Adé, m'n kleine Paloma
+291 [replacement] Ricky Clair – Bij De Acrapolis  →  Jantje Koopmans – Rode rozen
+292 [replacement] Peggy – De Ware Man  →  Hepie & Hepie – Ik lig op mijn kussen stil te dromen
+300 [replacement] Maren – Mein Schatz Dein Platz Is Neben Mir  →  Lucas en Gea Hulshof – Steeds weer huil je
+293 [replacement] Sandy Van Ry – Ob Ich Einfach Mit Dem Regenbogen Geh'  →  Canyon – Mooi Volendam
+225 [replacement] Silvertop – Oh Als Je Bij Me Bent  →  De Heikrekels – Waarom heb jij me laten staan?
+226 [replacement] Harm Wierstra – Het Jochie  →  Jannes – Een beetje meer
+281 [replacement] De Teddy Boys – Ik Gaf Je Bloemen  →  De Makkers – Zomerzon
+251 [replacement] Carola Britten – Alle Reden Von Liebe  →  Jantje Koopmans – Mooie ogen
+255 [replacement] Anna Lena – Fällt Es Dir So Leicht  →  Henk Wijngaard – Ik heb m'n wagen volgeladen
+241 [replacement] Alias Berger – Rocky Mountain Music  →  Corry en de Rekels – Huilen is voor jou te laat
+301 [replacement] Die Crazy Girls – Lass Dir Zeit  →  Henk Wijngaard – De kleuter langs de autobaan
+258 [replacement] Herman Lippinkhof – Mario De Muzikant  →  Jannes – Die Engel, Dat Ben Jij
+269 [replacement] Thomas Berge – Ik Wil Alleen Maar Vrede  →  De Havenzangers – Trouw niet voor je veertig bent
+299 [replacement] Dennie Christian – Auto Kino  →  Henk Wijngaard – 120 varkens naar Beiroet
+262 [replacement] Het Radi Ensemble – Roza Linda  →  Het Radi Ensemble – Ramona
+275 [replacement] Highway – Droom  →  Highway – Meisje ik wil met je vrijen
+295 [version] De Muiters – Me & Bobby Megee  →  Tumbleweeds – Me and Bobby McGee
+236 [version] Karst & Company – Samen Zeilen  →  René Karst – Samen Zeilen
+256 [version] Con Amour – Je Bent Zo Veranderd  →  Wesley Wassenaar – Je bent zo veranderd
+210 [version] Sanne – Welterusten  →  Rosita – Welterusten kleine jongen
+205 [metadata] Paladijns – Jouw Liefste Wens  →  De Paladijns – Jouw Liefste Wens
+208 [metadata] Siska & De Rainaldo's – De Zilveren Ster  →  Siska & The Rainaldo's – De Zilveren Ster
+288 [metadata] Paladijns – Marion  →  De Paladijns – Marion
+284 [metadata] Henk Wijngaard – Jou Flat  →  Henk Wijngaard – Jouw Flat
+229 [metadata] Geschwister Messner – Bohmischer Traum  →  Geschwister Messner – Böhmischer Traum
+274 [metadata] De Rodeo's – Zon & Maan  →  De Rodeo's – Zon en Maan
+558 [metadata] Snollebollekes – Feest waarvan ik morgen niks meer weet  →  Snollebollekes & Coen & Sander – Feest waarvan ik morgen niks meer weet
