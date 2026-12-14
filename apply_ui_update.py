@@ -621,6 +621,381 @@ def patch_music_catalog(s):
     return json.dumps(tracks, ensure_ascii=False, indent=2) + '\n'
 
 
+# v1.1 user experience layer, applied after the v1.0 cumulative update.
+def patch_ux_app(s):
+    s=replace(s,"function localMessage(id,message){let el=$(id);if(el){el.hidden=!message;el.textContent=message||''}}",r'''let feedbackTimer;
+function feedback(message){
+  const box=$('uxFeedback');if(!box||!message)return;
+  clearTimeout(feedbackTimer);$('uxFeedbackText').textContent=String(message);box.hidden=false;
+  const success=!/niet|mislukt|fout|ongeldig|verbroken|onbeschikbaar/i.test(message)&&/verzonden|opgeslagen|hersteld!|geslaagd|geactiveerd|geverifieerd|gekopieerd/i.test(message);
+  box.dataset.tone=success?'success':'info';
+  if(success)feedbackTimer=setTimeout(()=>{box.hidden=true},6500);
+}
+function clearFeedback(){clearTimeout(feedbackTimer);if($('uxFeedback'))$('uxFeedback').hidden=true}
+function localMessage(id,message){let el=$(id);if(el){el.hidden=!message;el.textContent=message||''}if(message)feedback(message)}''')
+    s=replace(s,"function checkoutMessage(message){localMessage('notice','');if($('checkoutMessage')){$('checkoutMessage').textContent=message;$('checkoutMessage').hidden=!message}}","function checkoutMessage(message){localMessage('notice','');localMessage('checkoutMessage',message)}")
+    s=replace(s,"function navTo(view){if(gameVisible())", "function navTo(view){clearFeedback();if(gameVisible())")
+    s=replace(s,"function wizardMove(step){wizardStep=step;", "function wizardMove(step){clearFeedback();wizardStep=step;")
+    s=replace(s,"function onNavPop(e){if(!navReady)", "function onNavPop(e){clearFeedback();if(!navReady)")
+    s=replace(s,"function reset(){const keepPage", "function reset(){clearFeedback();const keepPage")
+    s=replace(s,"let oldState=S;S=m;bellFeedback", "let oldState=S;if(oldState?.phase!==m.phase||oldState?.round!==m.round)clearFeedback();S=m;bellFeedback")
+    s=replace(s,"el.hidden=isReady;el.innerHTML=isReady?", "el.hidden=isReady||(!gameVisible()&&!pending&&!['join','create','trial'].includes(mode));el.innerHTML=isReady?")
+    start=s.index('function home(){');end=s.index('function entry(){',start)
+    s=s[:start]+r'''let ownershipChecking=false,ownershipError=false;
+function home(){
+  const own=remembered(),checking=!!buyerAuth&&!ownedState&&!ownershipError;
+  document.body.dataset.customer=own?'owner':checking?'checking':'visitor';
+  const logo='<h1 class="logo-heading"><img src="assets/kroegbaas-logo-v14.webp" alt="De Kroegbaas Live – het muziekspel van De Tapkar"></h1>';
+  if(own){root.innerHTML=`<div class="owner-home"><div class="hero brand-hero">${logo}</div><div class="card home-actions"><h2>De kroeg is open!</h2>${button('create','▶ Start spel','gold')}${button('join','Deelnemen met spelcode')}${button('buy','♫ Muziekwinkel','outline')}</div></div>`}
+  else if(checking){root.innerHTML=`<div class="owner-home"><div class="hero brand-hero">${logo}</div><div class="card home-actions"><p role="status">Jouw aankopen controleren…</p>${button('join','Deelnemen met spelcode')}${button('myPurchases','Mijn aankopen / inloggen','outline')}</div></div>`}
+  else{root.innerHTML=`<div class="visitor-home"><div class="hero brand-hero">${logo}<h2>Wie wordt de Kroegbaas?</h2><p>Herken de hits, sla de bel en versla je vrienden.</p><div class="hero-tags"><span>2–12 spelers</span><span>15–60 min.</span><span>Op je telefoon</span></div></div><div class="card home-actions">${button('buy','Koop Kroegbaas · vanaf €9,95','gold')}${button('trialEntry','▶ Gratis proberen','trial-button')}${button('join','Deelnemen met spelcode','outline')}${button('myPurchases',buyerAuth?'Mijn aankopen':'Al gekocht? Inloggen','text-button')}<p class="small center">Eenmalig betalen · vrienden spelen gratis mee</p></div><section class="card quick-explain"><h2>Zo werkt het</h2><div class="ux-steps"><div><b>1. Nodig vrienden uit</b><small>Iedereen doet mee via QR-code of spelcode.</small></div><div><b>2. Herken de hits</b><small>De DJ draait muziek. Sla als eerste op de bel.</small></div><div><b>3. Word Kroegbaas</b><small>Verzamel de meeste munten!</small></div></div><details><summary>Wat heb je nodig?</summary><p>Iedereen op één locatie, een telefoon per speler, internet en een muziekdienst voor de DJ. Een speaker of extra muziekapparaat is optioneel.</p></details><details><summary>Met een grotere groep spelen?</summary><p>De Grote Kroegquiz is een aparte uitbreiding voor maximaal 100 personen, ook in teams.</p></details><p class="small center"><a href="/hulp.html">Veelgestelde vragen</a> · <button class="text-button inline-link" id="homeGift">Cadeaucode activeren</button></p></section></div>`}
+  bind('create',()=>{if(remembered()){wizardStep=0;navTo('create')}});bind('join',()=>navTo('join'));bind('trialEntry',()=>navTo('trial'));bind('buy',()=>navTo('buy'));bind('myPurchases',showAccount);bind('homeGift',()=>navTo('gift'));
+}
+''' +s[end:]
+    # Keep temporary validation failures on a calm account screen, not the sales page.
+    s=replace(s,"const own=remembered(),checking=!!buyerAuth&&!ownedState&&!ownershipError;","const own=remembered(),checking=!!buyerAuth&&!ownedState;")
+    s=replace(s,"""<p role="status">Jouw aankopen controleren…</p>${button('join','Deelnemen met spelcode')}""",r'''<p role="status">${ownershipError?'Jouw aankopen konden niet worden opgehaald.':'Jouw aankopen controleren…'}</p>${ownershipError?button('retryOwned','Opnieuw proberen','gold'):''}${button('join','Deelnemen met spelcode')}''')
+    s=replace(s,"bind('homeGift',()=>navTo('gift'));", "bind('homeGift',()=>navTo('gift'));bind('retryOwned',()=>{ownershipError=false;home();checkOwned()});")
+    # Collapse long instructions during setup; keep them accessible.
+    s=replace(s,'<div class="needs"><h3>Wat heb je nodig?</h3>', '<details class="needs"><summary>Wat heb je nodig?</summary>')
+    s=replace(s,'Optioneel: muziekbox of geluidsinstallatie</b></div></div>`','Optioneel: muziekbox of geluidsinstallatie</b></div></details>`')
+    s=replace(s,'De DJ speelt zelf muziek af via Spotify of YouTube. Tijdens de ronde staan beide knoppen klaar.','De DJ speelt de muziek zelf af.')
+    s=replace(s,"wizardStep=0,wizardState=", "wizardStep=0,hasPreviousSettings=false,wizardState=")
+    s=replace(s,"try{Object.assign(wizardState,JSON.parse(localStorage.getItem('kb-last-settings')||'{}'))}catch{};", "try{const previous=JSON.parse(localStorage.getItem('kb-last-settings')||'null');if(previous&&Array.isArray(previous.genres)){Object.assign(wizardState,previous);hasPreviousSettings=true}nickname=localStorage.getItem('kb-last-nick')||nickname}catch{};")
+    s=replace(s,"${button('wizardBack','Terug','outline')}", r'''${wizardStep===0&&hasPreviousSettings?button('quickStart','Snel starten met vorige instellingen','outline'):''}${button('wizardBack','Terug','outline')}''')
+    s=replace(s,"bind('wizardBack',backView);readWizardDraft=readWizard;",r'''bind('wizardBack',backView);bind('quickStart',()=>{nickname=$('nick').value.trim()||'Kroegtijger';createConfiguredLobby()});readWizardDraft=readWizard;''')
+    old="try{localStorage.setItem('kb-last-settings',JSON.stringify(wizardState))}catch{}let extra={name:nickname||'Kroegtijger',gameMode:wizardState.gameMode,license:licenseCode(),auth:buyerAuth,device:deviceId,settings:wizardState};if(isReady)send('create',extra);else{pending={action:'create',extra};notice('Bezig met verbinden…')}}}"
+    new="createConfiguredLobby()}}\nfunction createConfiguredLobby(){if(!remembered()||!wizardState.genres.length)return;try{localStorage.setItem('kb-last-settings',JSON.stringify(wizardState));localStorage.setItem('kb-last-nick',nickname);hasPreviousSettings=true}catch{}let extra={name:nickname||'Kroegtijger',gameMode:wizardState.gameMode,license:licenseCode(),auth:buyerAuth,device:deviceId,settings:wizardState};if(isReady)send('create',extra);else{pending={action:'create',extra};notice('Bezig met verbinden…')}}"
+    s=replace(s,old,new)
+    # No marketing flash for returning buyers. On temporary server errors provide account access.
+    s=replace(s,"async function checkOwned(){if(!buyerAuth)return;try{", "async function checkOwned(){if(!buyerAuth)return;ownershipChecking=true;ownershipError=false;try{")
+    s=replace(s,"if(mode==='home'&&!S)home()}}}\nfunction showAccount", "if(mode==='home'&&!S)home()}else{ownershipError=true;if(mode==='home'&&!S){home();feedback('Je aankopen konden niet worden gecontroleerd. Open Mijn aankopen om opnieuw te proberen.')}}}finally{ownershipChecking=false}}\nfunction showAccount")
+    # Account and shop: only products relevant to the customer, checkout only after selection.
+    s=replace(s,'<p class="party-note">Een gezelschapsspel om samen op één locatie te spelen. De DJ speelt de muziek af voor iedereen. Dit is geen spel om op afstand te spelen.</p><div class="shop-shortcuts">${button(\'accountShortcut\',\'Mijn aankopen / inloggen\',\'outline\')}</div>', '<div class="shop-shortcuts">${button(\'accountShortcut\',buyerAuth?\'Mijn aankopen\':\'Al gekocht? Inloggen\',\'text-button\')}${button(\'giftShortcut\',\'Cadeaucode activeren\',\'text-button\')}</div>')
+    s=replace(s,"bind('accountShortcut',showAccount);let box=", "bind('accountShortcut',showAccount);bind('giftShortcut',()=>navTo('gift'));let box=")
+    s=replace(s,"<h3 class=\"shop-heading\">Kies jouw spel</h3><div class=\"featured-grid\">`+item('Basis','100 hits · alle spelrondes',995,v.base)+item('Ultimate','800 hits · alle zeven muziekgenres',left,v.packs.length===7)+`</div><h3 class=\"shop-heading\">Muziekuitbreidingen</h3>", "<h3 class=\"shop-heading\">${v.base?'Jouw spel uitbreiden':'Kies jouw spel'}</h3><div class=\"featured-grid\">`+(v.base?'':item('Basis','100 hits · alle klassieke spelrondes',995,false))+item('Ultimate',v.base?'Upgrade naar alle 800 hits':'800 hits · alle 8 collecties',left,v.packs.length===7)+`</div><div ${v.base?'':'hidden'}><h3 class=\"shop-heading\">Muziekuitbreidingen</h3>")
+    s=replace(s,"<h3 class=\"shop-heading\">Apart spelpakket</h3>", "</div><h3 class=\"shop-heading\">Apart spelpakket</h3>")
+    s=replace(s,"Eerdere muziekuitbreidingen worden verrekend. Bij het bereiken van €19,95 aan muziek (inclusief Basis) wordt Ultimate automatisch vrijgespeeld. De quiz blijft apart.","${v.base?'Eerdere muziekaankopen worden verrekend bij een upgrade.':'Eenmalig betalen. Vrienden spelen gratis mee.'} De quiz blijft apart. Licentie: maximaal twee geregistreerde apparaten.")
+    s=replace(s,"$('cancelGuest').hidden=!offer;}","$('cancelGuest').hidden=!offer;$('checkoutPanel').hidden=!offer;}")
+    s=replace(s,'<p class="small">Kies hierboven één pakket.</p>','')
+    # Don't clutter an owner's shop with products already owned.
+    s=replace(s,"+item('Ultimate',v.base?'Upgrade naar alle 800 hits':'800 hits · alle 8 collecties',left,v.packs.length===7)", "+(v.packs.length===7?'<p class=\"returning-player\">✓ Alle 800 muzieknummers in bezit</p>':item('Ultimate',v.base?'Upgrade naar alle 800 hits':'800 hits · alle 8 collecties',left,false))")
+    s=replace(s,"shopGenres.map(x=>item(x,'100 extra nummers',Math.min(299,left||299),v.packs.includes(x),!v.base)).join('')", "shopGenres.filter(x=>!v.packs.includes(x)).map(x=>item(x,'100 extra nummers',Math.min(299,left||299),false,!v.base)).join('')")
+    s=replace(s,"<div ${v.base?'':'hidden'}><h3 class=\"shop-heading\">Muziekuitbreidingen</h3>", "<div ${v.base&&v.packs.length<7?'':'hidden'}><h3 class=\"shop-heading\">Muziekuitbreidingen</h3>")
+    s=replace(s,"+item('Grote Kroegquiz','Tot 100 personen · individueel of teams',995,v.quiz,!v.base)", "+(v.quiz?'<p class=\"returning-player\">✓ Grote Kroegquiz in bezit</p>':item('Grote Kroegquiz','Tot 100 personen · individueel of teams',995,false,!v.base))")
+    # Keep all legal consents and actual payment code intact.
+    s=replace(s,"${button('try','Terug naar hoofdmenu','outline')}","")
+    # Collapsible lobby settings: keep all old controls, handlers and permissions.
+    s=replace(s,"function lobby(){let url=", "function lobby(){const settingsOpen=!!$('lobbyAdvanced')?.open;let url=")
+    s=replace(s,'<p class="party-note">Iedereen op dezelfde locatie? Laat je medespelers de QR-code scannen of de spelcode invullen.</p>','<p class="party-note">Laat vrienden de QR-code scannen of de spelcode invullen.</p>')
+    s=replace(s,"<p class=\"eyebrow\">Spel instellen</p><label for=\"gameMode\">",r'''<div class="lobby-summary"><strong>${S.gameMode==='quiz'?'Grote Kroegquiz':S.trial?'Proefspel':'Kroegbaas'}</strong><p class="small">${S.gameMode==='quiz'?S.quizCount+' vragen':S.minutes+' min.'} · ${S.djMode==='fixed'?'Vaste DJ':'Wisselende DJ'} · ${S.source==='youtube'?'YouTube':'Spotify'}</p></div><details id="lobbyAdvanced" ${settingsOpen?'open':''}><summary>Spelinstellingen wijzigen</summary><label for="gameMode">''')
+    s=replace(s,"${button('start','START HET SPEL','gold',S.players.length<2||S.players.some(p=>!p.online)||(S.gameMode==='quiz'&&!S.ownedQuiz))}","")
+    s=replace(s,"${S.gameMode==='classic'?button('practice','Gratis oefenronde','outline',S.players.length<2||S.players.some(p=>!p.online)):''}","")
+    s=replace(s,"${needs()}${store()}${button('end','Lobby sluiten','outline')}`,'lobby-settings')",r'''${store()}${button('end','Lobby sluiten','outline')}</details>`,'lobby-settings')''')
+    s=replace(s,"bind('share',async()=>{try{if(navigator.share)",r'''if(S.host){const blocked=S.players.length<2||S.players.some(p=>!p.online)||(S.gameMode==='quiz'&&!S.ownedQuiz);root.insertAdjacentHTML('beforeend',`<div class="lobby-start"><p class="small center">${S.players.length<2?'Wacht op minimaal één medespeler':S.players.some(p=>!p.online)?'Wacht op offline spelers of verwijder ze uit de lobby':S.gameMode==='quiz'&&!S.ownedQuiz?'Activeer eerst de Grote Kroegquiz':'Iedereen klaar?'}</p>${button('start','▶ Start het spel','gold',blocked)}${S.gameMode==='classic'?button('practice','Oefenronde','outline',blocked):''}</div>`)}bind('share',async()=>{try{if(navigator.share)''')
+    # Concise DJ controls, secondary source retained, no music buttons while judging.
+    a=s.index('function track(){');b=s.index('const djDeviceCode',a) if 'const djDeviceCode' in s[a:] else -1
+    # Limit replacement to function boundaries; keep all pairing functions.
+    end=s.index('\n',a)
+    s=s[:a]+r'''function track(){let t=S.track;if(!t)return '';return `<div class="ux-track"><p class="eyebrow">Alleen de DJ ziet dit</p><h3>${esc(t.title)}</h3><p>${esc(t.artist)}</p></div>${S.phase==='ready'?`<section class="dj-music-step"><h3 class="dj-step-title"><span>1</span> Muziek starten</h3><p class="dj-step-help">${S.musicDevice==='central'?'Start op het extra muziekapparaat.':'Open de muziek en ga daarna terug.'}</p>${musicActionButtons(t,S.source)}</section>`:''}`}''' +s[end:]
+    s=replace(s,"${services.map(service=>`<a class=\"btn music-source-link ${service.className}\" href=\"${esc(service.url)}\" target=\"_blank\" rel=\"noopener noreferrer\">${musicServiceIcon(service.key)}<span>Open ${service.label}</span></a>`).join('')}","${services.map((service,i)=>`<a class=\"btn music-source-link ${service.className} ${i?'secondary-source':''}\" href=\"${esc(service.url)}\" target=\"_blank\" rel=\"noopener noreferrer\">${musicServiceIcon(service.key)}<span>${i?'Of open':'Open'} ${service.label}</span></a>`).join('')}")
+    s=replace(s,"Speelt de muziek? Start de antwoordtijd zodat iedereen kan antwoorden.","Speelt de muziek? Start de antwoordtijd.")
+    s=replace(s,"Speelt de muziek? Activeer nu de bellen zodat iedereen kan meedoen.","Speelt de muziek? Activeer de bellen.")
+    s=replace(s,"${djNotice()}${roundBanner()}","${djNotice()}${roundBanner()}")
+    # Compact game menu without hiding recovery or pause controls.
+    s=replace(s,"function render(){const visible=gameVisible();", "function render(){const gameMenuOpen=!!$('gameControls')?.open;const visible=gameVisible();")
+    s=replace(s,"document.body.dataset.host=visible&&S?.host?'yes':'no';", "document.body.dataset.host=visible&&S?.host?'yes':'no';document.body.dataset.role=visible&&S?.me===S?.dj?'dj':'player';document.body.dataset.game=visible?S.gameMode:'';")
+    s=replace(s,"<nav class=\"game-nav\">${S.host", "<details id=\"gameControls\" class=\"game-controls\" ${gameMenuOpen?'open':''}><summary>Spelmenu</summary><nav class=\"game-nav\">${S.host")
+    s=replace(s,"${button('mainmenu','⌂  Hoofdmenu','outline')}</nav>`", "${button('mainmenu','⌂  Hoofdmenu','outline')}</nav></details>`")
+    s=replace(s,"bind('mainmenu',goHome);bind('leaveGame'", "for(const id of ['correctJudge','pause']){const el=$(id);if(el)$('gameControls').querySelector('.game-nav').prepend(el)}if(S.paused&&$('pause')){$('gameControls').open=true;$('pause').disabled=false}bind('mainmenu',goHome);bind('leaveGame'")
+    # Native back button remains available, no loss of existing game state.
+    s=replace(s,"${wave()}<button id=\"buzz\"", "<button id=\"buzz\"")
+    s=replace(s,"<p>${S.answerer===S.me?(S.kind==='sing'?'Zing of zeg de volgende tekstregel.':'Roep je antwoord hardop.'):esc(S.message||'Luister goed naar de muziek.')}</p>","<p>${S.answerer===S.me?(S.kind==='sing'?'Zing of zeg de volgende tekstregel.':'Roep je antwoord hardop.'):S.phase==='ready'?'Luister zodra de muziek start.':esc(S.message||'Luister goed naar de muziek.')}</p>")
+    s=replace(s,"try{navigator.vibrate?.(60)}catch{}ringTone();", "try{if(prefs.vibrate)navigator.vibrate?.(60)}catch{}if(prefs.sound)ringTone();")
+    # Move the existing buy-after flow to deterministic post-leave routing, no timeout race.
+    s=replace(s,"let feedbackTimer;", "let feedbackTimer,buyAfterLeaving=false;")
+    s=replace(s,"reset();notice(m.message)}};", "reset();if(buyAfterLeaving){buyAfterLeaving=false;navTo('buy')}else notice(m.message)}};")
+    s=replace(s,"if(confirm('Verlaat de eindstand en open de muziekwinkel?')){sessionStorage.removeItem('kb-live-session');send('leave');setTimeout(()=>{if(!S)navTo('buy')},350)}", "if(confirm('Open de muziekwinkel?')){buyAfterLeaving=send('leave')}")
+    # Capture browser validation errors too, scroll/focus remains native.
+    s=replace(s,"if(isDjDevice){startDjDevice()}",r'''bind('uxFeedbackClose',clearFeedback);
+document.addEventListener('invalid',e=>{if(root.contains(e.target))feedback(e.target.validationMessage||'Controleer het invoerveld.')},true);
+if(isDjDevice){startDjDevice()}''')
+    return s
+
+
+def patch_ux_index(s):
+    s=replace(s,'<button data-nav="gift">Cadeaucode activeren</button>','')
+    s=replace(s,'<div id="notice" role="status" hidden></div>','<div id="uxFeedback" class="ux-feedback" hidden><span id="uxFeedbackText" role="status" aria-live="polite"></span><button id="uxFeedbackClose" type="button" aria-label="Melding sluiten">×</button></div><div id="notice" role="status" hidden></div>')
+    return s
+
+
+def patch_ux_css(s):
+    return s+r'''
+/* v1.1: simple customer journeys, visible feedback and compact game screens. */
+.ux-feedback{position:fixed;z-index:2000;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));width:min(calc(100% - 24px),520px);box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:12px 14px;background:#39284f;border:1px solid #d6b7ff;border-radius:12px;box-shadow:0 6px 30px #0009;color:#fff;line-height:1.35;font-size:15px;overflow-wrap:anywhere}.ux-feedback{top:calc(8px + env(safe-area-inset-top));bottom:auto}.ux-feedback[hidden]{display:none!important}.ux-feedback[data-tone=success]{background:#194433;border-color:#65dda3}.ux-feedback span{flex:1;min-width:0}.ux-feedback button{width:44px!important;min-width:44px;min-height:44px!important;margin:0!important;padding:0!important;background:transparent!important;color:#fff!important;box-shadow:none!important;border:1px solid #ffffff50;font-size:24px}.ux-feedback:focus-within{outline:2px solid #ffce55}body[data-view=round] .ux-feedback{bottom:auto;top:calc(8px + env(safe-area-inset-top))}
+.owner-home,.visitor-home{max-width:570px;margin:auto}.owner-home .brand-hero{padding:10px 0!important}.owner-home .brand-hero img{max-height:180px;object-fit:contain}.owner-home .home-actions{padding:18px!important}.owner-home .home-actions h2{text-align:center}.visitor-home .brand-hero{padding:4px 0!important}.visitor-home .brand-hero h2{margin:6px 0;font-size:clamp(23px,6vw,32px)}.visitor-home .brand-hero p{margin:6px 0 10px}.visitor-home .brand-hero img{max-height:145px;object-fit:contain}.visitor-home .home-actions{padding:13px!important}.home-actions button{margin:5px 0!important;min-height:48px}.text-button{background:transparent!important;border:0!important;box-shadow:none!important;color:#e3d4f4!important;font-weight:600!important;text-decoration:underline;text-underline-offset:3px}.inline-link{display:inline!important;width:auto!important;min-height:44px!important;margin:0!important;padding:4px!important}.quick-explain h2{font-size:21px}.ux-steps{display:grid;gap:8px;margin:10px 0}.ux-steps>div{background:#251638;border-radius:10px;padding:10px}.ux-steps small{display:block;color:#dbcaed;margin-top:3px}.quick-explain details{margin:6px 0;padding:9px 0;border-top:1px solid #735392}.quick-explain summary,.game-controls summary,#lobbyAdvanced summary{cursor:pointer;font-weight:700;min-height:44px;display:list-item;padding:12px 0;box-sizing:border-box}.quick-explain details p{font-size:.9rem}.shop-shortcuts{display:flex;flex-wrap:wrap;gap:4px}.shop-shortcuts button{flex:1 1 130px;margin:0!important}.shop-shell #checkoutPanel[hidden]{display:none!important}.shop-shell #checkoutPanel{scroll-margin:12px}.shop-shell .support-link{font-size:.9rem}.shop-shell .featured-grid .shop-tile:only-child{grid-column:1/-1}.lobby-summary p{margin:4px 0!important}.lobby-start{position:sticky;bottom:0;z-index:10;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:#211431;border:1px solid #a48bc1;border-radius:12px;box-shadow:0 -4px 24px #0007;margin-top:8px}body[data-view=lobby][data-host=yes] #app>.lobby-start,body[data-view=lobby][data-host=yes] #app>.game-controls{grid-column:1/-1}.lobby-start p{margin:0 0 4px!important}.lobby-start button{min-height:44px;margin:3px 0!important}.game-controls{margin:8px 0;border:1px solid #735392;border-radius:10px;padding:0 10px}.game-controls .game-nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:7px}.game-controls .game-nav button{width:100%;margin:0!important}.ux-track h3{margin:4px 0!important;color:#ffce55;font-size:clamp(20px,5vw,27px)}.ux-track p{margin:3px 0!important}.secondary-source{min-height:44px!important;font-size:14px!important;background:#39284f!important;border-color:#735392!important}.dj-music-step{margin:10px 0 0!important;padding:9px 0 0!important}.dj-start-step{margin:9px 0!important;padding:10px!important}.dj-step-help{margin-bottom:6px!important}.dj-turn-notice{margin:5px 0!important;padding:6px!important}.dj-turn-notice h2{font-size:clamp(16px,4vw,22px);margin:2px 0!important}.dj-turn-notice p{font-size:12px;margin:0!important}.dj-turn-kicker{display:none}.round-banner{margin:5px 0!important;padding:8px!important}.round-banner .round-kicker{display:none}.round-banner h2{margin:0!important;font-size:clamp(18px,4.6vw,24px)!important}.round-banner p{margin:2px 0!important;font-size:13px!important}body[data-view=round] footer{display:none!important}body[data-view=round] header{min-height:35px!important;margin-bottom:4px!important;padding-bottom:4px!important}body[data-view=round] header .header-logo{max-height:34px!important;width:100px!important}body[data-view=round] #presence:not([hidden]){font-size:11px;padding:4px 8px;margin-bottom:4px}body[data-view=round][data-role=player][data-game=classic] #app .card:has(.bell){padding:6px!important;margin:5px 0!important}body[data-view=round][data-role=player][data-game=classic] .bell{width:min(59vw,33dvh,230px);margin:6px auto!important}body[data-view=round][data-role=player][data-game=classic] .card:has(.bell) h2{font-size:clamp(17px,5vw,25px);margin:3px 0!important}body[data-view=round][data-role=player][data-game=classic] .card:has(.bell) p{font-size:13px;margin:3px 0!important}body[data-view=round] .game-controls{margin:3px 0}body[data-view=round] .game-controls summary{font-size:13px;padding:8px 0;min-height:38px}#connection:not([hidden]){position:sticky;top:0;z-index:30}body[data-view=round] #connection:not([hidden]){position:fixed;top:env(safe-area-inset-top);left:8px;right:8px;max-width:560px;margin:0 auto;z-index:1000}body[data-view=round] #connection button{min-height:44px}button:focus-visible,summary:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #ffce55;outline-offset:3px}input,select,textarea{scroll-margin:70px}html{scroll-padding-bottom:90px} @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}} @media(max-width:390px){.visitor-home .hero-tags{gap:4px}.visitor-home .hero-tags span{font-size:11px}.shop-shortcuts button{font-size:13px}} @media(max-height:520px) and (orientation:landscape){body[data-view=round][data-role=player][data-game=classic] .bell{width:min(140px,34dvh)!important}}
+'''
+
+
+
+
+def patch_gameplay_server(s):
+    s=replace(s,'CLASSIC_RESULT_SECONDS=15\nQUIZ_RESULT_SECONDS=8','CLASSIC_RESULT_SECONDS=10\nQUIZ_RESULT_SECONDS=8\nSTATS={"gamesStarted":0,"roundsFinished":0,"tracksReplaced":0,"gamesFinished":0}\nMISSING_TRACKS={}')
+    s=replace(s,'resultSeconds=QUIZ_RESULT_SECONDS if r[\'gameMode\']==\'quiz\' else CLASSIC_RESULT_SECONDS,','resultSeconds=r.get("resultSeconds",QUIZ_RESULT_SECONDS if r["gameMode"]=="quiz" else CLASSIC_RESULT_SECONDS),')
+    s=replace(s,'    seconds=QUIZ_RESULT_SECONDS if r[\'gameMode\']==\'quiz\' else CLASSIC_RESULT_SECONDS\n    r[\'phase\']=\'result\';', '''    if r['gameMode']=='quiz':
+        review=any(any(a.get(f) and not r['quizFeedback'].get(pid,{}).get(f) for f in ('artist','title')) for pid,a in r['quizAnswers'].items())
+        seconds=12 if review else 5
+    else:
+        steal_possible=not r['practice'] and not r.get('tiebreak') and any(competing(r,p) and p['coins']>=STEAL_COST and p['stealsUsed']<STEAL_LIMIT[r['minutes']] and p.get('joinedRound',-1)!=r['round'] and any(q is not p and competing(r,q) and q['coins']>=STEAL_AMOUNT for q in r['players']) for p in r['players'])
+        seconds=CLASSIC_RESULT_SECONDS if steal_possible else 5
+    r['resultSeconds']=seconds
+    if not r['practice'] and r.get('_countedRound')!=r['round']:
+        STATS['roundsFinished']+=1;r['_countedRound']=r['round']
+    r['phase']='result';''')
+    s=replace(s,"elif r['round']+1==len(r['tracks']):r['phase']='end';r['deadline']=0", "elif r['round']+1==len(r['tracks']):r['phase']='end';r['deadline']=0;STATS['gamesFinished']+=1")
+    s=replace(s,"r['tracks']=random.sample(pool,count);next_round(r)","r['tracks']=random.sample(pool,count);next_round(r);STATS['gamesStarted']+=1")
+    s=replace(s,"    elif a=='open' and phase=='ready' and isdj:",'''    elif a=='replaceTrack' and phase=='ready' and isdj:
+        if m.get('round')!=r['round']+1 or m.get('trackId')!=r['tracks'][r['round']]['id']:raise ValueError('Dit nummer is al gewijzigd.')
+        used={x['id'] for x in r['tracks']}|set(r.get('replacedTracks',[]))
+        pool=[x for x in CAT if x['genre'] in ['Basis',*r['ownedPacks']] and (x['genre'] in r['genres'] if r.get('genres') else r['genre']=='Alles' or x['genre']==r['genre'])]
+        if r['trial']:pool=pool[:12]
+        pool=[x for x in pool if x['id'] not in used]
+        if not pool:raise ValueError('Geen ander nummer beschikbaar binnen deze muziekkeuze.')
+        old=r['tracks'][r['round']];r.setdefault('replacedTracks',[]).append(old['id']);r['tracks'][r['round']]=random.choice(pool)
+        STATS['tracksReplaced']+=1;MISSING_TRACKS[str(old['id'])]=MISSING_TRACKS.get(str(old['id']),0)+1
+    elif a=='open' and phase=='ready' and isdj:''')
+    s=replace(s,"        if pid in r['quizAnswers']:raise ValueError('Antwoord al ingeleverd.')\n",'')
+    s=replace(s,"        r['quizAnswers'][pid]=dict(artist=artist,title=title)","        r['quizAnswers'][pid]=dict(artist=artist,title=title)\n        if all(i in r['quizAnswers'] for i in r['eligible'] if present(find(r,i))):await quiz_end(r)")
+    s=replace(s,"r.update(phase='lobby',round=0,tracks=[],", "r.update(phase='lobby',round=0,tracks=[],replacedTracks=[],_countedRound=-1,")
+    s=replace(s,"    result=dict(phase=r['phase'],round=r['round']+1,total=len(r['tracks']),djName=current['name'] if current else None,source=r['source'],paused=r['paused'])",'''    if m.get('action'):
+        action=m['action']
+        if action not in ('open','judge','skip','replaceTrack','pause','unpause'):raise web.HTTPBadRequest()
+        if not current or m.get('round')!=r['round']+1 or m.get('phase')!=r['phase'] or m.get('dj')!=current['id'] or m.get('answerer')!=r['answerer'] or m.get('trackId')!=(r['tracks'][r['round']]['id'] if r['tracks'] else None) or m.get('paused') is not r['paused']:
+            return web.json_response({'error':'De ronde is gewijzigd. Probeer opnieuw.'},status=409)
+        try:await command(r,current,m)
+        except (ValueError,TypeError,KeyError) as e:return web.json_response({'error':str(e)[:150]},status=400)
+        started=r['phase'] not in ('lobby','end');current=find(r,dj(r)) if started else None
+    result=dict(phase=r['phase'],round=r['round']+1,total=len(r['tracks']),djName=current['name'] if current else None,dj=current['id'] if current else None,source=r['source'],paused=r['paused'],gameMode=r['gameMode'],answerer=r['answerer'],answererName=find(r,r['answerer'])['name'] if r['answerer'] else None,kind=r['kind'],instruction=TYPES[r['kind']][1],trackId=r['tracks'][r['round']]['id'] if r['tracks'] and started else None)''')
+    s=replace(s,"app['rooms']=ROOMS;app['active']=ACTIVE;", "app['rooms']=ROOMS;app['active']=ACTIVE;app['stats']=STATS;app['missing_tracks']=MISSING_TRACKS;app['track_labels']={str(x['id']):x['artist']+' — '+x['title'] for x in CAT};")
+    return s
+
+
+def patch_gameplay_app(s):
+    s=replace(s,"${musicActionButtons(t,S.source)}</section>","${musicActionButtons(t,S.source)}${button('replaceTrack','Ander nummer','outline')}</section>")
+    s=replace(s,"action('open','open');action('skip','skip');let form=", "action('open','open');action('skip','skip');action('replaceTrack','replaceTrack',{round:S.round,trackId:S.track?.id});let form=")
+    s=replace(s,"action('open','open');action('good','judge'", "action('replaceTrack','replaceTrack',{round:S.round,trackId:S.track?.id});action('open','open');action('good','judge'")
+    s=replace(s,"'Ronde overslaan','outline'", "'Niemand weet het / overslaan','outline'", n=2)
+    s=replace(s,"S.submitted?`${time}<h2>✓ Antwoord ingeleverd</h2><p>Wacht tot de tijd voorbij is.</p>`:`${time}<h2>Welk nummer hoor je?</h2>","`${time}<h2>${S.submitted?'✓ Antwoord ingeleverd':'Welk nummer hoor je?'}</h2>")
+    s=replace(s,"<button class=\"gold\" type=\"submit\">Antwoord inleveren</button></form><p class=\"small\">1 punt per goed veld. Na inleveren kun je niets meer wijzigen.</p>","<button class=\"gold\" type=\"submit\">${S.submitted?'Antwoord bijwerken':'Antwoord inleveren'}</button></form><p class=\"small\">Wijzigen kan tot iedereen klaar is of de tijd om is.</p>")
+    s=replace(s,"&&!m.submitted&&$('quizForm')", "&&S.submitted===m.submitted&&$('quizForm')")
+    s=replace(s,"if(S.paused&&$('pause')){$('gameControls').open=true;$('pause').disabled=false}","if(S.gameMode==='quiz'&&S.phase==='result'&&S.me===S.dj&&$('pause')){const pause=$('pause'),review=$('showAllReview');if(review)review.before(pause)}if(S.paused&&$('pause')){$('gameControls').open=true;$('pause').disabled=false}")
+    # Compact theft instructions and direct actions in the ranking.
+    a=s.index('function theftCard()');b=s.index('function quizReview()',a)
+    s=s[:a]+'''function theftCard(){if(S.practice||S.tiebreak||S.gameMode!=='classic'||!me().competing||S.phase!=='result'||!S.canSteal||!S.players.some(p=>p.id!==S.me&&p.competing&&p.coins>=S.stealAmount))return '';return `<div class="theft-hint"><b>🪙 Kroegendief</b> · Betaal ${S.stealCost}, steel ${S.stealAmount}. Nog ${S.stealsRemaining}×.</div>`}
+'''+s[b:]
+    s=replace(s,"${p.coins} ${S.gameMode==='quiz'?'pt':'🟡'}</span></div>","${p.coins} ${S.gameMode==='quiz'?'pt':'🟡'}</span>${S.canSteal&&p.id!==S.me&&p.coins>=S.stealAmount?`<button class=\"mini outline steal-direct\" data-steal=\"${esc(p.id)}\" aria-label=\"Steel van ${esc(p.name)}\">Steel</button>`:''}</div>")
+    a=s.index("if($('stealTarget'))",s.index('function result()'));b=s.index("action('rematch'",a)
+    s=s[:a]+'''document.querySelectorAll('[data-steal]').forEach(b=>b.onclick=()=>{const round=S.round;b.disabled=true;if(!send('steal',{target:b.dataset.steal,round}))b.disabled=false});'''+s[b:]
+    s=replace(s,"if(!left&&$('stealAction'))$('stealAction').disabled=true", "if(!left)document.querySelectorAll('[data-steal]').forEach(b=>b.disabled=true)")
+    # Review only wrong nonempty answers by default; all remain accessible.
+    s=replace(s,"${S.quizReview.map(x=>", "${S.quizReview.map(x=>")
+    s=replace(s,"<h3>Antwoorden nakijken</h3><p class=\"small\">Pauzeer de tussenstand als je meer tijd nodig hebt.</p>","<h3>Antwoorden nakijken</h3><p class=\"small\">Pauzeer voor extra tijd.</p>")
+    s=replace(s,"<article class=\"review\"><b>${esc(x.name)}</b>","<article class=\"review ${['artist','title'].some(f=>x.given[f]&&!x.feedback[f])?'needs-review':'checked-review'}\"><b>${esc(x.name)}</b>")
+    s=replace(s,"</article>`).join('')}</div>`):''}","</article>`).join('')}<button id=\"showAllReview\" class=\"outline\">Alle antwoorden tonen</button>`):''}")
+    s=replace(s,"document.querySelectorAll('[data-correct]').forEach(x=>x.onclick=", "bind('showAllReview',()=>{document.querySelectorAll('.checked-review').forEach(el=>el.classList.toggle('show-review'));$('showAllReview').textContent=$('showAllReview').textContent==='Alle antwoorden tonen'?'Alleen twijfelgevallen tonen':'Alle antwoorden tonen'});document.querySelectorAll('[data-correct]').forEach(x=>x.onclick=")
+    # station commands use private capability + exact current phase, round and answerer.
+    a=s.index('function startDjDevice(){');b=s.index('function choiceTile(',a)
+    s=s[:a]+'''function startDjDevice(){
+  document.body.classList.add('presentation','dj-device-view');for(const id of ['publicOffer','connection','hamburger','headerBack','openLobbyTile'])if($(id))$(id).hidden=true;
+  let previous='',dead=false,busy=false,v=null,polling=false,revision=0;
+  const request=extra=>fetch(base+'/api/dj-device',{method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',body:JSON.stringify({code:djDeviceCode,key:djDeviceKey,...extra})});
+  const show=html=>{if(previous!==html){root.innerHTML=html;previous=html}};
+  function display(){const active=['ready','play','judge'].includes(v.phase),ready=v.phase==='ready',judge=v.phase==='judge';let controls='';
+    if(v.paused)controls=button('stationResume','▶ Hervat spel','gold');
+    else if(ready)controls=musicActionButtons(v.track,v.source)+button('stationOpen',v.gameMode==='quiz'?'Start antwoordtijd':'Activeer de bellen','gold')+button('stationReplace','Ander nummer','outline');
+    else if(judge)controls=`<h2>${esc(v.answererName)} mag antwoorden</h2><div class="split">${button('stationGood','✓ Goed','good')}${button('stationWrong','✕ Fout','danger')}</div>`;
+    else if(v.phase==='play')controls='<p>Wachten op antwoord…</p>';
+    if(active&&!v.paused)controls+=`<details class="game-controls"><summary>Spelmenu</summary>${button('stationSkip','Niemand weet het / overslaan','outline')}${button('stationPause','Pauzeer spel','outline')}</details>`;
+    show(`<div class="card center dj-device-card"><p class="eyebrow">DJ-STATION · ${esc(djDeviceCode)}</p><h2>${v.djName?esc(v.djName)+' is de DJ':'Wachten op de spelers'}</h2>${active?`<p>Ronde ${v.round} / ${v.total} · ${esc(v.instruction)}</p><h3>${esc(v.track?.title)}</h3><p>${esc(v.track?.artist)}</p>`:v.phase==='result'?'<p>Stop de muziek. Volgende ronde komt eraan.</p>':v.phase==='end'?'<p>Spel afgelopen. Stop de muziek.</p>':'<p>De organisator start het spel.</p>'}${controls}</div>`);
+    for(const [id,action,extra] of [['stationOpen','open'],['stationReplace','replaceTrack'],['stationGood','judge',{correct:true}],['stationWrong','judge',{correct:false}],['stationSkip','skip'],['stationPause','pause'],['stationResume','unpause']])bind(id,()=>operate(action,extra));
+  }
+  async function operate(action,extra={}){if(busy||!v)return;busy=true;revision++;root.querySelectorAll('button').forEach(b=>b.disabled=true);try{const res=await request({action,round:v.round,phase:v.phase,dj:v.dj,answerer:v.answerer,trackId:v.trackId,paused:v.paused,...extra});const next=await res.json();if(!res.ok)throw Error(next.error||'Actie niet gelukt.');v=next;previous='';display()}catch(e){feedback(e.message);previous=''}finally{busy=false;root.querySelectorAll('button').forEach(b=>b.disabled=false)}}
+  async function poll(){if(dead)return;if(!busy&&!polling){polling=true;const rev=revision;try{const res=await request({});if(res.status===404){dead=true;show('<div class="card center"><h2>Koppeling niet meer actief</h2><p>Scan een nieuwe QR-code.</p><a class="btn outline" href="/">Hoofdmenu</a></div>');return}if(!res.ok)throw Error();const next=await res.json();if(!busy&&rev===revision){v=next;display();if($('status'))$('status').textContent='● DJ-station'}}catch{if(!busy&&rev===revision){v=null;show('<div class="card center"><h2>Verbinding herstellen…</h2><p>Laat dit scherm open.</p></div>')}}finally{polling=false}}if(!dead)setTimeout(poll,800)}
+  poll();
+}
+
+'''+s[b:]
+    # Respect preferences; play a short confirmation only on earned points, animate final once via CSS.
+    s=replace(s,"function bellFeedback(old,v){if(!old||old.phase==='judge'||v.phase!=='judge')return;", "function bellFeedback(old,v){if(!old)return;if(old.phase!=='result'&&v.phase==='result'&&v.players.find(p=>p.id===v.me)?.delta>0){if(prefs.vibrate)try{navigator.vibrate?.([45,35,45])}catch{}if(prefs.sound)ringTone();return}if(old.phase==='judge'||v.phase!=='judge')return;")
+    s=replace(s,"${end?'<div class=\"trophy\">🏆</div>':''}","${end?'<div class=\"trophy finale-trophy\">🏆</div>':''}")
+    s=replace(s,"'Zelf Kroegbaas kopen','outline'", "'Zelf Kroegbaas kopen','gold'")
+    s=replace(s,"Je ziet 15 seconden lang de uitslag en ranglijst.","Je ziet de uitslag 5 seconden, of 10 seconden als Kroegendief beschikbaar is.")
+    s=replace(s,"async function shareResult(){", "const shareLogo=new Image();shareLogo.src='/assets/kroegbaas-logo-v14.webp';\nasync function shareResult(){")
+    s=replace(s,"g.fillText('DE KROEGBAAS LIVE',540,100);", "if(shareLogo.complete&&shareLogo.naturalWidth){const h=105,w=Math.min(480,h*shareLogo.naturalWidth/shareLogo.naturalHeight);g.drawImage(shareLogo,540-w/2,12,w,w*shareLogo.naturalHeight/shareLogo.naturalWidth)}else g.fillText('DE KROEGBAAS LIVE',540,100);")
+    return s
+
+
+def patch_gameplay_css(s):
+    return s+'''\n/* v1.2 gameplay */\n.theft-hint{background:#39284f;border-radius:10px;padding:10px;margin:6px 0;color:#ffe8b5}.rankrow .steal-direct{min-width:52px!important;width:auto!important;min-height:44px!important;margin:0!important;padding:5px!important}.rankrow:has(.steal-direct){gap:5px}.rankrow strong{overflow-wrap:anywhere}.checked-review:not(.show-review){display:none}.review.needs-review{border-left:3px solid #ffce55;padding-left:8px}.dj-device-card .game-controls{margin-top:12px}.finale-trophy{animation:finale-pop .65s ease-out}@keyframes finale-pop{0%{transform:scale(.6);opacity:.2}65%{transform:scale(1.13)}100%{transform:scale(1);opacity:1}}@media(prefers-reduced-motion:reduce){.finale-trophy{animation:none}}\n'''
+
+
+def patch_gameplay_admin(s):
+    return replace(s,"            return web.json_response(out)","            out['runtimeStats']=req.app.get('stats',{});out['replacedTracks']=[{'id':k,'count':v,'label':req.app.get('track_labels',{}).get(k,k)} for k,v in sorted(req.app.get('missing_tracks',{}).items(),key=lambda x:-x[1])[:20]]\n            return web.json_response(out)")
+
+
+def patch_gameplay_adminjs(s):
+    s=replace(s,"['Cadeaus geactiveerd',used+' / '+v.gifts.length]", "['Cadeaus geactiveerd',used+' / '+v.gifts.length],['Spellen gestart (sessie)',v.runtimeStats?.gamesStarted??0],['Rondes afgerond (sessie)',v.runtimeStats?.roundsFinished??0],['Spellen voltooid (sessie)',v.runtimeStats?.gamesFinished??0],['Nummers vervangen (sessie)',v.runtimeStats?.tracksReplaced??0]")
+    s=replace(s,"msg('refreshMsg','Overzicht bijgewerkt.')", "rows('replacedRows',(v.replacedTracks||[]).map(t=>`<article><b>${esc(t.label||t.id)}</b><span>${t.count}× vervangen</span></article>`));msg('refreshMsg','Overzicht bijgewerkt.')")
+    s=replace(s,"rows('salesRows',v.sales.map(s=>", "const totals=new Map();for(const sale of paid){const key=sale.pack||'Onbekend';const item=totals.get(key)||{count:0,net:0};item.count++;item.net+=sale.amount-sale.refunded;totals.set(key,item)}rows('salesPackRows',[...totals].map(([key,item])=>`<article><b>${esc(key)} · ${item.count}×</b><strong>${money(item.net)}</strong></article>`));rows('salesRows',v.sales.map(s=>")
+    return s
+
+
+def patch_gameplay_adminhtml(s):
+    s=replace(s,'<div id="salesRows" class="admin-list"></div>','<h3>Betaalde verkopen per pakket</h3><div id="salesPackRows" class="admin-list"></div><h3>Orders</h3><div id="salesRows" class="admin-list"></div>')
+    return replace(s,'<div id="metrics" class="admin-metrics"></div>','<div id="metrics" class="admin-metrics"></div><p class="small">Speltellers sinds de laatste serverstart. Geen historische bezoekerstatistieken.</p><details><summary>Meest vervangen nummers</summary><div id="replacedRows" class="admin-list"></div></details>')
+
+
+# v1.3: additive, no changes to payment or licensing authorization.
+COMMERCIAL_METRICS = r'''
+# Anonymous, aggregate daily operational counters. No email, IP, cookie or player ID.
+from collections import Counter
+from datetime import datetime, timezone
+_METRIC_PENDING=Counter()
+_METRIC_LOCK=threading.Lock()
+_METRIC_FLUSH_LOCK=threading.Lock()
+METRIC_NAMES=frozenset(('pageOpens','trialLobbies','paidLobbies','gamesStarted','gamesFinished','roundsFinished','tracksReplaced','checkoutResponses','serverErrors','rating1','rating2','rating3','rating4','rating5','classicStarted','quizStarted','practiceStarted'))
+def metric(name,amount=1):
+    if name not in METRIC_NAMES or type(amount) is not int or amount<1:return
+    day=datetime.now(timezone.utc).date().isoformat()
+    with _METRIC_LOCK:_METRIC_PENDING[day,name]+=amount
+
+def flush_metrics():
+    if not PATH:return False
+    with _METRIC_FLUSH_LOCK:
+        with _METRIC_LOCK:batch=dict(_METRIC_PENDING)
+        if not batch:return True
+        try:
+            with tx() as c:
+                for (day,name),n in batch.items():
+                    c.execute('INSERT INTO daily_metrics(mode,day,event,total) VALUES(?,?,?,?) ON CONFLICT(mode,day,event) DO UPDATE SET total=daily_metrics.total+excluded.total',(MODE,day,name,n))
+        except Exception:return False
+        with _METRIC_LOCK:
+            for k,n in batch.items():
+                _METRIC_PENDING[k]-=n
+                if not _METRIC_PENDING[k]:del _METRIC_PENDING[k]
+        return True
+
+def metrics_overview():
+    from datetime import timedelta
+    start=(datetime.now(timezone.utc).date()-timedelta(days=29)).isoformat()
+    with tx() as c:
+        return [dict(r) for r in c.execute('SELECT day,event,total FROM daily_metrics WHERE mode=? AND day>=? ORDER BY day,event',(MODE,start))]
+'''
+
+def patch_commercial_registry(s):
+    return replace(s,"        c.execute('CREATE INDEX IF NOT EXISTS order_owner", "        c.execute('CREATE TABLE IF NOT EXISTS daily_metrics (mode TEXT, day TEXT, event TEXT, total BIGINT NOT NULL, PRIMARY KEY(mode,day,event))')\n        c.execute('CREATE INDEX IF NOT EXISTS order_owner")+COMMERCIAL_METRICS
+
+def patch_commercial_sql(s):
+    return replace(s,'COMMIT;','''CREATE TABLE IF NOT EXISTS kroegbaas_private.daily_metrics (mode TEXT, day TEXT, event TEXT, total BIGINT NOT NULL, PRIMARY KEY(mode,day,event));
+ALTER TABLE kroegbaas_private.daily_metrics ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON TABLE kroegbaas_private.daily_metrics FROM PUBLIC, anon, authenticated, service_role;
+COMMIT;''')
+
+def patch_commercial_server(s):
+    for key in ('gamesStarted','gamesFinished','roundsFinished','tracksReplaced'):
+        s=replace(s,f"STATS['{key}']+=1",f"STATS['{key}']+=1;registry.metric('{key}')")
+    s=replace(s,"STATS['gamesStarted']+=1;registry.metric('gamesStarted')","STATS['gamesStarted']+=1;registry.metric('gamesStarted');registry.metric('quizStarted' if r['gameMode']=='quiz' else 'classicStarted')")
+    s=replace(s,"r['practice']=True;r['tracks']", "r['practice']=True;registry.metric('practiceStarted');r['tracks']")
+    s=replace(s,"p=add(r,m.get('name'));r['host']=p['id'];ROOMS[code]=r", "p=add(r,m.get('name'));r['host']=p['id'];ROOMS[code]=r;registry.metric('trialLobbies' if r['trial'] else 'paidLobbies')")
+    s=replace(s,"    if a=='takeover' and pid!=r['host'] and online(p):", """    if a=='rateGame':
+        rating=m.get('rating')
+        if phase!='end' or type(rating) is not int or not 1<=rating<=5:raise ValueError('Beoordelen kan na het spel.')
+        if not p.get('ratedGame'):
+            p['ratedGame']=True;registry.metric('rating'+str(rating));await persist_room(r)
+        await send(p['ws'],view(r,p));return
+    if a=='takeover' and pid!=r['host'] and online(p):""")
+    s=replace(s,"    result['tiebreak']=", "    result['ratedGame']=bool(p.get('ratedGame'));result['tiebreak']=")
+    s=replace(s,"djTurns=0,joinedRound=-1)","djTurns=0,joinedRound=-1,ratedGame=False)")
+    s=replace(s,"            mailauth.sweep()", "            await asyncio.to_thread(registry.flush_metrics)\n            mailauth.sweep()")
+    s=replace(s,"task=asyncio.create_task(sweep());yield;task.cancel()","task=asyncio.create_task(sweep());yield;task.cancel();await asyncio.gather(task,return_exceptions=True);await asyncio.to_thread(registry.flush_metrics)")
+    s=replace(s,"async def index(req):return web.FileResponse(ROOT/'web/index.html',headers={'Cache-Control':'no-store'})","""async def index(req):
+    if req.method=='GET':registry.metric('pageOpens')
+    return web.FileResponse(ROOT/'web/index.html',headers={'Cache-Control':'no-store'})""")
+    s=replace(s,"    response=await handler(req)\n    if req.path.startswith('/api/')", """    try:response=await handler(req)
+    except web.HTTPException as e:
+        if e.status>=500:registry.metric('serverErrors')
+        raise
+    except Exception:
+        registry.metric('serverErrors');raise
+    if response.status>=500:registry.metric('serverErrors')
+    if req.path.startswith('/api/')""")
+    return s
+
+def patch_commercial_payments(s):
+    return replace(s,"            return web.json_response(dict(checkout=checkout,pending=", "            registry.metric('checkoutResponses')\n            return web.json_response(dict(checkout=checkout,pending=")
+
+def patch_commercial_admin(s):
+    return replace(s,"        if action=='catalog':", """        if action=='metrics':
+            import asyncio
+            saved=await asyncio.to_thread(registry.flush_metrics)
+            daily=await asyncio.to_thread(registry.metrics_overview)
+            return web.json_response({'daily':daily,'saved':saved,'days':30})
+        if action=='catalog':""")
+
+def patch_commercial_adminhtml(s):
+    return replace(s,'id="metrics"', 'id="metrics"') .replace('</main>', '''<section class="card" id="commercialMetrics" hidden><h2>Gebruik · laatste 30 dagen (UTC)</h2><p class="small">Anonieme tellingen vanaf v1.3. Pagina-openingen zijn geen unieke bezoekers. Herlaad om nieuwe cijfers op te halen.</p><div id="dailyMetrics" class="metrics"></div><p id="dailyMsg" role="status" class="small"></p><details><summary>Dagoverzicht</summary><div id="dailyRows" class="admin-rows"></div></details><p class="small">Verkoopstatus en omzet staan bij Verkopen; de cijfers zijn geen persoonsgebonden conversiefunnel.</p></section></main>''')
+
+def patch_commercial_adminjs(s):
+    s=replace(s,"msg('refreshMsg','Overzicht bijgewerkt.')}","msg('refreshMsg','Overzicht bijgewerkt.');await refreshDaily()}")
+    s=replace(s,"msg('salesMsg',`${paid.length} betaalde orders", "const failed=v.sales.filter(s=>['failed','canceled','expired'].includes(s.status)).length,open=v.sales.filter(s=>['open','pending','authorized'].includes(s.status)).length;msg('salesMsg',`${paid.length} betaald · ${failed} mislukt/geannuleerd/verlopen · ${open} nog open. ${paid.length} betaalde orders")
+    return s+r'''
+async function refreshDaily(){
+  $('commercialMetrics').hidden=false;
+  try{const v=await api('metrics'),t={},days={};for(const x of v.daily){t[x.event]=(t[x.event]||0)+Number(x.total);(days[x.day]??={})[x.event]=Number(x.total)}
+  const ratings=[1,2,3,4,5].map(i=>t['rating'+i]||0),count=ratings.reduce((a,b)=>a+b,0),avg=count?ratings.reduce((a,b,i)=>a+(i+1)*b,0)/count:0;
+  $('dailyMetrics').innerHTML=[['Pagina-openingen',t.pageOpens||0],['Proeflobby’s',t.trialLobbies||0],['Betaalde lobby’s',t.paidLobbies||0],['Betaallinks verstrekt',t.checkoutResponses||0],['Spellen gestart',t.gamesStarted||0],['Spellen voltooid',t.gamesFinished||0],['Klassiek gestart',t.classicStarted||0],['Quiz gestart',t.quizStarted||0],['Oefenrondes',t.practiceStarted||0],['Rondes afgerond',t.roundsFinished||0],['Nummers vervangen',t.tracksReplaced||0],['HTTP/serverfouten',t.serverErrors||0],['Spelbeoordeling',count?avg.toFixed(1)+' / 5 ('+count+')':'Nog geen beoordelingen']].map(([k,n])=>`<div><small>${esc(k)}</small><strong>${esc(n)}</strong></div>`).join('');
+  rows('dailyRows',Object.entries(days).reverse().map(([day,x])=>`<article><b>${esc(day)}</b><small>${x.pageOpens||0} openingen · ${x.gamesStarted||0} gestart · ${x.gamesFinished||0} voltooid · ${x.checkoutResponses||0} betaallinks</small></article>`));
+  $('dailyMsg').textContent=v.saved?'Permanente dagtotalen uit het register.':'Opslag tijdelijk niet beschikbaar; recente tellingen kunnen ontbreken.';
+  }catch(e){$('dailyMsg').textContent='Statistieken tijdelijk niet beschikbaar.'}
+}
+'''
+
+def patch_commercial_index(s):
+    return replace(s,'<title>Kroegbaas Live • De Tapkar</title>','''<title>De Kroegbaas – muziekspel voor vrienden | De Tapkar</title><meta name="description" content="Herken de hits, sla de bel en word de Kroegbaas. Speel met vrienden op je telefoon. Probeer gratis of koop het spel eenmalig vanaf €9,95."><link rel="canonical" href="https://kroegbaas.de-tapkar.nl/"><meta property="og:type" content="website"><meta property="og:title" content="Wie wordt de Kroegbaas?"><meta property="og:description" content="Herken de hits en versla je vrienden. Eenmalig kopen, vrienden spelen gratis mee."><meta property="og:url" content="https://kroegbaas.de-tapkar.nl/"><meta property="og:image" content="https://kroegbaas.de-tapkar.nl/assets/kroegbaas-logo-v14.webp">''')
+
+def patch_commercial_app(s):
+    # Install help is deliberately confined to preferences, plus an optional link after activation.
+    s=replace(s,"<p id=\"preferencesMessage\"", "${installMarkup()}<p id=\"preferencesMessage\"")
+    s=replace(s,"bind('fullScreen',fullScreen);bind('back',backView)}", "bind('fullScreen',fullScreen);bindInstall();bind('back',backView)}")
+    s=replace(s,"${button('seePurchases','Mijn aankopen','outline')}","${button('seePurchases','Mijn aankopen','outline')}${installMarkup()}")
+    s=replace(s,"function activationPage(){let a=activation;", "function activationPage(){let a=activation;")
+    # Render rating after game actions, never interrupt play or put up a popup.
+    s=replace(s,"(end?button('homeend',S.host?'Spel afsluiten':'Terug naar start','gold'):'');document.querySelectorAll", "(end?button('homeend',S.host?'Spel afsluiten':'Terug naar start','outline')+ratingMarkup():'');bindRating();document.querySelectorAll")
+    s=replace(s,"if(confirm('Open de muziekwinkel?')){buyAfterLeaving=send('leave')}","buyAfterLeaving=send('leave')")
+    # Practice already exists as a real multiplayer round: context-sensitive instruction, no extra modal.
+    s=replace(s,"function roundHeader(){return `", "function roundHeader(){return `${S.practice?practiceHint():''}")
+    # Install handler uses delegated click because activation can render asynchronously.
+    return r''''use strict';
+let kbInstallPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();kbInstallPrompt=e});
+window.addEventListener('appinstalled',()=>{kbInstallPrompt=null;document.querySelectorAll('.install-help').forEach(e=>e.remove())});
+function installMarkup(){if(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone)return '';return `<details class="install-help"><summary>Op je startscherm zetten</summary><button id="kbInstall" class="outline" type="button">Kroegbaas installeren</button><p id="kbInstallHelp" class="small" hidden></p></details>`}
+function bindInstall(){} // delegated below, also covers post-purchase screens
+function ratingMarkup(){return S.ratedGame?'<p class="small center">Bedankt voor je beoordeling!</p>':`<details class="card rating-card"><summary>Hoe leuk was het spel? (optioneel)</summary><div class="rating-buttons" role="group" aria-label="Beoordeel het spel van 1 tot 5">${[1,2,3,4,5].map(i=>`<button class="outline" data-rating="${i}" aria-label="${i} van 5 sterren">${i} ★</button>`).join('')}</div></details>`}
+function bindRating(){document.querySelectorAll('[data-rating]').forEach(b=>b.onclick=()=>{if(send('rateGame',{rating:Number(b.dataset.rating)}))document.querySelectorAll('[data-rating]').forEach(x=>x.disabled=true)})}
+function practiceHint(){const dj=S.me===S.dj;const text=S.phase==='ready'?(dj?'Start de muziek, activeer daarna de bellen.':'Wacht tot de bel actief wordt.'):S.phase==='play'?(dj?'Wacht tot iemand belt.':'Weet je het antwoord? Sla op de bel.'):S.phase==='judge'?(dj?'Beoordeel het hardop gegeven antwoord.':S.answerer===S.me?'Roep je antwoord hardop.':'Wacht op de beoordeling.'): 'Oefenronde klaar. Je gaat terug naar de lobby.';return `<p class="practice-hint" role="status">${text}</p>`}
+document.addEventListener('click',async e=>{if(e.target.id!=='kbInstall')return;const p=document.getElementById('kbInstallHelp');if(!p)return;if(kbInstallPrompt){const prompt=kbInstallPrompt;kbInstallPrompt=null;try{await prompt.prompt();const choice=await prompt.userChoice;p.textContent=choice.outcome==='accepted'?'Installatie aangevraagd.':'Je kunt later alsnog installeren.'}catch{p.textContent='Open het browsermenu en kies Installeren of Toevoegen aan startscherm.'}}else{p.textContent=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1?'Open Kroegbaas in Safari. Tik op Delen en kies Zet op beginscherm.':'Open het browsermenu (⋮) en kies App installeren of Toevoegen aan startscherm.'}p.hidden=false;p.scrollIntoView({block:'nearest'})});
+'''+replace(s,"'use strict';",'')
+
+def patch_commercial_css(s):
+    return s+'''
+.install-help{margin-top:.7rem;text-align:left}.install-help button{margin-top:.6rem}.rating-card{margin-top:.8rem}.rating-buttons{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.3rem;margin-top:.7rem}.rating-buttons button{padding:.5rem .15rem;min-height:44px;font-size:.9rem}.practice-hint{margin:.25rem 0;padding:.4rem .6rem;border-left:3px solid #ffce55;font-size:.85rem}.admin-page #dailyMetrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:.65rem}.admin-page #dailyMetrics>div{padding:.7rem;border:1px solid #ffffff25;border-radius:.65rem}.admin-page #dailyMetrics strong{display:block;font-size:1.2rem}@media(prefers-reduced-motion:reduce){.finale-trophy{animation:none!important}}
+'''
+
+def patch_commercial_info(s):
+    return replace(s,'<h3>Jouw rechten</h3>','<p>Voor het verbeteren van Kroegbaas bewaren we anonieme dagtotalen van pagina-openingen, spelacties, verstrekte betaallinks, serverfouten en vrijwillige spelbeoordelingen. Deze statistieken bevatten geen namen, e-mailadressen, IP-adressen, browseridentificaties of individuele spelgeschiedenis. Er worden hiervoor geen trackingcookies geplaatst.</p><h3>Jouw rechten</h3>')
+
+
 def main():
     patches={'web/app.js':patch_app,'web/index.html':patch_index,'web/hulp.html':patch_help,'web/informatie.html':patch_information,'web/herroepen.html':patch_withdraw,'web/style.css':patch_css,'web/sw.js':patch_sw,'admin.py':patch_admin,'web/beheer.html':patch_beheer,'payments.py':patch_payments,'server.py':patch_server}
     # Read and validate all sources before writing any file.
@@ -640,9 +1015,26 @@ def main():
         result[name]=result[name].replace('v=1.0-game4','v=1.0-game6')
     result['web/sw.js']=replace(result['web/sw.js'],'kroegbaas-static-v1.0','kroegbaas-static-v1.0-game6')
     result['catalog.json']=patch_music_catalog((ROOT/'catalog.json').read_text(encoding='utf-8'))
+    for name,fn in {'web/app.js':patch_ux_app,'web/index.html':patch_ux_index,'web/style.css':patch_ux_css}.items():
+        result[name]=fn(result[name])
+    for name in ('web/index.html','web/app.js','web/sw.js','web/hulp.html','web/informatie.html','web/herroepen.html','web/beheer.html'):
+        if name in result: result[name]=result[name].replace('1.0-game6','1.1-ux1')
+    for name,fn in {'server.py':patch_gameplay_server,'web/app.js':patch_gameplay_app,'web/style.css':patch_gameplay_css,'admin.py':patch_gameplay_admin,'web/beheer.html':patch_gameplay_adminhtml}.items():
+        result[name]=fn(result[name])
+    result['web/hulp.html']=result['web/hulp.html'].replace('De DJ activeert de bellen op zijn eigen telefoon.','De DJ activeert de bellen en beoordeelt antwoorden op het gekoppelde station of zijn eigen telefoon.')
+    result['web/beheer.js']=patch_gameplay_adminjs((ROOT/'web/beheer.js').read_text(encoding='utf-8'))
+    for name in ('web/index.html','web/app.js','web/sw.js','web/hulp.html','web/informatie.html','web/herroepen.html','web/beheer.html'):
+        if name in result:result[name]=result[name].replace('1.1-ux1','1.2-play1')
+    result['web/beheer.html']=result['web/beheer.html'].replace('/beheer.js?v=18','/beheer.js?v=1.2')
+    for name,fn in {'registry.py':patch_commercial_registry,'SUPABASE.sql':patch_commercial_sql}.items():
+        result[name]=fn((ROOT/name).read_text(encoding='utf-8'))
+    for name,fn in {'server.py':patch_commercial_server,'payments.py':patch_commercial_payments,'admin.py':patch_commercial_admin,'web/beheer.html':patch_commercial_adminhtml,'web/beheer.js':patch_commercial_adminjs,'web/index.html':patch_commercial_index,'web/app.js':patch_commercial_app,'web/style.css':patch_commercial_css,'web/informatie.html':patch_commercial_info}.items():
+        result[name]=fn(result[name])
+    for name in ('web/index.html','web/app.js','web/sw.js','web/hulp.html','web/informatie.html','web/herroepen.html','web/beheer.html'):
+        if name in result:result[name]=result[name].replace('1.2-play1','1.3-commercial1').replace('/beheer.js?v=1.2','/beheer.js?v=1.3').replace('/style.css?v=1.0','/style.css?v=1.3-commercial1')
     for name,s in result.items():
         (ROOT/name).write_text(s,encoding='utf-8')
         print('Updated:',name)
-    print('Kroegbaas v1.0 DJ setup, station and music catalog update applied. Payment and database logic unchanged.')
+    print('Kroegbaas v1.3 cumulative commercial update applied.')
 
 if __name__=='__main__':main()
