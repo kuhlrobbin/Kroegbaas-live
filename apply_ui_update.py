@@ -1144,6 +1144,66 @@ def patch_nightlife_app(s):
     return s
 
 
+def patch_arcade_app(s):
+    old='''if(own){root.innerHTML=`<div class="owner-home"><div class="hero brand-hero">${logo}</div><div class="card home-actions"><h2>De kroeg is open!</h2>${button('create','▶ Start spel','gold')}${button('join','Deelnemen met spelcode')}${button('buy','♫ Muziekwinkel','outline')}</div></div>`}'''
+    new='''if(own){root.innerHTML=`<div class="owner-home arcade-home"><div class="hero brand-hero">${logo}</div><div class="home-actions arcade-actions"><h2>De kroeg is open!</h2><button id="create" type="button" class="arcade-tile arcade-start gold"><span class="arcade-icon" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none"><path d="M16 8 56 32 16 56Z" fill="currentColor"/><path d="M20 14 48 32 20 50" stroke="#fff8d5" stroke-opacity=".55" stroke-width="2"/><path d="M5 17v30" stroke="currentColor" stroke-width="3" stroke-linecap="round" opacity=".55"/></svg></span><span class="arcade-copy"><strong>Start spel</strong><small>Daag je vrienden uit</small></span><svg class="arcade-chevron" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 5 7 7-7 7" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="arcade-pair"><button id="join" type="button" class="arcade-tile arcade-join"><span class="arcade-icon" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><rect x="6" y="6" width="19" height="19" rx="3"/><rect x="39" y="6" width="19" height="19" rx="3"/><rect x="6" y="39" width="19" height="19" rx="3"/><path d="M33 8v24H8M34 40h10v10h14v8H34ZM47 33h11v9M14 14h3v3h-3zM47 14h3v3h-3zM14 47h3v3h-3z"/></svg></span><span class="arcade-copy"><strong>Deelnemen</strong><small>Met spelcode</small></span></button><button id="buy" type="button" class="arcade-tile arcade-shop"><span class="arcade-icon" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2"><circle cx="32" cy="32" r="28" fill="#071b26"/><circle cx="32" cy="32" r="23" opacity=".55"/><circle cx="32" cy="32" r="18" opacity=".6"/><circle cx="32" cy="32" r="11" fill="currentColor"/><circle cx="32" cy="32" r="3" fill="#071b26"/><path d="m15 15 8 8m18 18 8 8" stroke-width="3" stroke-linecap="round"/></svg></span><span class="arcade-copy"><strong>Muziekwinkel</strong><small>Extra pakketten</small></span></button></div><div class="arcade-eq" aria-hidden="true">${Array.from({length:35},(_,i)=>`<i style="--i:${i};--h:${4+Math.round(13*Math.abs(Math.sin(i*1.72)))}px"></i>`).join('')}</div></div></div>`}'''
+    return replace(s,old,new)
+
+ARCADE_CSS=r'''
+/* v1.7 – game menu and visual system; no gameplay dimension changes */
+:root{--gold:#ffcf61;--pink:#ff56ce;--cyan:#59e2ed;--muted:#c8b9db}
+body{background:radial-gradient(ellipse at 12% 9%,#5f156746,transparent 46%),radial-gradient(ellipse at 95% 66%,#11556b3b,transparent 47%),linear-gradient(160deg,#11091d,#0c0917 58%,#0b1321);background-attachment:fixed}
+.owner-home .brand-hero,.visitor-home .brand-hero,.public-page .brand-hero{background:radial-gradient(ellipse at 50% 50%,#7f22802b,transparent 68%)!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:4px 0!important;overflow:visible}
+.brand-hero .logo-heading{margin:0 auto!important;filter:none}
+.owner-home .brand-hero .logo-heading img{display:block;width:auto;max-width:100%;height:auto;max-height:min(28dvh,235px)!important;margin:0 auto;object-fit:contain;filter:drop-shadow(0 6px 12px #0008)}
+.visitor-home .brand-hero .logo-heading img{max-height:min(25dvh,210px)!important}
+body[data-view=home] main>header{border-bottom:0;margin-bottom:3px!important;padding-bottom:0}
+body[data-view=home] main>header .hamburger{border-color:#b166d3!important;background:linear-gradient(150deg,#352044,#1a1328)!important}
+.arcade-home{width:100%;max-width:520px;gap:4px;position:relative;align-items:center}
+.owner-home.arcade-home .arcade-actions{width:100%;padding:0!important;margin:0!important;display:grid;gap:12px;background:none;border:0;box-shadow:none}
+.arcade-home .arcade-actions h2{color:#fff3e2;text-align:center;font-size:clamp(23px,6.1vw,32px);font-weight:900;letter-spacing:-.7px;margin:2px 0 3px;text-shadow:0 2px 13px #bd4eb755}
+.arcade-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.arcade-home .arcade-tile{--tile-edge:#e5a84c;--tile-back:#a96b24;position:relative;isolation:isolate;overflow:visible;display:flex;align-items:center;justify-content:center;gap:12px;min-width:0;min-height:0;width:100%;margin:0!important;padding:14px 15px!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;text-decoration:none!important;filter:drop-shadow(0 4px 0 var(--tile-back)) drop-shadow(0 4px 9px #0007);text-align:left;color:#fff;transition:transform .12s,filter .15s}
+.arcade-tile::before,.arcade-tile::after{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;clip-path:polygon(15px 0,100% 0,100% calc(100% - 17px),calc(100% - 17px) 100%,0 100%,0 15px)}
+.arcade-tile::before{background:var(--tile-edge)}
+.arcade-tile::after{inset:1.5px;background:var(--tile-face);clip-path:polygon(14px 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%,0 14px)}
+.arcade-home .arcade-start{--tile-edge:#ffe7a0;--tile-back:#89531a;--tile-face:repeating-linear-gradient(124deg,transparent 0 22px,#fff6c329 23px 34px,transparent 35px 48px) right center/46% 100% no-repeat,linear-gradient(122deg,#fff1ad 0%,#ffce57 47%,#eca22d 100%);min-height:94px;color:#33200c!important;justify-content:flex-start;padding:15px 18px!important;filter:drop-shadow(0 5px 0 #89531a) drop-shadow(0 0 14px #f4b33436)}
+.arcade-tile .arcade-icon{display:grid;place-items:center;flex:0 0 auto;width:46px;height:46px;filter:drop-shadow(0 2px 2px #0005)}
+.arcade-start .arcade-icon{width:56px;height:56px;color:#4b2a0a;filter:drop-shadow(0 1px 0 #fff8cc)}
+.arcade-icon svg{display:block;width:100%;height:100%}
+.arcade-copy{display:grid;gap:3px;min-width:0;text-align:inherit}
+.arcade-copy strong{font-size:clamp(14px,4.2vw,20px);line-height:1.1;font-weight:950;letter-spacing:-.5px;font-style:italic;text-transform:uppercase;white-space:nowrap}
+.arcade-start .arcade-copy{flex:1}.arcade-start .arcade-copy strong{font-size:clamp(23px,6.1vw,33px);letter-spacing:-1px}
+.arcade-copy small{color:inherit;opacity:.9;font-size:11px;line-height:1.2;font-weight:600;white-space:normal}.arcade-start .arcade-copy small{color:#6b461b;opacity:1;font-size:12px}
+.arcade-chevron{width:23px;height:23px;flex-shrink:0}
+.arcade-home .arcade-pair .arcade-tile{flex-direction:column;text-align:center;gap:8px;min-height:120px;padding:12px 5px!important}
+.arcade-home .arcade-join{--tile-edge:#cb76ff;--tile-back:#32124e;--tile-face:linear-gradient(135deg,transparent 36%,#ce60ff17 36% 44%,transparent 44% 64%,#ce60ff0c 64% 72%,transparent 72%),linear-gradient(145deg,#672897,#2b1646 85%);color:#f7dfff}
+.arcade-home .arcade-shop{--tile-edge:#55dae5;--tile-back:#103c47;--tile-face:linear-gradient(135deg,transparent 36%,#61e4f014 36% 44%,transparent 44% 64%,#61e4f009 64% 72%,transparent 72%),linear-gradient(145deg,#185569,#142437 85%);color:#d2faff}
+.arcade-join .arcade-icon{color:#e6b8ff}.arcade-shop .arcade-icon{color:#83e8f1}
+.arcade-home .arcade-tile:not(:disabled):active{transform:translateY(3px) scale(.99);filter:drop-shadow(0 1px 0 var(--tile-back)) brightness(.96)}
+.arcade-home .arcade-tile:focus-visible{outline:2px solid #fff;outline-offset:4px}
+@media(hover:hover){.arcade-home .arcade-tile:not(:disabled):hover{filter:drop-shadow(0 5px 0 var(--tile-back)) brightness(1.13)}}
+.arcade-eq{display:flex;align-items:center;justify-content:center;height:20px;gap:4px;margin:0;overflow:hidden;opacity:.58;pointer-events:none}
+.arcade-eq i{flex:0 1 4px;height:var(--h);border-radius:3px;background:linear-gradient(#c950f2,#46d9ef);animation:arcade-wave 1.65s ease-in-out infinite alternate;animation-delay:calc(var(--i)*-83ms)}
+@keyframes arcade-wave{from{transform:scaleY(.5)}to{transform:scaleY(1)}}
+.card{background:linear-gradient(145deg,#241a38,#151224 88%);border-color:#8861ac70;box-shadow:inset 0 1px #ffffff0f,0 8px 26px #05030d66}
+button:not(.arcade-tile,.bell,.hamburger,.header-back,.mini),a.btn{border-radius:9px 9px 17px 9px;letter-spacing:.05px}
+button.gold:not(.arcade-tile,.bell),a.btn.gold{background:linear-gradient(125deg,#fff2b0,#ffcf61 56%,#e9a43c)!important;border-color:#ffe8a5!important;box-shadow:0 3px 0 #976324,0 5px 14px #f4b93820,inset 0 1px #fff8!important}
+button:not(.gold,.outline,.good,.danger,.bell,.arcade-tile,.hamburger,.header-back,.mini),a.btn:not(.gold,.outline,.good,.danger){background:linear-gradient(135deg,#673296,#3d205e);border-color:#be7ded}
+.shop-tile{background:linear-gradient(135deg,#302040,#181425);border-color:#916cb5;box-shadow:inset 0 1px #fff1,0 5px 18px #0005}
+.shop-tile.ultimate{border-color:#e8bc66;background:linear-gradient(145deg,#392c37,#1a1529)}
+body.game-fit #app>.card{background:linear-gradient(145deg,#281b3e,#151325 90%);border-color:#8e65b47a}
+body.game-fit #app>.card:has(.bell){background:radial-gradient(ellipse at 50% 45%,#6e25804a,transparent 70%),#151124}
+body.game-fit #app .bell:not(:disabled){box-shadow:0 0 12px #46e8ff99,0 0 24px #d959f866,inset 0 0 22px #edc17666!important}
+body[data-view=home][data-customer=owner] footer{padding-top:6px;margin-top:auto}
+body[data-view=home][data-customer=owner] footer .legal-nav{padding:0 0 2px;gap:0 12px!important}
+body[data-view=home][data-customer=owner] footer .legal-nav a{min-height:36px!important;font-size:11px!important}
+@media(max-width:350px){.arcade-home .arcade-actions{gap:9px}.arcade-home .arcade-start{min-height:79px;padding:10px 12px!important;gap:8px}.arcade-start .arcade-icon{width:44px;height:44px}.arcade-home .arcade-pair .arcade-tile{min-height:100px;gap:5px;padding:9px 4px!important}.arcade-pair .arcade-icon{width:36px;height:36px}.arcade-pair .arcade-copy strong{font-size:14px}.arcade-eq{height:15px}.arcade-copy small{font-size:10px}}
+@media(max-height:650px) and (orientation:portrait){.arcade-home .brand-hero .logo-heading img{max-height:24dvh!important}.arcade-home .arcade-actions{gap:9px}.arcade-home .arcade-start{min-height:80px}.arcade-home .arcade-pair .arcade-tile{min-height:100px}.arcade-eq{height:14px}}
+@media(max-height:520px) and (orientation:landscape){.arcade-home{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);max-width:800px;gap:14px;align-items:center}.arcade-home .brand-hero .logo-heading img{max-height:43dvh!important}.arcade-home .arcade-actions{gap:7px}.arcade-home .arcade-start{min-height:62px;padding:8px 12px!important}.arcade-start .arcade-icon{width:39px;height:39px}.arcade-home .arcade-pair .arcade-tile{min-height:80px;padding:6px 4px!important;gap:3px}.arcade-pair .arcade-icon{width:29px;height:29px}.arcade-home .arcade-actions h2{font-size:21px;margin:0}.arcade-eq{height:12px}}
+@media(prefers-reduced-motion:reduce){.arcade-eq i{animation:none!important}.arcade-tile{transition:none!important}}
+'''
+
 def main():
     patches={'web/app.js':patch_app,'web/index.html':patch_index,'web/hulp.html':patch_help,'web/informatie.html':patch_information,'web/herroepen.html':patch_withdraw,'web/style.css':patch_css,'web/sw.js':patch_sw,'admin.py':patch_admin,'web/beheer.html':patch_beheer,'payments.py':patch_payments,'server.py':patch_server}
     # Read and validate all sources before writing any file.
@@ -1204,9 +1264,13 @@ def main():
     result['web/style.css']+=NIGHTLIFE_CSS
     for name in ('web/index.html','web/app.js','web/sw.js','web/hulp.html','web/informatie.html','web/herroepen.html','web/beheer.html'):
         result[name]=result[name].replace('1.5-fit1','1.6-night1')
+    result['web/app.js']=patch_arcade_app(result['web/app.js'])
+    result['web/style.css']+=ARCADE_CSS
+    for name in ('web/index.html','web/app.js','web/sw.js','web/hulp.html','web/informatie.html','web/herroepen.html','web/beheer.html'):
+        result[name]=result[name].replace('1.6-night1','1.7-arcade1')
     for name,s in result.items():
         (ROOT/name).write_text(s,encoding='utf-8')
         print('Updated:',name)
-    print('Kroegbaas v1.6 cumulative nightlife update applied.')
+    print('Kroegbaas v1.7 cumulative arcade update applied.')
 
 if __name__=='__main__':main()
