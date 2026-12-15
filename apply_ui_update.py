@@ -1485,4 +1485,14 @@ def main():
         p.parent.mkdir(parents=True,exist_ok=True)
         p.write_bytes(data)
         print('Kraak de Hit v1.20:',p.relative_to(ROOT))
+# v1.21 — PostgreSQL daily start hotfix.
+_main_v120=main
+def main():
+    _main_v120()
+    p=ROOT/'server.py'; s=p.read_text()
+    s=replace(s, 'c.execute("DELETE FROM solo_runs WHERE mode=? AND owner=? AND ranked=0 AND finished=0 AND kind NOT LIKE \'challenge:%\'",(registry.MODE,owner))', 'c.execute("DELETE FROM solo_runs WHERE mode=? AND owner=? AND ranked=0 AND finished=0 AND kind NOT LIKE ?",(registry.MODE,owner,"challenge:%"))')
+    s=replace(s, "    except Exception:\n        return web.json_response({'error':'Kraak de Hit is tijdelijk niet beschikbaar. Probeer opnieuw.'},status=503)", "    except Exception as exc:\n        import logging\n        cause=exc.__cause__ or exc.__context__ or exc\n        logging.getLogger('kroegbaas.solo').error('Solo request failed: action=%s type=%s cause=%s sqlstate=%s',req.match_info.get('action','?'),type(exc).__name__,type(cause).__name__,getattr(cause,'sqlstate',None))\n        return web.json_response({'error':'Kraak de Hit is tijdelijk niet beschikbaar. Probeer opnieuw.'},status=503)")
+    p.write_text(s)
+    p=ROOT/'web/sw.js';p.write_text(replace(p.read_text(),'v1.20-hit1','v1.21-solofix1'))
+    print('Kroegbaas v1.21: PostgreSQL solo start fix toegepast.')
 if __name__=='__main__':main()
