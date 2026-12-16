@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """De Kroegbaas 1.12 – webpakket van de aangeleverde versie.
 Geen databaseverbinding, SQL-uitvoering of wijzigingen aan bestaande omgevingsvariabelen.
-Bestaande afwijkende betaal-, licentie- en databasebestanden worden niet overschreven.
+Alleen bekende oude bronbestanden mogen worden vervangen door de eerder geteste runtime. Onbekende afwijkingen stoppen de installatie. Dockerfile en requirements blijven intact.
 """
 from pathlib import Path
 import base64, hashlib, io, os, tempfile, zipfile
-VERSION = '1.12-web1'
-PROTECTED = ('payments.py', 'mailauth.py', 'registry.py', 'admin.py', 'make_gift.py', 'SUPABASE.sql', 'catalog.json', 'Dockerfile', 'requirements.txt')
+VERSION = '1.12-web1-buildfix'
+PROTECTED = ('payments.py', 'mailauth.py', 'registry.py', 'admin.py', 'make_gift.py', 'SUPABASE.sql', 'catalog.json')
+KNOWN_LEGACY = {'payments.py': ('131cd0ea342b5e86e2639eb40ea1a5c53cc64ba3105b477901df212bed4d1e45',), 'mailauth.py': ('f08964dcb07b09196d2124b6a5a6f26e79ebac7dd6da9d8dbb6f45852a0687f5',), 'registry.py': ('6456288b55636702ecb44c4b322859d6d014748497c6badc7d605e5700974893', '682804df2dbc2b8b25cc6915f9462019bee3de45ca0a1416a4234c46641ae8cf'), 'admin.py': ('a996ef186aa7fda03e049efbc8ababd4d4af47151b219e77118a5a3d738efb0c',), 'make_gift.py': ('f25f6c97b33c6cd7b0ffbe170b41f4b9a572eed670c6bd322933696f97fe711e',), 'SUPABASE.sql': ('7c03061476bfc6670fb505f37fbba4b189195f118d175f92e28e414446f60c8f',), 'catalog.json': ('11612353f56a4da90ce4444118d64e616c58ffc0e02fbde246155a6d9adc1159',)}
 SHA256 = 'c3a38c37af7aa0959e5b1c7e94c5e4dfaba5ad19c5b6b4891592ce6b19902d5a'
 PAYLOAD = (
 'UEsDBBQAAAAIAGs1kF1o9q36TSEAABR0AAALAAAAcGF5bWVudHMucHnVXety3MZy/s+ngORyATDB5ZKWFWv3wCcURdssXchQlBOb'
@@ -51297,6 +51298,9 @@ PAYLOAD = (
 'ZS93aXRoZHJhdy5qc1BLBQYAAAAAMgAyAIcMAABtpDoAAAA='
 )
 
+def sha256_bytes(data):
+    return hashlib.sha256(data).hexdigest()
+
 def main():
     root = Path(__file__).resolve().parent
     if not (root/'server.py').is_file() or not (root/'web/app.js').is_file():
@@ -51309,13 +51313,28 @@ def main():
         for name in z.namelist():
             target=root/name
             if not target.resolve().is_relative_to(root): raise SystemExit('Ongeldig bestandspad.')
-        conflicts=[name for name in PROTECTED if (root/name).exists() and (root/name).read_bytes()!=z.read(name)]
+        # Docker installs dependencies before running this script; never rewrite them.
+        requirements=root/'requirements.txt'
+        if requirements.exists() and requirements.read_bytes()!=z.read('requirements.txt'):
+            # Accept semantically identical dependency lines (line endings, blank lines, comments).
+            def deps(raw):
+                return sorted(line.strip() for line in raw.decode('utf-8-sig').splitlines() if line.strip() and not line.lstrip().startswith('#'))
+            if deps(requirements.read_bytes())!=deps(z.read('requirements.txt')):
+                raise SystemExit('Update gestopt: requirements.txt wijkt inhoudelijk af; controleer de geïnstalleerde dependencies.')
+        conflicts=[]
+        for name in PROTECTED:
+            target=root/name
+            if not target.exists(): continue
+            current=target.read_bytes()
+            if current==z.read(name): continue
+            if sha256_bytes(current) not in KNOWN_LEGACY.get(name,()): conflicts.append(name)
+            else: print('Bekend historisch bronbestand: '+name)
         if conflicts:
             raise SystemExit('Update gestopt vóór wijzigingen: beschermde bestanden wijken af: '+', '.join(conflicts))
         contents=[]
         for name in z.namelist():
             target=root/name
-            if name in ('web/config.js','site/config.js') and target.exists(): continue
+            if name in ('Dockerfile','requirements.txt','web/config.js','site/config.js') and target.exists(): continue
             contents.append((target,z.read(name)))
         for target, content in contents:
             if target.is_file() and target.read_bytes()==content: continue
