@@ -14,7 +14,13 @@ async def endpoint(req):
         if action=='overview':
             out=registry.overview();rooms=req.app.get('rooms',{})
             out.update(mode=registry.MODE,activeGames=len(rooms),activePlayers=sum(len(r['players']) for r in rooms.values()),paymentsEnabled=payments.ENABLED)
+            out['runtimeStats']=req.app.get('stats',{});out['replacedTracks']=[{'id':k,'count':v,'label':req.app.get('track_labels',{}).get(k,k)} for k,v in sorted(req.app.get('missing_tracks',{}).items(),key=lambda x:-x[1])[:20]]
             return web.json_response(out)
+        if action=='metrics':
+            import asyncio
+            saved=await asyncio.to_thread(registry.flush_metrics)
+            daily=await asyncio.to_thread(registry.metrics_overview)
+            return web.json_response({'daily':daily,'saved':saved,'days':30})
         if action=='catalog':
             import json
             from pathlib import Path
@@ -37,14 +43,14 @@ async def endpoint(req):
             email=mailauth.email(m.get('email'));pack=m.get('pack');code=registry.issue(mailauth.owner(email),email,pack,m.get('days',0));sent=False
             if m.get('send') is True:
                 try:
-                    await mailauth.send(email,'De Kroegbaas Live – jouw cadeau',f'Je krijgt {pack} cadeau!\nJouw persoonlijke, eenmalige code: {code}\nGa naar {os.getenv("KB_PUBLIC_URL","https://kroegbaas.de-tapkar.nl")}/?shop=1 en activeer met dit e-mailadres.');sent=True
+                    await mailauth.send(email,'De Kroegbaas Live – jouw cadeau',f'Je krijgt {pack} cadeau!\nJouw persoonlijke, eenmalige code: {code}\nGa naar {os.getenv("KB_PUBLIC_URL","https://kroegbaas.de-tapkar.nl")}/?gift=1 en activeer met dit e-mailadres.');sent=True
                 except ValueError:pass
             return web.json_response({'code':code,'sent':sent,'email':email,'pack':pack})
         if action=='resend':
             # Plaintext deliberately not stored. Admin supplies original code.
             email=mailauth.email(m.get('email'));code=str(m.get('code',''))[:150];g=registry.lookup(code,mailauth.owner(email))
             if g['redeemed'] or g['revoked'] or (g['expires'] and g['expires']<=time.time()):raise ValueError('Code is niet meer beschikbaar.')
-            await mailauth.send(email,'De Kroegbaas Live – jouw cadeau',f'Jouw persoonlijke code voor {g["pack"]}: {code}\nActiveer via {os.getenv("KB_PUBLIC_URL","https://kroegbaas.de-tapkar.nl")}/?shop=1');return web.json_response({'ok':True})
+            await mailauth.send(email,'De Kroegbaas Live – jouw cadeau',f'Jouw persoonlijke code voor {g["pack"]}: {code}\nActiveer via {os.getenv("KB_PUBLIC_URL","https://kroegbaas.de-tapkar.nl")}/?gift=1');return web.json_response({'ok':True})
         if action=='revoke':registry.revoke_gift(str(m.get('hash','')));return web.json_response({'ok':True})
         if action=='reset':
             if m.get('confirm') is not True:raise ValueError('Bevestig de reset.')
