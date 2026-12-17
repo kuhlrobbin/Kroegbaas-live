@@ -19,7 +19,7 @@ ORDER_LOCKS={}
 OPEN_ORDERS={}
 MAIL_SENT={}
 API='https://api.mollie.com/v2/payments'
-BASE=995; PACK=299; ULTIMATE=1995; QUIZ=995
+BASE=799; PACK=199; ULTIMATE=1499; QUIZ=999; SOLO=499; ALLIN=2499
 PACKS=[]
 GIFT_CHECK=lambda x:None
 
@@ -51,26 +51,55 @@ def bound_gift(code,address):
     return len(secret)>=32 and GIFT_CHECK(code)==expected
 
 def blank(root=None,gift='',owner=''):
-    return dict(root=root or 'p_'+secrets.token_urlsafe(18),gift=gift,ids=[],base=bool(gift),packs=[],quiz=False,credit=BASE if gift else 0,owner=owner)
-def public(s):return {k:s[k] for k in ('base','packs','quiz','credit')}
-def quote(s,pack):
-    if pack=='Basis':return None if s['base'] else BASE
-    if pack=='Ultimate':return None if s['base'] and len(s['packs'])==len(PACKS) else max(1,ULTIMATE-s['credit'])
-    if not s['base']:raise ValueError('Koop eerst het basisspel.')
-    if pack=='Grote Kroegquiz':return None if s['quiz'] else QUIZ
-    if pack not in PACKS:raise ValueError('Onbekend pakket.')
-    return None if pack in s['packs'] else min(PACK,ULTIMATE-s['credit'])
-def grant(s,pack,amount):
-    if pack=='Grote Kroegquiz':s['quiz']=True;return
-    s['base']=True;s['credit']+=amount
-    if pack in PACKS:s['packs'].append(pack)
-    if pack=='Ultimate' or s['credit']>=ULTIMATE:s['packs']=PACKS.copy()
+    return dict(root=root or 'p_'+secrets.token_urlsafe(18),gift=gift,ids=[],base=bool(gift),packs=[],quiz=False,solo=False,allin=False,allinCredit=0,quizCredit=0,soloCredit=0,credit=BASE if gift else 0,owner=owner)
+def complete_group(s):return s['base'] and set(s['packs'])>=set(PACKS)
+def allin_credit(s):
+    return (ULTIMATE if complete_group(s) else min(ULTIMATE,s['credit']))+(min(QUIZ,s.get('quizCredit',0)) if s['quiz'] else 0)+(min(SOLO,s.get('soloCredit',0)) if s['solo'] else 0)+s.get('allinCredit',0)
+def public(s):
+    out={k:s[k] for k in ('base','packs','quiz','solo','credit')}
+    out['allin']=complete_group(s) and s['quiz'] and s['solo']
+    out['prices']={p:quote(s,p) for p in ('Basis','Ultimate','Grote Kroegquiz','Kraak de Hit','All-in',*PACKS) if p not in PACKS or s['base']}
+    return out
+def entitlement_names(s):
+    return sorted(set((['Basis'] if s['base'] else [])+s['packs']+(['Grote Kroegquiz'] if s['quiz'] else [])+(['Kraak de Hit'] if s['solo'] else [])))
 
+def apply_manual(s,grants):
+    # Manual access is separate from monetary credits and never changes paid orders.
+    if not grants:return s
+    original=dict(s,packs=s['packs'].copy())
+    s['base']=s['base'] or 'Basis' in grants
+    s['packs']=sorted(set(s['packs'])|set(grants).intersection(PACKS))
+    s['quiz']=s['quiz'] or 'Grote Kroegquiz' in grants
+    s['solo']=s['solo'] or 'Kraak de Hit' in grants
+    s['adminOriginal']=original
+    return s
+
+def quote(s,pack):
+    price_state=s.get('adminOriginal',s)
+    if pack=='Kraak de Hit':return None if s['solo'] else SOLO
+    if pack=='Grote Kroegquiz':return None if s['quiz'] else QUIZ
+    if pack=='All-in':
+        if complete_group(s) and s['quiz'] and s['solo']:return None
+        return max(1,ALLIN-allin_credit(price_state))
+    if pack=='Basis':return None if s['base'] else BASE
+    if pack=='Ultimate':return None if complete_group(s) else max(1,ULTIMATE-price_state['credit'])
+    if not s['base']:raise ValueError('Koop eerst het basisspel.')
+    if pack not in PACKS:raise ValueError('Onbekend pakket.')
+    return None if pack in s['packs'] else max(1,min(PACK,ULTIMATE-price_state['credit']))
+def grant(s,pack,amount):
+    if pack=='All-in':s.update(base=True,packs=PACKS.copy(),quiz=True,solo=True,allin=True,credit=ULTIMATE,quizCredit=QUIZ,soloCredit=SOLO);return
+    if pack=='Kraak de Hit':s['solo']=True;s['soloCredit']=max(s.get('soloCredit',0),amount);return
+    if pack=='Grote Kroegquiz':s['quiz']=True;s['quizCredit']=max(s.get('quizCredit',0),amount);return
+    s['base']=True;s['credit']+=amount
+    if pack in PACKS and pack not in s['packs']:s['packs'].append(pack)
+    if pack=='Ultimate' or s['credit']>=ULTIMATE:s['packs']=PACKS.copy()
 def gift_grant(s,pack):
     if pack=='Basis':
         if not s['base']:s['base']=True;s['credit']+=BASE
     elif pack=='Ultimate':grant(s,'Ultimate',max(0,ULTIMATE-s['credit']))
-    elif pack=='Grote Kroegquiz':s['quiz']=True
+    elif pack=='Grote Kroegquiz':grant(s,pack,QUIZ)
+    elif pack=='Kraak de Hit':grant(s,pack,SOLO)
+    elif pack=='All-in':grant(s,pack,0)
 
 def receipt(s):return seal(dict(kind='receipt',root=s['root'],gift=s['gift'],ids=s['ids'],owner=s.get('owner','')))
 async def mollie(method,pid='',body=None,idempotency=None,query=''):
@@ -98,7 +127,11 @@ def check_paid(p,s):
     if md.get('root')!=s['root'] or md.get('prior')!=digest(s['ids']) or md.get('owner','')!=s.get('owner',''):raise ValueError('Aankoopbewijs hoort niet bij deze licentie.')
     if md.get('owner') and not hmac.compare_digest(str(md.get('orderSig','')),order_signature(md,p.get('amount'))):raise ValueError('Ongeldige betaalhandtekening.')
     amount=quote(s,pack)
-    if amount is None or amount<=0 or p.get('amount')!=money(amount):raise ValueError('Onjuist aankoopbedrag.')
+    if amount is None or amount<=0 or p.get('amount')!=money(amount):
+        old=cents(p.get('amount'));legacy={'Basis':995,'Grote Kroegquiz':995,'Kraak de Hit':499,'Ultimate':max(1,1995-s['credit'])}
+        if pack in PACKS:legacy[pack]=min(299,max(1,1995-s['credit']))
+        if old!=legacy.get(pack):raise ValueError('Onjuist aankoopbedrag.')
+        amount=old
     if p.get('status')!='paid' or cents(p.get('amountRefunded')) or cents(p.get('amountChargedBack')):raise ValueError('Betaling niet geldig of terugbetaald.')
     if p.get('id') in s['ids']:raise ValueError('Dubbele betaalreferentie.')
     grant(s,pack,amount);s['ids'].append(p['id'])
@@ -106,7 +139,7 @@ async def verify(code=''):
     if not code:return blank()
     if GIFT_CHECK(code):return blank(GIFT_CHECK(code),code)
     d=unseal(code,'receipt');gift=d.get('gift','');root=d.get('root');ids=d.get('ids')
-    if not isinstance(root,str) or not isinstance(ids,list) or len(ids)>9 or (gift and (not GIFT_CHECK(gift) or (not d.get('owner') and GIFT_CHECK(gift)!=root))):raise ValueError('Ongeldig aankoopbewijs.')
+    if not isinstance(root,str) or not isinstance(ids,list) or len(ids)>10 or (gift and (not GIFT_CHECK(gift) or (not d.get('owner') and GIFT_CHECK(gift)!=root))):raise ValueError('Ongeldig aankoopbewijs.')
     s=blank(root,gift,d.get('owner',''))
     for pid in ids:check_paid(await mollie('GET',pid),s)
     return s
@@ -137,24 +170,32 @@ async def recover(owner,address=None,gift='',check_open=False):
         if check_open and any(p.get('status') in ('open','pending','authorized') for p in found):raise ValueError('Er staat al een betaling open. Rond deze af of laat hem verlopen.')
         # Provider-signed individual orders are independent: refunding one order
         # does not invalidate later unrelated purchases. A base is still required.
-        s=blank(owner,owner=owner)
+        s=blank(owner,owner=owner);new_ultimate=0
         for p in found:
             try:
                 md=payment_meta(p);pack=md.get('pack');amount=cents(p.get('amount'))
                 if md.get('root')!=owner or not hmac.compare_digest(str(md.get('orderSig','')),order_signature(md,p.get('amount'))):continue
-                if p.get('status')!='paid' or cents(p.get('amountRefunded')) or cents(p.get('amountChargedBack')) or not 0<amount<=ULTIMATE:continue
-                if pack not in ('Basis','Ultimate','Grote Kroegquiz',*PACKS) or p['id'] in s['ids']:continue
+                if p.get('status')!='paid' or cents(p.get('amountRefunded')) or cents(p.get('amountChargedBack')) or not 0<amount<=ALLIN:continue
+                if pack not in ('Basis','Ultimate','Grote Kroegquiz','Kraak de Hit','All-in',*PACKS) or p['id'] in s['ids']:continue
                 s['ids'].append(p['id'])
-                if pack=='Grote Kroegquiz':s['quiz']=True;continue
+                if pack=='All-in':s['allinCredit']+=amount;continue
+                if pack=='Ultimate' and md.get('priceVersion')=='1.19':new_ultimate+=amount;continue
+                if pack=='Grote Kroegquiz':grant(s,pack,amount);continue
+                if pack=='Kraak de Hit':
+                    if amount==SOLO:grant(s,pack,amount)
+                    else:s['ids'].remove(p['id'])
+                    continue
                 s['credit']+=amount
                 if pack in ('Basis','Ultimate'):s['base']=True
                 if pack=='Ultimate':s['packs']=PACKS.copy()
                 elif pack in PACKS and pack not in s['packs']:s['packs'].append(pack)
             except (ValueError,TypeError,KeyError):continue
         for g in registry.grants(owner):gift_grant(s,g['pack'])
-        s['credit']=min(ULTIMATE,s['credit'])
+        s['credit']=min(ULTIMATE,s['credit']+new_ultimate)
+        if new_ultimate and s['credit']>=ULTIMATE:s['base']=True
         if s['base'] and s['credit']>=ULTIMATE:s['packs']=PACKS.copy()
-        return s
+        if s['allinCredit'] and allin_credit(s)>=ALLIN:grant(s,'All-in',s['allinCredit'])
+        return apply_manual(s,registry.manual_grants(owner))
     # A signed email-bound gift may be retained in payment metadata after an upgrade.
     if address:
         for p in found:
@@ -168,7 +209,7 @@ async def recover(owner,address=None,gift='',check_open=False):
     s=blank(owner,gift,owner)
     # Paid purchases issued with the email-bound root; never accept foreign or stale branches.
     remaining=sorted(found,key=lambda p:(p.get('createdAt',''),p.get('id','')))
-    for _ in range(9):
+    for _ in range(10):
         for p in remaining:
             try:check_paid(p,s)
             except (ValueError,TypeError):continue
@@ -196,6 +237,9 @@ async def authorized(proof,token,device=None):
         if s.get('owner')!=buyer['owner']:raise ValueError('Dit aankoopbewijs hoort niet bij jouw geverifieerde e-mailadres.')
     return s
 
+def product_name(pack):
+    return 'Kraak de Hit – Seizoen 2026' if pack=='Kraak de Hit' else 'All-in (Kraak de Hit seizoen 2026 inbegrepen)' if pack=='All-in' else 'Piratenhits' if pack=='Piratenhits / Geheime Zender' else pack
+
 def order_signature(md,amount):
     data={k:v for k,v in md.items() if k!='orderSig'}
     return hmac.new(SIGN,json.dumps([data,amount],sort_keys=True,separators=(',',':'),ensure_ascii=False).encode(),hashlib.sha256).hexdigest()
@@ -210,12 +254,18 @@ async def _send_receipt(buyer,s,p):
         if now-stamp>86400:MAIL_SENT.pop(key,None)
     if p['id'] in MAIL_SENT or registry.PATH and registry.receipt_sent(p['id']):return
     md=payment_meta(p);ref=p['id'];url=os.getenv('KB_PUBLIC_URL','https://kroegbaas-live.onrender.com').rstrip('/')
+    link=None
+    if registry.PATH and auth.READY and p.get('status')=='paid' and not cents(p.get('amountRefunded')) and not cents(p.get('amountChargedBack')) and md.get('owner') and md.get('root')==md['owner'] and auth.owner(buyer['email'])==md['owner'] and auth.email(md.get('buyerEmail'))==auth.email(buyer['email']) and hmac.compare_digest(str(md.get('orderSig','')),order_signature(md,p.get('amount'))):
+        key=auth.activation_token(ref)
+        registry.issue_activation(md['owner'],ref,auth.activation_hash(key))
+        link=url+'/#activate='+key
+    action_text=('Activeer je aankoop direct via deze persoonlijke, eenmalige link (24 uur geldig). Deel hem niet: '+link+' . Is de link verlopen of al gebruikt? Log in via '+url+'/?account=1' if link else 'Activeer of herstel je aankoop met het e-mailadres waarmee je hebt betaald. Vraag een nieuwe inlogcode aan en vul de meest recente code in op hetzelfde scherm: '+url+'/?account=1')
     prefix='Bedankt voor je aankoop!' if LIVE else 'TESTAANKOOP – geen echte afschrijving.'
     rawdate=p.get('paidAt') or p.get('createdAt') or ''
     try:date=datetime.fromisoformat(rawdate.replace('Z','+00:00')).astimezone(ZoneInfo('Europe/Amsterdam')).strftime('%d-%m-%Y %H:%M')
     except (ValueError,TypeError):date='—'
-    text=f"{prefix}\nProduct: {md['pack']}\nPrijs incl. btw: € {p['amount']['value'].replace(chr(46),chr(44))}\nBetaalreferentie: {ref}\nDatum: {date}\n\nActiveer of herstel je aankoop via Mijn aankopen en de eenmalige e-mailcode: {url}/?shop=1\nEenmalige digitale toegang, geen abonnement of verzending. Eén actieve spellobby per licentie. Medespelers spelen gratis mee. Internet en actuele browser nodig. Consumenten behouden de bedenktijd van 14 dagen na de overeenkomst; bij geldige herroeping volgt terugbetaling binnen 14 dagen via de oorspronkelijke betaalmethode. Geen muziekstreamingabonnement of muziekrechten inbegrepen. Wettelijke consumentenrechten blijven gelden.\nVoorwaarden: {url}/informatie.html#voorwaarden\nHerroepen: {url}/herroepen.html\nContact: info@de-tapkar.nl\n"
-    await auth.send(buyer['email'],'Kroegbaas – bedankt voor je aankoop' if LIVE else 'Kroegbaas – bevestiging testbestelling',text,'kb-receipt-'+ref)
+    text=f"{prefix}\nProduct: {product_name(md['pack'])}\nPrijs incl. btw: € {p['amount']['value'].replace(chr(46),chr(44))}\nBetaalreferentie: {ref}\nDatum: {date}\n\n{action_text}\nEenmalige digitale toegang, geen abonnement of verzending. Eén actieve spellobby per licentie. Medespelers spelen gratis mee. Internet en actuele browser nodig. Consumenten behouden de bedenktijd van 14 dagen na de overeenkomst; bij geldige herroeping volgt terugbetaling binnen 14 dagen via de oorspronkelijke betaalmethode. Geen muziekstreamingabonnement of muziekrechten inbegrepen. Wettelijke consumentenrechten blijven gelden.\nVoorwaarden: {url}/informatie.html#voorwaarden\nHerroepen: {url}/herroepen.html\nContact: info@de-tapkar.nl\n"
+    await auth.send(buyer['email'],'Kroegbaas – bedankt voor je aankoop' if LIVE else 'Kroegbaas – bevestiging testbestelling',text,'kb-receipt-'+ref,activation_url=link)
     MAIL_SENT[ref]=now
     if registry.PATH:registry.mark_receipt(ref)
 
@@ -252,7 +302,7 @@ async def _endpoint(req):
             g=registry.lookup(code,buyer['owner'])
             if g['redeemed'] is not None:raise ValueError('Deze cadeaucode is al gebruikt.')
             s=await recover(buyer['owner'],buyer['email'],check_open=True)
-            if g['pack']=='Grote Kroegquiz' and not s['base']:raise ValueError('Activeer eerst het basisspel.')
+            
             if quote(s,g['pack']) is None:raise ValueError('Dit pakket is al in bezit.')
             registry.redeem(code,buyer['owner']);s=await recover(buyer['owner'],buyer['email'])
             return web.json_response({'license':receipt(s),**public(s)})
@@ -262,10 +312,31 @@ async def _endpoint(req):
             if registry.PATH:raise ValueError('Gebruik Mijn aankopen voor jouw cadeaupakket.')
             buyer=auth.session(m.get('auth'),m.get('device'));proof=m.get('license','')
             if not isinstance(proof,str) or not bound_gift(proof,buyer['email']):raise ValueError('Ongeldige of niet gekoppelde cadeaucode.')
-            await auth.send(buyer['email'],'Kroegbaas – jouw cadeaucode',f'Bewaar deze persoonlijke code: {proof}\nActiveer in de muziekwinkel na e-mailverificatie.','kb-gift-'+buyer['owner'])
+            await auth.send(buyer['email'],'Kroegbaas – jouw cadeaucode',f'Bewaar deze persoonlijke code: {proof}\nKies Cadeaucode activeren in het menu en verifieer je e-mailadres.','kb-gift-'+buyer['owner'])
             return web.json_response({'ok':True})
+        if action=='activatePurchase':
+            if not (registry.PATH and ENABLED and auth.READY):raise ValueError('Activatie tijdelijk niet beschikbaar. Log in met een inlogcode.')
+            auth.limit('activate:'+ip,15,900)
+            device=registry.valid_device(m.get('device'))
+            token_hash=auth.activation_hash(m.get('token'))
+            row=registry.lookup_activation(token_hash)
+            if m.get('auth'):
+                try:existing=auth.session(m['auth'],device)
+                except ValueError:existing=None
+                if existing and existing['owner']!=row['owner']:raise ValueError('Je bent ingelogd met een ander e-mailadres. Log eerst uit en open de activatielink opnieuw.')
+            payment=await mollie('GET',row['ref'])
+            md=payment_meta(payment)
+            address=auth.email(md.get('buyerEmail'))
+            if payment.get('id')!=row['ref'] or md.get('owner')!=row['owner'] or md.get('root')!=row['owner'] or auth.owner(address)!=row['owner'] or payment.get('status')!='paid' or cents(payment.get('amountRefunded')) or cents(payment.get('amountChargedBack')) or not hmac.compare_digest(str(md.get('orderSig','')),order_signature(md,payment.get('amount'))):raise ValueError('Deze aankoop is niet meer geldig. Neem contact op met De Tapkar.')
+            s=await recover(row['owner'],address)
+            if row['ref'] not in s['ids']:raise ValueError('Deze aankoop is niet meer geldig. Neem contact op met De Tapkar.')
+            proof=receipt(s);ent=public(s);nonce=secrets.token_urlsafe(24)
+            # Build the response first; registration and token consumption are one DB transaction.
+            session=auth.signed_device_session(address,device,nonce)
+            registry.claim_activation(token_hash,row['owner'],row['ref'],address,device,nonce)
+            return web.json_response({'auth':session,'license':proof,'pack':md['pack'],'reference':row['ref'],**ent})
         if action=='emailRestore':
-            buyer=auth.session(m.get('auth'),m.get('device'));s=await recover(buyer['owner'],buyer['email']);return web.json_response({'license':receipt(s) if s['base'] else '',**public(s)})
+            buyer=auth.session(m.get('auth'),m.get('device'));s=await recover(buyer['owner'],buyer['email']);return web.json_response({'license':receipt(s) if s['base'] or s['solo'] or s['quiz'] else '',**public(s)})
         if action=='withdraw':
             buyer_email=auth.email(m.get('email'));customer=str(m.get('name','')).strip()[:150];ref=str(m.get('reference','')).strip()[:200]
             if not customer or not ref or m.get('confirm') is not True:raise ValueError('Vul je naam en bestelreferentie in en bevestig de herroeping.')
@@ -287,7 +358,7 @@ async def _endpoint(req):
             proof=m.get('license','')
             guest=auth.READY and not m.get('auth')
             if guest:
-                if proof or m.get('pack') not in ('Basis','Ultimate'):raise ValueError('Log in met een geldig basisspel om een uitbreiding te kopen.')
+                if proof or m.get('pack') not in ('Basis','Ultimate','Kraak de Hit','Grote Kroegquiz','All-in'):raise ValueError('Log in met een geldig basisspel om een uitbreiding te kopen.')
                 address=auth.email(m.get('email'));auth.limit('guest:'+ip,8,3600)
                 buyer={'email':address,'owner':auth.owner(address)}
             else:buyer=session_for(m)
@@ -299,14 +370,15 @@ async def _endpoint(req):
                     old=await authorized(proof,m.get('auth'),m.get('device'));gift=old['gift']
                 s=await recover(buyer['owner'],buyer['email'],gift,check_open=True)
             else:s=await verify(proof)
-            if guest and s['base']:raise ValueError('Log in via Mijn aankopen om je aankooprechten en upgradeprijs te controleren.')
+            if guest and (s['base'] or s['solo'] or s['quiz'] or s['ids']):raise ValueError('Log in via Mijn aankopen om je aankooprechten en upgradeprijs te controleren.')
             pack=m.get('pack');cost=quote(s,pack)
             if cost is None:raise ValueError('Dit pakket is al in bezit.')
             nonce=m.get('nonce','')
             if not isinstance(nonce,str) or not re.fullmatch(r'[A-Za-z0-9_-]{20,100}',nonce):raise ValueError('Ongeldige bestelcode.')
             # Keep first-purchase identity stable on a retried request.
             if not buyer and not s['base'] and not s['ids']:s['root']='p_'+hashlib.sha256(nonce.encode()).hexdigest()[:32]
-            md=dict(app=APP_ID,root=s['root'],owner=s.get('owner',''),gift=s.get('gift',''),prior=digest(s['ids']),pack=pack,terms='2026-12-10-v12' if m.get('termsAccepted') is True else 'demo',nonce=hashlib.sha256(nonce.encode()).hexdigest())
+            md=dict(app=APP_ID,root=s['root'],owner=s.get('owner',''),gift=s.get('gift',''),prior=digest(s['ids']),pack=pack,priceVersion='1.19',terms='2026-12-10-v12' if m.get('termsAccepted') is True else 'demo',nonce=hashlib.sha256(nonce.encode()).hexdigest())
+            if pack in ('Kraak de Hit','All-in'):md['hitSeason']=2026
             base_url=os.getenv('KB_PUBLIC_URL','https://kroegbaas-live.onrender.com').rstrip('/');url=base_url+'/?checkout=1'
             if buyer:
                 md['buyerEmail']=buyer['email'];md['orderSig']=order_signature(md,money(cost))
@@ -319,13 +391,14 @@ async def _endpoint(req):
                 if s['root'] in ORDER_LOCKS:raise ValueError('Er wordt al een bestelling aangemaakt.')
                 ORDER_LOCKS[s['root']]=True
             try:
-                p=await mollie('POST',body=dict(amount=money(cost),description=('Kroegbaas - ' if LIVE else 'Kroegbaas TEST - ')+pack,redirectUrl=url,webhookUrl=base_url+'/api/mollie/webhook',metadata=md),idempotency=hashlib.sha256((s['root']+digest(s['ids'])+pack+nonce).encode()).hexdigest())
+                p=await mollie('POST',body=dict(amount=money(cost),description=('Kroegbaas - ' if LIVE else 'Kroegbaas TEST - ')+product_name(pack),redirectUrl=url,webhookUrl=base_url+'/api/mollie/webhook',metadata=md),idempotency=hashlib.sha256((s['root']+digest(s['ids'])+pack+nonce).encode()).hexdigest())
                 if buyer:
                     OPEN_ORDERS[s['root']]=p['id']
                     if registry.PATH:registry.order(buyer['owner'],p['id'])
             finally:ORDER_LOCKS.pop(s['root'],None)
             checkout=p['_links']['checkout']['href']
             if not checkout.startswith('https://'):raise ValueError('Ongeldige betaalpagina.')
+            registry.metric('checkoutResponses')
             return web.json_response(dict(checkout=checkout,pending=seal(dict(kind='pending',id=p['id'],nonce=md['nonce'],previous=receipt(s)))))
         if action=='finish':
             buyer=session_for(m) if not auth.READY or m.get('auth') else None;d=unseal(m.get('pending'),'pending')
@@ -341,10 +414,8 @@ async def _endpoint(req):
                 try:await send_receipt({'email':address},s,p);mail_sent=True
                 except ValueError:pass
                 if not buyer:
-                    challenge=''
-                    try:challenge=await auth.start(address,ip,m.get('device'))
-                    except ValueError:pass
-                    return web.json_response({'status':'paid','needsVerification':True,'mailSent':mail_sent,'challenge':challenge,'email':address,'pack':md['pack']})
+                    # Only the purchase confirmation is sent automatically; OTP is requested manually if needed.
+                    return web.json_response({'status':'paid','needsVerification':True,'magicActivation':True,'activationAvailable':registry.activation_available(p['id']),'mailSent':mail_sent,'email':address,'pack':md['pack']})
                 return web.json_response({'status':'paid','license':receipt(s),'mailSent':mail_sent,'reference':p['id'],'pack':md['pack'],**public(s)})
             s=await verify(d['previous'])
             if buyer and (s.get('owner')!=buyer['owner'] or (s.get('gift') and not bound_gift(s['gift'],buyer['email']))):raise ValueError('Dit bestelbewijs hoort niet bij jouw e-mailadres.')

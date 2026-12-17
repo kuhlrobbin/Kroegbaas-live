@@ -40,15 +40,19 @@ def limit(key,n,period):
     if len(times)>=n or len(RATE)>=10000 and key not in RATE:raise ValueError('Te veel pogingen. Probeer later opnieuw.')
     RATE[key]=times+[now]
 
-async def send(to,subject,text,key=None):
+async def send(to,subject,text,key=None,activation_url=None):
     import html
     logo=os.getenv("KB_PUBLIC_URL","https://kroegbaas.de-tapkar.nl").rstrip("/")+"/assets/kroegbaas-email.png"
-    markup=f'<!doctype html><html lang="nl"><body style="background:#100922;color:#eee;font-family:Arial,sans-serif;padding:20px"><table role="presentation" style="max-width:560px;margin:auto;background:#241735;padding:24px;border-radius:12px;width:100%"><tr><td><img width="180" alt="De Kroegbaas Live" src="{html.escape(logo,quote=True)}"><h2 style="color:#ffcd64">{html.escape(subject)}</h2><div style="white-space:pre-wrap;line-height:1.55">{html.escape(text)}</div><p><a style="color:#ffcd64" href="{html.escape(os.getenv("KB_PUBLIC_URL","https://kroegbaas.de-tapkar.nl"),quote=True)}">Open Kroegbaas Live</a></p><p style="color:#ccc">De Tapkar · info@de-tapkar.nl</p></td></tr></table></body></html>'
+    open_link='' if subject=='Kroegbaas – jouw inlogcode' else f'<p><a style="color:#ffcd64" href="{html.escape(os.getenv("KB_PUBLIC_URL","https://kroegbaas.de-tapkar.nl"),quote=True)}">Open Kroegbaas Live</a></p>'
+    markup=f'<!doctype html><html lang="nl"><body style="background:#100922;color:#eee;font-family:Arial,sans-serif;padding:20px"><table role="presentation" style="max-width:560px;margin:auto;background:#241735;padding:24px;border-radius:12px;width:100%"><tr><td><img width="180" alt="De Kroegbaas Live" src="{html.escape(logo,quote=True)}"><h2 style="color:#ffcd64">{html.escape(subject)}</h2><div style="white-space:pre-wrap;line-height:1.55">{html.escape(text)}</div>{open_link}<p style="color:#ccc">De Tapkar · info@de-tapkar.nl</p></td></tr></table></body></html>'
     # Format order details and a separate, readable legal footer. OTP remains in a distinct mail.
     if 'bevestiging testbestelling' in subject or 'bedankt voor je aankoop' in subject:
         lines=text.splitlines();rows=''.join(f'<tr><td style="padding:8px;color:#d4c8eb;border-bottom:1px solid #6b517f">{html.escape(x.split(": ",1)[0])}</td><td style="padding:8px;text-align:right;border-bottom:1px solid #6b517f"><b>{html.escape(x.split(": ",1)[1])}</b></td></tr>' for x in lines[1:5] if ': ' in x)
         public=os.getenv('KB_PUBLIC_URL','https://kroegbaas.de-tapkar.nl').rstrip('/')
-        legal=' '.join(lines[7:8]);markup=f'<!doctype html><html lang="nl"><body style="background:#100922;color:#eee;font-family:Arial,sans-serif;padding:16px"><table role="presentation" style="max-width:560px;margin:auto;background:#241735;padding:20px;border-radius:12px;width:100%"><tr><td><img width="180" alt="De Kroegbaas Live" src="{html.escape(logo,quote=True)}"><h1 style="font-size:26px;color:#ffcd64">Bedankt voor je aankoop!</h1><p>{html.escape(lines[0])}</p><table role="presentation" style="width:100%;border-collapse:collapse">{rows}</table><p>Activeer je aankoop met de afzonderlijke inlogcode. Je hebt geen wachtwoord nodig.</p><p><a style="display:inline-block;background:#ffcd64;color:#201232;font-weight:bold;text-decoration:none;padding:14px 18px;border-radius:8px" href="{html.escape(public,quote=True)}/?shop=1">Activeer jouw Kroegbaas</a></p><p style="font-size:13px;color:#d4c8eb;line-height:1.55">{html.escape(legal)}</p><p style="font-size:13px"><a style="color:#74e0ff" href="{html.escape(public,quote=True)}/informatie.html#voorwaarden">Voorwaarden</a> · <a style="color:#74e0ff" href="{html.escape(public,quote=True)}/herroepen.html">Aankoop herroepen</a> · <a style="color:#74e0ff" href="{html.escape(public,quote=True)}/hulp.html">Hulpcentrum</a></p><p style="color:#ccc;font-size:13px">De Tapkar · info@de-tapkar.nl</p></td></tr></table></body></html>'
+        legal=' '.join(lines[7:8])
+        target=activation_url or public+'/?account=1'
+        instructions=('Klik op de persoonlijke activatielink om jouw aankoop direct te openen. De link is eenmalig bruikbaar, 24 uur geldig en alleen voor jou bestemd. Werkt de link niet meer? Log dan in met het e-mailadres waarmee je hebt betaald.' if activation_url else 'Open het inlogscherm via de knop. Gebruik het e-mailadres waarmee je hebt betaald, vraag een inlogcode aan en vul de meest recente code in op hetzelfde scherm.')
+        markup=f'<!doctype html><html lang="nl"><body style="background:#100922;color:#eee;font-family:Arial,sans-serif;padding:16px"><table role="presentation" style="max-width:560px;margin:auto;background:#241735;padding:20px;border-radius:12px;width:100%"><tr><td><img width="180" alt="De Kroegbaas Live" src="{html.escape(logo,quote=True)}"><h1 style="font-size:26px;color:#ffcd64">Bedankt voor je aankoop!</h1><p>{html.escape(lines[0])}</p><table role="presentation" style="width:100%;border-collapse:collapse">{rows}</table><p>{html.escape(instructions)} Je hoeft niet opnieuw te betalen.</p><p><a style="display:inline-block;background:#ffcd64;color:#201232;font-weight:bold;text-decoration:none;padding:14px 18px;border-radius:8px" href="{html.escape(target,quote=True)}">Activeer jouw Kroegbaas</a></p><p style="font-size:13px;color:#d4c8eb;line-height:1.55">{html.escape(legal)}</p><p style="font-size:13px"><a style="color:#74e0ff" href="{html.escape(public,quote=True)}/informatie.html#voorwaarden">Voorwaarden</a> · <a style="color:#74e0ff" href="{html.escape(public,quote=True)}/herroepen.html">Aankoop herroepen</a> · <a style="color:#74e0ff" href="{html.escape(public,quote=True)}/hulp.html">Hulpcentrum</a></p><p style="color:#ccc;font-size:13px">De Tapkar · info@de-tapkar.nl</p></td></tr></table></body></html>'
     if not READY:raise ValueError('E-maildienst nog niet ingesteld. Neem contact op met De Tapkar.')
     headers={'Authorization':'Bearer '+KEY}
     if key:headers['Idempotency-Key']=key
@@ -65,11 +69,26 @@ async def start(address,ip,device=None):
     limit('ip:'+ip,8,900);limit('mail:'+ident,3,900)
     if len(CHALLENGES)>=1000:raise ValueError('Te veel aanvragen. Probeer later opnieuw.')
     cid=secrets.token_urlsafe(24);code=f'{secrets.randbelow(1000000):06d}'
-    await send(address,'Kroegbaas – jouw inlogcode',f'Je code is {code}. Deze is 5 minuten geldig. Deel de code nooit. Niet aangevraagd? Negeer deze mail.')
+    await send(address,'Kroegbaas – jouw inlogcode',f'Je code is {code}. Deze is 5 minuten geldig. Ga terug naar het scherm waarop je de code hebt aangevraagd en vul de meest recente code daar in. Deel de code nooit. Niet aangevraagd? Negeer deze mail.')
     for k,v in list(CHALLENGES.items()):
         if v['owner']==ident and v.get('device')==device:CHALLENGES.pop(k,None)
     CHALLENGES[cid]=dict(email=address,owner=ident,device=device,code=code,tries=0,until=time.monotonic()+300)
     return cid
+
+def activation_token(ref):
+    # Purpose-separated HMAC of the immutable provider reference; retry-safe without storing raw tokens.
+    if len(SECRET)<32 or not isinstance(ref,str) or not re.fullmatch(r'tr_[A-Za-z0-9]+',ref):raise ValueError('Activatielink niet beschikbaar.')
+    return hmac.new(SECRET.encode(),('kb-purchase-activation-v1:'+registry.MODE+':'+ref).encode(),hashlib.sha256).hexdigest()
+
+def activation_hash(token):
+    if not isinstance(token,str) or not re.fullmatch(r'[0-9a-f]{64}',token):raise ValueError(registry.ACTIVATION_ERROR)
+    return hashlib.sha256(token.encode()).hexdigest()
+
+def signed_device_session(address,device,nonce):
+    exp=int(time.time())+SESSION_DAYS*86400
+    data=dict(email=email(address),exp=exp,nonce=nonce,device=device)
+    body=base64.urlsafe_b64encode(json.dumps(data,separators=(',',':')).encode()).decode().rstrip('=')
+    return 'kb-session-v2.'+body+'.'+hmac.new(SECRET.encode(),('kb-session-v2.'+body).encode(),hashlib.sha256).hexdigest()
 
 def confirm(cid,code,ip,device=None):
     limit('confirm:'+ip,30,900);c=CHALLENGES.get(cid)
@@ -80,12 +99,10 @@ def confirm(cid,code,ip,device=None):
         raise ValueError('Onjuiste code.')
     if registry.PATH:
         if device!=c['device']:raise ValueError('Vraag een code aan op dit apparaat.')
-        exp=int(time.time())+SESSION_DAYS*86400;nonce=secrets.token_urlsafe(24)
+        nonce=secrets.token_urlsafe(24)
         registry.register(c['owner'],c['email'],device,nonce)
         CHALLENGES.pop(cid,None)
-        data=dict(email=c['email'],exp=exp,nonce=nonce,device=device)
-        body=base64.urlsafe_b64encode(json.dumps(data,separators=(',',':')).encode()).decode().rstrip('=')
-        return 'kb-session-v2.'+body+'.'+hmac.new(SECRET.encode(),('kb-session-v2.'+body).encode(),hashlib.sha256).hexdigest()
+        return signed_device_session(c['email'],device,nonce)
     if ACTIVE_CHECK(c['owner']):raise ValueError('Er loopt al een spel met deze licentie. Sluit dat eerst af.')
     CHALLENGES.pop(cid,None);old=BY_OWNER.get(c['owner'])
     if old:revoke(old)
