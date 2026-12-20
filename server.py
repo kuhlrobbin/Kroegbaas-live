@@ -554,6 +554,8 @@ async def no_cache(req,handler):
     response.headers['X-Frame-Options']='DENY'
     response.headers['Referrer-Policy']='no-referrer'
     response.headers['Content-Security-Policy']="default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self' https:; img-src 'self' data: blob:; font-src 'self' https://fonts.gstatic.com data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; script-src 'self' 'unsafe-inline'; connect-src 'self' ws: wss: https:; media-src 'self' blob:"
+    if req.path in ('/','/informatie.html','/hulp.html'):
+        response.headers['Content-Security-Policy']=response.headers['Content-Security-Policy'].replace("img-src 'self' data: blob:;", "img-src 'self' data: blob: https://www.googletagmanager.com https://*.google-analytics.com;").replace("script-src 'self' 'unsafe-inline';", "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com;")
     return response
 async def public_info(req):
     path=req.path.lstrip('/');content=(ROOT/'web'/path).read_text()
@@ -821,7 +823,7 @@ async def solo_endpoint(req):
 
 app=web.Application(client_max_size=32*1024,middlewares=[no_cache]);app['rooms']=ROOMS;app['solo_access']=SOLO_ACCESS;app['hit_edition']=HIT_EDITION;app['hit_catalog']=SOLO_CATALOG;app['hit_board']=hit_board;app['active']=ACTIVE;app['stats']=STATS;app['missing_tracks']=MISSING_TRACKS;app['track_labels']={str(x['id']):x['artist']+' — '+x['title'] for x in CAT};app['close_room']=close_room;app.router.add_get('/beheer',beheer);app.router.add_get('/informatie.html',public_info);app.router.add_get('/hulp.html',public_info);app.router.add_post('/api/admin/{action}',admin.endpoint);app.router.add_post('/api/shop/{action}',payments.endpoint);app.router.add_post('/api/solo/{action}',solo_endpoint);app.router.add_post('/api/mollie/webhook',payments.webhook);app.cleanup_ctx.append(cleanup);app.router.add_get('/api/screen/{code}',scoreboard);app.router.add_post('/api/dj-device',dj_device);app.router.add_get('/ws',socket);app.router.add_get('/qr/{code}',qr);app.router.add_get('/health/registry',registry_health);app.router.add_get('/health',lambda r:web.json_response({'ok':True}));app.router.add_get('/',index);app.router.add_get('/index.html',index);app.router.add_get('/beheer.html',beheer)
 # All non-public files (including source, SQL and instructions) are unreachable.
-PUBLIC_FILES=('app.js','style.css','config.js','sw.js','manifest.webmanifest','beheer.js','withdraw.js','herroepen.html','kroegbaas-logo-v14.webp')
+PUBLIC_FILES=('analytics.js','app.js','style.css','config.js','sw.js','manifest.webmanifest','beheer.js','withdraw.js','herroepen.html','kroegbaas-logo-v14.webp')
 PUBLIC_IMAGES=('icon-192.png','icon-512.png','kroegbaas-email.png','kroegbaas-logo-v14.webp','logo.png','pub.webp','neon-pub-bg.webp','kraak-de-hit-share.png')
 async def public_file(req):
     return web.FileResponse(ROOT/'web'/req.path.lstrip('/'),headers={'Cache-Control':'no-cache'})

@@ -240,6 +240,30 @@ async def authorized(proof,token,device=None):
 def product_name(pack):
     return 'Kraak de Hit – Seizoen 2026' if pack=='Kraak de Hit' else 'All-in (Kraak de Hit seizoen 2026 inbegrepen)' if pack=='All-in' else 'Piratenhits' if pack=='Piratenhits / Geheime Zender' else pack
 
+def analytics_details(pack, price_cents, payment_id=None):
+    # Pure, additive analytics metadata; no credentials, email or provider ID.
+    if not LIVE or not ENABLED:
+        return {}
+    try:
+        if not isinstance(pack, str) or pack not in ('Basis','Ultimate','All-in','Kraak de Hit','Grote Kroegquiz',*PACKS) or not isinstance(price_cents,int) or price_cents<=0:
+            return {}
+        label=product_name(pack)
+        value=price_cents/100
+        data=dict(currency='EUR',value=value,items=[dict(item_id=label,item_name=label,price=value,quantity=1)])
+        if payment_id is not None:
+            data['transaction_id']='kb_'+hmac.new(SIGN,('analytics:'+payment_id).encode(),hashlib.sha256).hexdigest()
+            return {'analyticsPurchase':data}
+        return {'analyticsCheckout':data}
+    except Exception:
+        return {}
+
+def analytics_paid(p, pack):
+    try:
+        if p.get('status')!='paid' or cents(p.get('amountRefunded')) or cents(p.get('amountChargedBack')):return {}
+        return analytics_details(pack,cents(p['amount']),p['id'])
+    except Exception:
+        return {}
+
 def order_signature(md,amount):
     data={k:v for k,v in md.items() if k!='orderSig'}
     return hmac.new(SIGN,json.dumps([data,amount],sort_keys=True,separators=(',',':'),ensure_ascii=False).encode(),hashlib.sha256).hexdigest()
@@ -399,7 +423,7 @@ async def _endpoint(req):
             checkout=p['_links']['checkout']['href']
             if not checkout.startswith('https://'):raise ValueError('Ongeldige betaalpagina.')
             registry.metric('checkoutResponses')
-            return web.json_response(dict(checkout=checkout,pending=seal(dict(kind='pending',id=p['id'],nonce=md['nonce'],previous=receipt(s)))))
+            return web.json_response(dict(checkout=checkout,pending=seal(dict(kind='pending',id=p['id'],nonce=md['nonce'],previous=receipt(s))),**analytics_details(pack,cost)))
         if action=='finish':
             buyer=session_for(m) if not auth.READY or m.get('auth') else None;d=unseal(m.get('pending'),'pending')
             if registry.PATH:
@@ -415,8 +439,8 @@ async def _endpoint(req):
                 except ValueError:pass
                 if not buyer:
                     # Only the purchase confirmation is sent automatically; OTP is requested manually if needed.
-                    return web.json_response({'status':'paid','needsVerification':True,'magicActivation':True,'activationAvailable':registry.activation_available(p['id']),'mailSent':mail_sent,'email':address,'pack':md['pack']})
-                return web.json_response({'status':'paid','license':receipt(s),'mailSent':mail_sent,'reference':p['id'],'pack':md['pack'],**public(s)})
+                    return web.json_response({'status':'paid','needsVerification':True,'magicActivation':True,'activationAvailable':registry.activation_available(p['id']),'mailSent':mail_sent,'email':address,'pack':md['pack'],**analytics_paid(p,md['pack'])})
+                return web.json_response({'status':'paid','license':receipt(s),'mailSent':mail_sent,'reference':p['id'],'pack':md['pack'],**public(s),**analytics_paid(p,md['pack'])})
             s=await verify(d['previous'])
             if buyer and (s.get('owner')!=buyer['owner'] or (s.get('gift') and not bound_gift(s['gift'],buyer['email']))):raise ValueError('Dit bestelbewijs hoort niet bij jouw e-mailadres.')
             p=await mollie('GET',d['id']);md=payment_meta(p)
@@ -434,12 +458,12 @@ async def _endpoint(req):
                 challenge=''
                 try:challenge=await auth.start(address,ip,m.get('device'))
                 except ValueError:pass
-                return web.json_response(dict(status='paid',needsVerification=True,mailSent=mail_sent,challenge=challenge,email=address,pack=md['pack']))
+                return web.json_response(dict(status='paid',needsVerification=True,mailSent=mail_sent,challenge=challenge,email=address,pack=md['pack'],**analytics_paid(p,md['pack'])))
             if OPEN_ORDERS.get(s['root'])==p['id']:OPEN_ORDERS.pop(s['root'],None)
             try:
                 await send_receipt(buyer,s,p);mail_sent=bool(buyer)
             except ValueError:pass
-            return web.json_response(dict(status='paid',license=receipt(s),mailSent=mail_sent,reference=p['id'],pack=md['pack'],**public(s)))
+            return web.json_response(dict(status='paid',license=receipt(s),mailSent=mail_sent,reference=p['id'],pack=md['pack'],**public(s),**analytics_paid(p,md['pack'])))
         raise ValueError('Onbekende actie.')
     except (ValueError,TypeError,KeyError,AttributeError) as e:return web.json_response({'error':str(e)[:180]},status=400)
     except Exception:return web.json_response({'error':'Betaalcontrole tijdelijk niet beschikbaar.'},status=503)
