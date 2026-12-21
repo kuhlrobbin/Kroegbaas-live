@@ -405,7 +405,44 @@ function bellFeedback(old,v){if(!old)return;if(old.phase!=='result'&&v.phase==='
 async function fullScreen(){try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else throw Error('Volledig scherm is niet beschikbaar in deze browser.')}catch(e){localMessage('preferencesMessage',e.message)}}
 function preferences(){root.innerHTML=card(`<h2>Instellingen</h2><label class="agree"><input id="soundPref" type="checkbox" ${prefs.sound?'checked':''}><span>Belgeluid</span></label><label class="agree"><input id="vibPref" type="checkbox" ${prefs.vibrate?'checked':''}><span>Trillen (indien ondersteund)</span></label>${button('fullScreen','Volledig scherm aan / uit','outline')}${installMarkup()}<p id="preferencesMessage" class="inline-message" role="status" hidden></p>${button('back','Terug','outline')}`,'account-shell');$('soundPref').onchange=e=>{prefs.sound=e.target.checked;savePrefs();localMessage('preferencesMessage','Instelling opgeslagen.')};$('vibPref').onchange=e=>{prefs.vibrate=e.target.checked;savePrefs();localMessage('preferencesMessage','Instelling opgeslagen.')};bind('fullScreen',fullScreen);bindInstall();bind('back',backView)}
 const shareLogo=new Image();shareLogo.src='/assets/kroegbaas-logo-v14.webp';
-async function shareResult(){if(!S)return;let ranked=S.players.filter(p=>p.competing!==false),c=document.createElement('canvas');c.width=1080;c.height=380+ranked.length*52;let g=c.getContext('2d');g.fillStyle='#160c2a';g.fillRect(0,0,c.width,c.height);g.fillStyle='#ffce55';g.font='bold 64px system-ui';g.textAlign='center';if(shareLogo.complete&&shareLogo.naturalWidth){const h=105,w=Math.min(480,h*shareLogo.naturalWidth/shareLogo.naturalHeight);g.drawImage(shareLogo,540-w/2,12,w,w*shareLogo.naturalHeight/shareLogo.naturalWidth)}else g.fillText('DE KROEGBAAS LIVE',540,100);g.font='bold 40px system-ui';g.fillText('EINDUITSLAG',540,166);g.font='27px system-ui';g.fillStyle='#eee';g.fillText('Het muziekspel van De Tapkar',540,215);ranked.forEach((p,i)=>{g.fillStyle=i===0?'#ffce55':'#f0e2ff';g.font='bold 30px system-ui';g.textAlign='left';g.fillText((i+1)+'. '+p.name,55,285+i*52,785);g.textAlign='right';g.fillText(String(p.coins)+(S.gameMode==='quiz'?' pt':' munten'),1025,285+i*52)});g.textAlign='center';g.fillStyle='#cbb9ec';g.font='24px system-ui';g.fillText('kroegbaas.de-tapkar.nl',540,c.height-30);try{let blob=await new Promise(r=>c.toBlob(r,'image/png'));if(!blob)throw Error();let f=new File([blob],'kroegbaas-einduitslag.png',{type:'image/png'});if(navigator.canShare?.({files:[f]})){await navigator.share({files:[f],title:'Kroegbaas einduitslag'});return}let url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)}catch(e){if(e.name!=='AbortError')notice('Delen is niet beschikbaar op dit apparaat.')}}
+function drawGroupScoreCard(c,state,logo){
+  const ranked=state.players.filter(p=>p.competing!==false).slice().sort((a,b)=>b.coins-a.coins);
+  const gold='#ffdb83',white='#fff7ee',muted='#cfc3de',modeLabel=state.gameMode==='quiz'?'GROTE KROEGQUIZ':'HET KROEGSPEL';
+  const unit=state.gameMode==='quiz'?'pt':'munten';
+  c.width=1080;c.height=Math.max(1350,ranked.length*64+630);
+  const g=c.getContext('2d');hitShareBackground(g,c.width,c.height);
+  hitShareDrawLogo(g,logo,540,153,410,220);
+  hitShareText(g,modeLabel,540,306,65,gold,900);
+  hitShareText(g,'EINDUITSLAG',540,382,32,white,800);
+  const scoreTop=425,scoreBottom=c.height-207;
+  hitShareRound(g,72,scoreTop,936,scoreBottom-scoreTop,30);g.fillStyle='rgba(25,19,41,.93)';g.fill();g.lineWidth=2;g.strokeStyle='#8c678e';g.stroke();
+  const rowH=Math.min(156,(scoreBottom-scoreTop-42)/Math.max(ranked.length,1)),rowTop=scoreTop+(scoreBottom-scoreTop-rowH*ranked.length)/2;
+  ranked.forEach((p,i)=>{
+    const rank=1+ranked.filter(x=>x.coins>p.coins).length,y=rowTop+(i+.5)*rowH;
+    if(rank===1){hitShareRound(g,90,y-rowH/2+4,900,rowH-8,16);g.fillStyle='#594025';g.fill()}
+    else if(i%2===0){hitShareRound(g,90,y-rowH/2+4,900,rowH-8,15);g.fillStyle='rgba(153,112,189,.09)';g.fill()}
+    hitShareText(g,'#'+rank,120,y,36,rank===1?gold:muted,800,102,'left');
+    hitShareText(g,p.name,235,y,36,rank===1?gold:white,800,485,'left');
+    hitShareText(g,hitFormat(p.coins)+' '+unit,958,y,33,rank===1?gold:'#61e6db',800,223,'right');
+  });
+  hitShareText(g,'WIE WINT DE VOLGENDE KEER?',540,c.height-151,48,gold,900,930);
+  hitShareRound(g,92,c.height-106,896,68,34);g.fillStyle='#f9cc72';g.fill();
+  hitShareText(g,'kroegbaas.de-tapkar.nl',540,c.height-72,33,'#21152a',850,810);
+  return c;
+}
+async function shareResult(){
+  if(!S)return;const state=S;
+  try{
+    const c=drawGroupScoreCard(document.createElement('canvas'),state,shareLogo);
+    const blob=await new Promise(r=>c.toBlob(r,'image/png'));if(!blob)throw Error();
+    const f=new File([blob],'kroegbaas-einduitslag.png',{type:'image/png'});
+    if(navigator.share&&navigator.canShare?.({files:[f]})){
+      try{await navigator.share({files:[f],title:'Kroegbaas einduitslag'});return}catch(e){if(e.name==='AbortError')return}
+    }
+    const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+    notice('Einduitslag gedownload. Deel de afbeelding via je favoriete sociale media.');
+  }catch(e){if(e.name!=='AbortError')notice('Delen is niet beschikbaar op dit apparaat.')}
+}
 function syncGameMenu(){const b=$('hamburger'),g=$('gameControls');if(!b)return;b.setAttribute('aria-controls',gameVisible()?'gameControls':'hamburgerNav');b.setAttribute('aria-expanded',String(!!(gameVisible()&&g?.open)));b.setAttribute('aria-label',gameVisible()?'Spelmenu':'Menu')}
 function toggleGameMenu(force){const g=$('gameControls');if(!g)return;g.open=force===undefined?!g.open:force;syncGameMenu()}
 function closeNav(){let el=$('hamburgerNav'),b=$('hamburger');if(el)el.hidden=true;if(b)b.setAttribute('aria-expanded','false')}
@@ -518,19 +555,212 @@ function hitTimer(remaining,expire){clearInterval(soloTimer);let sent=false;cons
 function hitTimerMarkup(){return `<div class="kb-timer" id="soloTimerPanel"><div class="kb-timer-row"><span>${kbIcon('clock')} <b id="soloClock" role="timer">15 s</b></span><strong id="soloPossible">50 pt</strong></div><div class="kb-time-track"><i id="soloTimeBar"></i></div></div>`}
 function hitQuestion(q){return `<div class="solo-clue"><p class="eyebrow">${esc(q.label)}</p><h2>${esc(q.prompt)}</h2><div class="solo-puzzle solo-lines">${esc(q.clue)}</div></div>${hitTimerMarkup()}${q.options.length?`<div class="solo-options">${q.options.map((o,i)=>`<button class="outline" data-hit-answer="${i}"><span class="kb-answer-letter">${String.fromCharCode(65+i)}</span><span>${esc(o)}</span></button>`).join('')}</div>`:`<form id="hitAnswerForm"><label for="hitAnswer">Jouw antwoord</label><input id="hitAnswer" maxlength="180" autocomplete="off" required placeholder="Typ je antwoord…" aria-describedby="hitAnswerTip"><p class="hit-answer-tip" id="hitAnswerTip">Kleine typefouten mogen. Bij meerdere artiesten is één naam genoeg.</p><button type="submit" class="gold">Bevestig</button></form>`}`}
 function hitBindQuestion(q,submit){root.querySelectorAll('[data-hit-answer]').forEach(b=>b.onclick=()=>submit(q.options[Number(b.dataset.hitAnswer)]));if($('hitAnswerForm')){$('hitAnswer').addEventListener('input',clearFeedback);$('hitAnswerForm').onsubmit=e=>{e.preventDefault();clearFeedback();submit($('hitAnswer').value)}}}
-function soloRenderGame(){clearInterval(soloTimer);const s=soloGame;if(!s||mode!=='solo')return;clearFeedback();const label=s.practice?'Oefenpoging '+s.attempt:'Poging '+s.attempt;if(s.finished){root.innerHTML=card(`${hitHeader()}<h2>${esc(label)} voltooid!</h2><div class="solo-score-big">${hitFormat(s.score)} / 2.000</div><p>${s.correctCount} van ${s.count} vragen goed</p><div id="hitRankResult" class="small">${s.practice?'Oefenscore telt niet mee.':'Landelijke positie ophalen…'}</div>${button('soloNextAttempt',s.practice?'Terug naar resultaten':s.attempt<50?'Start volgende poging':'Terug naar spelmenu','gold')}${button('soloBoard','Landelijke ranglijst','outline')}${hitCompare(s)}${button('shareScore','Daag vrienden uit','outline')}${button('soloBack','Spelmenu','outline')}<p id="soloMessage" class="inline-message" hidden></p>`,'solo-shell hit-competition');if(!s.practice)soloApi('summary').then(v=>{hitSummary=v;const el=$('hitRankResult');if(el&&soloGame===s)el.textContent=`Totaalscore: ${hitFormat(v.totalScore)} / 100.000 · Landelijke positie: ${v.mine?'#'+v.mine.rank:'—'}`}).catch(()=>{if($('hitRankResult'))$('hitRankResult').textContent='Positie tijdelijk niet beschikbaar.'});bind('soloNextAttempt',()=>{soloGame=null;if(s.practice){hitHistory();return}if(s.attempt<50)soloCall('start',{nick:s.nick});else soloMenu()});bind('soloBoard',()=>{hitBoardAttempt=s.attempt;soloGame=null;soloBoard()});bind('soloBack',soloMenu);bind('shareScore',async()=>{const text=`${s.practice?'Oefenscore: ':''}Ik scoorde ${s.score}/2.000 bij Kraak de Hit – het Nederlands muziekkampioenschap 2026! Poging ${s.attempt}. Kun jij mij verslaan? ${publicUrl.replace(/\/$/,'')}/?hitSeason=2026&hitAttempt=${s.attempt}`;try{if(navigator.share)await navigator.share({text});else{await navigator.clipboard.writeText(text);localMessage('soloMessage','Score gekopieerd.')}}catch(e){if(e.name!=='AbortError')localMessage('soloMessage','Delen is niet beschikbaar.')}});return}
+// A personal, native-resolution scorecard for Instagram and Facebook sharing.
+function hitShareRound(g,x,y,w,h,r){
+  r=Math.min(r,w/2,h/2);g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();
+}
+function hitShareText(g,text,x,y,size,color,weight=700,maxWidth=950,align='center'){
+  const value=String(text);const family='Arial, sans-serif';weight=Math.round(weight/100)*100;
+  g.font=weight+' '+size+'px '+family;
+  const width=g.measureText(value).width;
+  if(width>maxWidth)g.font=weight+' '+Math.floor(size*maxWidth/width)+'px '+family;
+  g.textAlign=align;g.textBaseline='middle';g.fillStyle=color;g.fillText(value,x,y);
+}
+function hitShareGlow(g,x,y,r,color){
+  const light=g.createRadialGradient(x,y,0,x,y,r);light.addColorStop(0,color);light.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=light;g.fillRect(0,0,g.canvas.width,g.canvas.height);
+}
+function hitShareBackground(g,w,h){
+  const bg=g.createLinearGradient(0,0,w,h);bg.addColorStop(0,'#1b0c32');bg.addColorStop(.52,'#11091e');bg.addColorStop(1,'#071e2b');g.fillStyle=bg;g.fillRect(0,0,w,h);
+  hitShareGlow(g,w*.1,h*.14,w*.64,'rgba(158,32,220,.28)');hitShareGlow(g,w*.92,h*.78,w*.6,'rgba(0,193,211,.13)');
+  // Quiet, concentric record grooves. Keep every detail behind the score.
+  g.save();g.strokeStyle='rgba(202,145,255,.09)';g.lineWidth=2;
+  for(let r=120;r<w*.76;r+=34){g.beginPath();g.arc(w*.93,h*.22,r,0,Math.PI*2);g.stroke()}
+  g.restore();
+  const rim=g.createLinearGradient(0,0,w,h);rim.addColorStop(0,'#c46aff');rim.addColorStop(.46,'#e6bb65');rim.addColorStop(1,'#39d8de');
+  hitShareRound(g,25,25,w-50,h-50,36);g.lineWidth=2;g.strokeStyle=rim;g.stroke();
+}
+function hitShareDrawLogo(g,logo,x,y,maxW,maxH){
+  if(logo&&logo.naturalWidth){const scale=Math.min(maxW/logo.naturalWidth,maxH/logo.naturalHeight);const w=logo.naturalWidth*scale,h=logo.naturalHeight*scale;g.drawImage(logo,x-w/2,y-h/2,w,h)}
+  else hitShareText(g,'DE KROEGBAAS LIVE',x,y,44,'#ffd77d',900,maxW);
+}
+// Display typeface is self-hosted and used only on the share poster.
+let hitShareFontPromise=null;
+function hitShareLoadFont(){
+  if(!hitShareFontPromise&&typeof FontFace!=='undefined'&&document.fonts){
+    hitShareFontPromise=new FontFace('KBScoreDisplay','url(/assets/score-display.ttf)',{weight:'400'})
+      .load().then(font=>{document.fonts.add(font)}).catch(()=>{});
+  }
+  return hitShareFontPromise||Promise.resolve();
+}
+function hitPosterType(g,value,x,y,px,color,maxWidth=950,stroke=null){
+  const text=String(value),family='"KBScoreDisplay", Arial, sans-serif';
+  g.font='400 '+px+'px '+family;
+  const w=g.measureText(text).width;
+  if(w>maxWidth)g.font='400 '+Math.floor(px*maxWidth/w)+'px '+family;
+  g.textAlign='center';g.textBaseline='middle';
+  if(stroke){g.strokeStyle=stroke;g.lineWidth=2;g.strokeText(text,x,y)}
+  g.fillStyle=color;g.fillText(text,x,y);
+}
+function hitPosterCircle(g,x,y,r,fill,stroke=null,width=1){
+  g.beginPath();g.arc(x,y,r,0,Math.PI*2);
+  if(fill){g.fillStyle=fill;g.fill()}
+  if(stroke){g.strokeStyle=stroke;g.lineWidth=width;g.stroke()}
+}
+function hitPosterGold(g,y1,y2){
+  const grad=g.createLinearGradient(0,y1,0,y2);
+  grad.addColorStop(0,'#fff6ca');grad.addColorStop(.31,'#ffec92');grad.addColorStop(.62,'#ffc251');grad.addColorStop(1,'#e78a26');
+  return grad;
+}
+function hitPosterSpark(g,x,y,r,color){
+  g.save();g.translate(x,y);
+  g.fillStyle=color;g.shadowColor=color;g.shadowBlur=r*.9;
+  g.beginPath();g.moveTo(0,-r);g.quadraticCurveTo(2,-2,r*.66,0);g.quadraticCurveTo(2,2,0,r);
+  g.quadraticCurveTo(-2,2,-r*.66,0);g.quadraticCurveTo(-2,-2,0,-r);g.fill();g.restore();
+}
+function hitPosterBackdrop(g,w,h){
+  const bg=g.createLinearGradient(0,0,w,h);
+  bg.addColorStop(0,'#160923');bg.addColorStop(.49,'#090815');bg.addColorStop(1,'#091e2b');
+  g.fillStyle=bg;g.fillRect(0,0,w,h);
+  hitShareGlow(g,0,h*.32,w*.82,'rgba(156,26,211,.38)');
+  hitShareGlow(g,w,h*.66,w*.75,'rgba(0,188,222,.26)');
+  hitShareGlow(g,w*.5,h*.48,w*.65,'rgba(167,82,218,.11)');
+  // Slanted stage lights behind the record, subtle enough for legibility.
+  g.save();g.globalCompositeOperation='screen';
+  for(let i=0;i<5;i++){
+    const x=-w*.32+i*w*.1;
+    const beam=g.createLinearGradient(x,0,x+w*.55,h*.8);
+    beam.addColorStop(0,'rgba(220,56,255,.16)');beam.addColorStop(.55,'rgba(145,26,212,.035)');beam.addColorStop(1,'rgba(0,0,0,0)');
+    g.fillStyle=beam;g.beginPath();g.moveTo(x,0);g.lineTo(x+w*.055,0);g.lineTo(x+w*.95,h);g.lineTo(x+w*.84,h);g.closePath();g.fill();
+  }
+  g.restore();
+  // Thin ray/angular framing, not a UI panel.
+  g.save();g.strokeStyle='rgba(190,92,248,.26)';g.lineWidth=2;
+  for(let i=0;i<2;i++){const o=24+i*12;g.beginPath();g.moveTo(o,h*.35);g.lineTo(o,106+i*12);g.lineTo(105+i*12,o);g.lineTo(w*.37,o);g.stroke()}
+  g.strokeStyle='rgba(48,221,232,.23)';
+  for(let i=0;i<2;i++){const o=24+i*12;g.beginPath();g.moveTo(w-o,h*.65);g.lineTo(w-o,h-106-i*12);g.lineTo(w-105-i*12,h-o);g.lineTo(w*.63,h-o);g.stroke()}
+  g.restore();
+  // A sparse deterministic star field, only outside the center.
+  for(let i=0;i<48;i++){
+    const x=35+((i*137+59)%1010)/1010*(w-70),y=55+((i*197+113)%1240)/1240*(h-110);
+    if(Math.abs(x-w/2)<w*.32&&y>h*.17&&y<h*.8)continue;
+    g.globalAlpha=.12+(i%5)*.045;hitPosterCircle(g,x,y,1+(i%3)*.65,i%3===0?'#62eaff':'#ffc377');
+  }
+  g.globalAlpha=1;
+}
+function hitPosterRecord(g,x,y,r,progress){
+  // Dark vinyl, metallic reflections, concentric grooves and a lit score ring.
+  g.save();g.shadowColor='#ad32f8';g.shadowBlur=65;hitPosterCircle(g,x,y,r+3,'#211334');g.restore();
+  const face=g.createRadialGradient(x-r*.35,y-r*.4,r*.06,x,y,r);
+  face.addColorStop(0,'#2c2140');face.addColorStop(.45,'#11101c');face.addColorStop(.77,'#18121e');face.addColorStop(1,'#050611');
+  hitPosterCircle(g,x,y,r,face);
+  g.save();g.beginPath();g.arc(x,y,r-2,0,Math.PI*2);g.clip();
+  // Light bands cross only the vinyl surface.
+  const gleam=g.createLinearGradient(x-r,y-r,x+r,y+r);
+  gleam.addColorStop(0,'rgba(144,54,211,.17)');gleam.addColorStop(.27,'rgba(13,13,23,0)');gleam.addColorStop(.37,'rgba(214,157,255,.16)');gleam.addColorStop(.48,'rgba(0,0,0,0)');gleam.addColorStop(.72,'rgba(0,0,0,0)');gleam.addColorStop(.86,'rgba(81,221,237,.18)');gleam.addColorStop(1,'rgba(0,0,0,0)');
+  g.fillStyle=gleam;g.fillRect(x-r,y-r,r*2,r*2);
+  for(let radius=r*.69;radius<r-7;radius+=5){
+    hitPosterCircle(g,x,y,radius,null,Math.round(radius)%3===0?'rgba(181,157,207,.21)':'rgba(107,106,135,.16)',1);
+  }
+  g.restore();
+  const rim=g.createLinearGradient(x-r,y-r,x+r,y+r);
+  rim.addColorStop(0,'#fdc55d');rim.addColorStop(.29,'#c45bff');rim.addColorStop(.61,'#593d8b');rim.addColorStop(1,'#3be5ed');
+  hitPosterCircle(g,x,y,r,null,rim,3);
+  const mid=g.createRadialGradient(x,y-r*.14,0,x,y,r*.76);
+  mid.addColorStop(0,'#251637');mid.addColorStop(.67,'#150e27');mid.addColorStop(1,'#100d1c');
+  hitPosterCircle(g,x,y,r*.755,mid,'rgba(235,168,82,.31)',2);
+  hitPosterCircle(g,x,y,r*.716,null,'rgba(194,111,250,.12)',1.5);
+  const arcR=r-17;
+  hitPosterCircle(g,x,y,arcR,null,'rgba(237,218,255,.17)',11);
+  if(progress>0){
+    const arc=g.createLinearGradient(x-r,y-r,x+r,y+r);arc.addColorStop(0,'#fff3b1');arc.addColorStop(.40,'#ffcf68');arc.addColorStop(.77,'#f09138');arc.addColorStop(1,'#ffe9a7');
+    g.save();g.beginPath();if(progress>=1)g.arc(x,y,arcR,0,Math.PI*2);else g.arc(x,y,arcR,-Math.PI/2,-Math.PI/2+Math.PI*2*progress);g.lineWidth=12;g.lineCap='round';g.strokeStyle=arc;g.shadowColor='#ffbf5b';g.shadowBlur=16;g.stroke();g.restore();
+    const theta=-Math.PI/2+Math.PI*2*progress;
+    hitPosterSpark(g,x+Math.cos(theta)*arcR,y+Math.sin(theta)*arcR,19,'#fff5cd');
+  }
+  hitPosterSpark(g,x-r*.71,y-r*.71,21,'#efc3ff');
+  hitPosterSpark(g,x+r*.82,y+r*.55,14,'#b3fbff');
+}
+function drawHitScoreCard(c,s,logo){
+  c.width=1080;c.height=1350;
+  const g=c.getContext('2d'),cream='#fff5de',muted='#cfc3de',cyan='#75f5ed';
+  const max=Number(s.maxScore)||2000,score=Math.max(0,Math.min(max,Number(s.score)||0)),count=Number(s.count)||40,correct=Math.max(0,Math.min(count,Number(s.correctCount)||0));
+  hitPosterBackdrop(g,1080,1350);
+  hitShareDrawLogo(g,logo,540,106,355,168);
+  hitPosterType(g,'KRAAK DE HIT',540,253,105,hitPosterGold(g,209,294),930);
+  hitShareText(g,'Het Nederlands muziekkampioenschap',540,311,28,cream,700,980);
+  hitPosterRecord(g,540,725,372,score/max);
+  const tag=(s.practice?'OEFENPOGING ':'POGING ')+s.attempt+'  •  EDITIE 2026';
+  hitShareText(g,tag,540,482,25,muted,700,460);
+  if(s.nick)hitShareText(g,String(s.nick),540,524,35,cream,800,450);
+  hitShareText(g,'MIJN SCORE',540,569,25,'#edc389',700);
+  g.save();g.shadowColor='rgba(255,172,46,.30)';g.shadowBlur=26;
+  hitPosterType(g,hitFormat(score),540,698,246,hitPosterGold(g,585,795),555,'#ffdb85');g.restore();
+  hitShareText(g,'VAN '+hitFormat(max)+' PUNTEN',540,798,27,cream,700,530);
+  const line=g.createLinearGradient(325,0,755,0);line.addColorStop(0,'rgba(175,97,244,0)');line.addColorStop(.5,'rgba(235,186,109,.72)');line.addColorStop(1,'rgba(60,225,230,0)');
+  g.fillStyle=line;g.fillRect(326,838,428,2);
+  hitPosterType(g,correct+' / '+count,540,894,72,cyan,350);
+  hitShareText(g,'VRAGEN GOED',540,940,23,cream,700,420);
+  // Finish as a bold challenge, not a screenshot of a button.
+  g.save();g.shadowColor='rgba(191,63,255,.4)';g.shadowBlur=14;
+  hitPosterType(g,'KUN JIJ MIJ VERSLAAN?',540,1170,90,cream,956);g.restore();
+  hitShareText(g,'kroegbaas.de-tapkar.nl',540,1252,36,cyan,800,925);
+  // Little equalizer accents on the flanks, using the game's own neon palette.
+  for(let j=0;j<7;j++){
+    const bh=[12,20,36,48,30,18,12][j];
+    const tone=j<3?'#ae55fb':j<5?'#ed5deb':'#4debe7';
+    hitShareRound(g,96+j*15,1252-bh/2,7,bh,4);g.fillStyle=tone;g.fill();
+    hitShareRound(g,880+j*15,1252-bh/2,7,bh,4);g.fillStyle=tone;g.fill();
+  }
+  return c;
+}
+async function hitScoreFile(s){
+  await Promise.race([hitShareLoadFont(),new Promise(resolve=>setTimeout(resolve,1300))]);
+  if(!shareLogo.complete||!shareLogo.naturalWidth){
+    if(shareLogo.decode)await Promise.race([shareLogo.decode().catch(()=>{}),new Promise(resolve=>setTimeout(resolve,1500))]);
+  }
+  const c=drawHitScoreCard(document.createElement('canvas'),s,shareLogo);
+  const blob=await new Promise(resolve=>c.toBlob(resolve,'image/png'));
+  return blob?new File([blob],'kraak-de-hit-score.png',{type:'image/png'}):null;
+}
+function hitScoreShareText(s){
+  const link=publicUrl.replace(/\/$/,'')+'/?hitSeason=2026&hitAttempt='+s.attempt;
+  return (s.practice?'Oefenscore: ':'')+'Ik scoorde '+hitFormat(s.score)+' / '+hitFormat(s.maxScore||2000)+' punten bij Kraak de Hit! '+s.correctCount+' van '+s.count+' vragen goed. Kun jij mij verslaan? '+link;
+}
+async function shareHitScore(s,file){
+  const text=hitScoreShareText(s);
+  if(file&&navigator.share&&navigator.canShare){
+    try{if(navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Mijn Kraak de Hit-score',text});return}}catch(e){if(e.name==='AbortError')return}
+  }
+  if(file){
+    const url=URL.createObjectURL(file),a=document.createElement('a');a.href=url;a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+    localMessage('soloMessage','Scoreafbeelding gedownload. Deel de afbeelding via je favoriete sociale media.');
+    return;
+  }
+  try{if(navigator.share){await navigator.share({title:'Mijn Kraak de Hit-score',text});return}await navigator.clipboard.writeText(text);localMessage('soloMessage','Score gekopieerd.')}
+  catch(e){if(e.name!=='AbortError')localMessage('soloMessage','Delen is niet beschikbaar op dit apparaat.')}
+}
+function bindHitScoreShare(s){
+  const btn=$('shareScore');if(!btn)return;
+  // Prepare the image before the tap; Web Share needs a fresh user gesture.
+  let file=null;btn.disabled=true;
+  hitScoreFile(s).then(value=>{file=value}).catch(()=>{}).finally(()=>{if($('shareScore')===btn)btn.disabled=false});
+  bind('shareScore',()=>shareHitScore(s,file));
+}
+
+function soloRenderGame(){clearInterval(soloTimer);const s=soloGame;if(!s||mode!=='solo')return;clearFeedback();const label=s.practice?'Oefenpoging '+s.attempt:'Poging '+s.attempt;if(s.finished){root.innerHTML=card(`${hitHeader()}<h2>${esc(label)} voltooid!</h2><div class="solo-score-big">${hitFormat(s.score)} / 2.000</div><p>${s.correctCount} van ${s.count} vragen goed</p><div id="hitRankResult" class="small">${s.practice?'Oefenscore telt niet mee.':'Landelijke positie ophalen…'}</div>${button('soloNextAttempt',s.practice?'Terug naar resultaten':s.attempt<50?'Start volgende poging':'Terug naar spelmenu','gold')}${button('soloBoard','Landelijke ranglijst','outline')}${hitCompare(s)}${button('shareScore','Daag vrienden uit','outline')}${button('soloBack','Spelmenu','outline')}<p id="soloMessage" class="inline-message" hidden></p>`,'solo-shell hit-competition');if(!s.practice)soloApi('summary').then(v=>{hitSummary=v;const el=$('hitRankResult');if(el&&soloGame===s)el.textContent=`Totaalscore: ${hitFormat(v.totalScore)} / 100.000 · Landelijke positie: ${v.mine?'#'+v.mine.rank:'—'}`}).catch(()=>{if($('hitRankResult'))$('hitRankResult').textContent='Positie tijdelijk niet beschikbaar.'});bind('soloNextAttempt',()=>{soloGame=null;if(s.practice){hitHistory();return}if(s.attempt<50)soloCall('start',{nick:s.nick});else soloMenu()});bind('soloBoard',()=>{hitBoardAttempt=s.attempt;soloGame=null;soloBoard()});bind('soloBack',soloMenu);bindHitScoreShare(s);return}
  const r=s.result;root.innerHTML=card(`<div class="solo-status"><span>${esc(label)} · vraag ${s.idx+1}/${s.count}</span><strong>${hitFormat(s.score)} pt</strong></div><div class="solo-progress"><i style="width:${100*(s.idx+1)/s.count}%"></i></div>${r?`<div class="solo-result ${r.correct?'good':'wrong'}"><h2>${r.correct?'Goed antwoord!':r.expired?'Tijd voorbij!':'Helaas!'}</h2><strong>${esc(r.answer)}</strong><p>+${r.points} punten</p>${s.streak>=3?`<p class="hit-streak">🔥 ${s.streak} op een rij!</p>`:''}</div>${hitCompare(s)}${button('soloNext',s.idx===s.count-1?'Bekijk eindscore':'Volgende vraag','gold')}`:hitQuestion(s.question)}<p id="soloMessage" class="inline-message" hidden></p>${button('soloExit','Spelmenu','outline')}`,'solo-shell hit-competition');if(r)bind('soloNext',()=>soloAction('next'));else{hitBindQuestion(s.question,value=>soloAction('answer',{answer:value}));const anchor=performance.now(),left=(s.deadline-s.serverNow)*1000;hitTimer(()=>left-(performance.now()-anchor),()=>soloAction('skip'))}bind('soloExit',()=>{if(!r&&!confirm('De klok blijft lopen. Later hervatten?'))return;hitStop();soloGame=null;soloMenu()})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&mode==='solo'&&soloGame&&!soloGame.finished&&!soloGame.result&&!soloBusy)soloAction('resume')});
 async function hitHistory(){hitStop();soloGame=null;const view=hitView;root.innerHTML=card(`${hitHeader()}<h2>Mijn resultaten</h2><div id="hitHistory">Resultaten ophalen…</div>${button('soloBack','Spelmenu','outline')}<p id="soloMessage" class="inline-message" hidden></p>`,'solo-shell hit-competition');bind('soloBack',soloMenu);try{const v=await soloApi('summary');if(mode!=='solo'||view!==hitView)return;hitSummary=v;$('hitHistory').innerHTML=v.closed?`<p class="small">Het klassement is afgesloten. Alle 50 pogingen zijn onbeperkt speelbaar.</p><div class="hit-history">${Array.from({length:50},(_,i)=>i+1).map(a=>`<div class="hit-history-row"><div><strong>Poging ${a}</strong></div><button class="outline" data-practice="${a}">Speel</button></div>`).join('')}</div>`:v.results.length?`<p class="small">Oefen afgeronde pogingen zo vaak je wilt. Oefenscores tellen niet mee.</p><div class="hit-history">${[...v.results].reverse().map(r=>`<div class="hit-history-row"><div><strong>Poging ${r.attempt}</strong><small>${r.correctCount}/40 goed · ${hitFormat(r.score)} pt</small></div><button class="outline" data-practice="${r.attempt}">Oefen</button></div>`).join('')}</div>`:'<p>Je hebt nog geen officiële poging afgerond.</p>';root.querySelectorAll('[data-practice]').forEach(b=>b.onclick=()=>soloCall('practice',{attempt:Number(b.dataset.practice)}))}catch(e){if(mode==='solo'&&view===hitView)localMessage('soloMessage',e.message)}}
 async function soloBoard(){hitStop();soloGame=null;const view=hitView;root.innerHTML=card(`${hitHeader()}<h2 class="hit-board-title">🏆 Landelijke ranglijst</h2><div class="hit-board-tabs">${[['total','Kampioenschap'],['best','Topscoorder'],['average','Muziekkenner'],['attempt','Per poging']].map(([k,t])=>`<button class="${hitBoardKind===k?'gold':'outline'}" data-board="${k}" aria-pressed="${hitBoardKind===k}">${t}</button>`).join('')}</div>${hitBoardKind==='attempt'?`<label for="hitBoardAttempt">Poging</label><select id="hitBoardAttempt">${Array.from({length:50},(_,i)=>`<option value="${i+1}" ${i+1===hitBoardAttempt?'selected':''}>Poging ${i+1}</option>`).join('')}</select>`:''}<p class="small">${hitBoardKind==='average'?'Gemiddelde van alle afgeronde officiële pogingen (minimaal vijf).':hitBoardKind==='attempt'?'Iedereen heeft precies dezelfde vragen gehad.':hitBoardKind==='total'?'Alle officiële scores opgeteld · maximaal 100.000 punten.':'Je beste officiële score. Bij gelijkspel wint de kortste antwoordtijd.'}</p><div id="hitRanks">Scores ophalen…</div>${button('soloBack','Spelmenu','outline')}`,'solo-shell hit-competition');bind('soloBack',()=>{soloGame=null;soloScreen()});root.querySelectorAll('[data-board]').forEach(b=>b.onclick=()=>{hitBoardKind=b.dataset.board;soloBoard()});if($('hitBoardAttempt'))$('hitBoardAttempt').onchange=e=>{hitBoardAttempt=Number(e.target.value);soloBoard()};try{const v=await soloApi('board',{kind:hitBoardKind,attempt:hitBoardAttempt});if(mode!=='solo'||view!==hitView)return;const row=r=>`<div class="hit-rank-row ${r.me?'hit-rank-me':''}"><b>${r.rank<=3?['🥇','🥈','🥉'][r.rank-1]:'#'+r.rank}</b><span>${esc(r.name)}${r.me?' (jij)':''}${hitBoardKind==='total'?`<small class="hit-completed">${r.completed}/50 pogingen</small>`:''}</span><strong>${hitFormat(r.score)}</strong></div>`;$('hitRanks').innerHTML=v.top.length?v.top.map(row).join('')+(v.mine&&v.mine.rank>50?'<p class="small">Jouw positie</p>'+row(v.mine):''):'<p>Er zijn nog geen scores in dit klassement.</p>'}catch(e){if(mode==='solo'&&view===hitView)$('hitRanks').textContent=e.message}}
 // Free demo stays outside the official question bank and the rankings.
 const hitTrialQuestions=[{label:'Artiest',clue:'Dancing Queen',prompt:'Welke artiest hoort bij deze hit?',options:['ABBA','Billy Joel','Queen','Fleetwood Mac'],answer:'ABBA'},{label:'Titel',clue:'Billy Joel',prompt:'Welke hit hoort bij deze artiest?',options:['Piano Man','Dancing Queen','Roller Coaster','Clocks'],answer:'Piano Man'},{label:'Artiest',clue:'Roller Coaster',prompt:'Welke artiest hoort bij deze hit?',options:[],answer:'Danny Vera'},{label:'Muziekjaren',clue:'Led Zeppelin — Stairway To Heaven',prompt:'Welk jaartal hoort bij deze hit?',options:['1971','1967','1976','1980'],answer:'1971'},{label:'Artiest',clue:'Wish You Were Here',prompt:'Welke artiest hoort bij deze hit?',options:[],answer:'Pink Floyd'}];
-function hitTrialOpenNorm(v){return String(v??'').toLowerCase().replace(/[øłœæðđþß]/g,c=>({'ø':'o','ł':'l','œ':'oe','æ':'ae','ð':'d','đ':'d','þ':'th','ß':'ss'})[c]).normalize('NFKD').replace(/[^\p{L}\p{N}]/gu,'')}
+function hitConjunctions(v){return String(v??'').toLowerCase().replace(/(^|[^\p{L}\p{N}_])(?:and|en)(?=$|[^\p{L}\p{N}_])|&/gu,'$1 en ')}
+function hitTrialOpenNorm(v){return hitConjunctions(v).replace(/[øłœæðđþß]/g,c=>({'ø':'o','ł':'l','œ':'oe','æ':'ae','ð':'d','đ':'d','þ':'th','ß':'ss'})[c]).normalize('NFKD').replace(/[^\p{L}\p{N}]/gu,'')}
 function hitTrialOpenForms(v){return [...new Set([hitTrialOpenNorm(v),hitTrialOpenNorm(String(v).trim().replace(/^the\s+/i,''))])].filter(Boolean)}
 function hitTrialDistance(a,b){const x=Array.from(a),y=Array.from(b);let prevprev=null,prev=Array.from({length:y.length+1},(_,i)=>i);for(let i=1;i<=x.length;i++){const row=[i];for(let j=1;j<=y.length;j++){let d=Math.min(prev[j]+1,row[j-1]+1,prev[j-1]+Number(x[i-1]!==y[j-1]));if(i>1&&j>1&&x[i-1]===y[j-2]&&x[i-2]===y[j-1])d=Math.min(d,prevprev[j-2]+1);row.push(d)}prevprev=prev;prev=row}return prev[y.length]}
 function hitTrialOpenCorrect(guess,answer){return hitTrialOpenForms(guess).some(g=>hitTrialOpenForms(answer).some(a=>{const l=Array.from(a).length,k=l<=3?0:l<=7?1:l<=14?2:3;return g===a||(k>0&&Array.from(g).length>=3&&Math.abs(Array.from(g).length-l)<=k&&hitTrialDistance(g,a)<=k)}))}
 function hitTrialStart(){hitStop();hitTrial={idx:0,score:0,result:null};hitTrialRender()}
-function hitTrialRender(){clearInterval(soloTimer);const s=hitTrial;if(!s||mode!=='solo')return;clearFeedback();if(s.idx===5){root.innerHTML=card(`${hitHeader()}<h2>Proefspel voltooid</h2><div class="solo-score-big">${s.score} / 250</div><p>Speel alle 50 officiële pogingen en klim op de landelijke ranglijst.</p>${button('soloBuy','Koop Kraak de Hit · €4,99','gold')}${button('soloBack','Spelmenu','outline')}`,'solo-shell hit-competition');bind('soloBuy',()=>navTo('buy'));bind('soloBack',()=>{hitTrial=null;soloScreen()});return}const q=hitTrialQuestions[s.idx],r=s.result;root.innerHTML=card(`<p class="eyebrow">Gratis proefspel · ${s.idx+1}/5 · geen topscore</p><p>Score: ${s.score}</p>${r?`<div class="solo-result ${r.correct?'good':'wrong'}"><h2>${r.correct?'Goed!':'Het juiste antwoord'}</h2><strong>${esc(q.answer)}</strong></div>${button('trialNext','Volgende','gold')}`:hitQuestion(q)}${button('soloBack','Stop proefspel','outline')}`,'solo-shell hit-competition');bind('soloBack',()=>{hitTrial=null;soloScreen()});if(r){bind('trialNext',()=>{s.idx++;s.result=null;hitTrialRender()});return}const start=performance.now();const submit=v=>{if(s.result)return;const ms=performance.now()-start,n=x=>String(x).normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');const correct=ms<15000&&(q.options.length?n(v)===n(q.answer):hitTrialOpenCorrect(v,q.answer));if(correct)s.score+=40+Math.round(10*(15000-ms)/15000);s.result={correct};hitTrialRender()};hitBindQuestion(q,submit);hitTimer(()=>15000-(performance.now()-start),()=>submit(''))}
+function hitTrialRender(){clearInterval(soloTimer);const s=hitTrial;if(!s||mode!=='solo')return;clearFeedback();if(s.idx===5){root.innerHTML=card(`${hitHeader()}<h2>Proefspel voltooid</h2><div class="solo-score-big">${s.score} / 250</div><p>Speel alle 50 officiële pogingen en klim op de landelijke ranglijst.</p>${button('soloBuy','Koop Kraak de Hit · €4,99','gold')}${button('soloBack','Spelmenu','outline')}`,'solo-shell hit-competition');bind('soloBuy',()=>navTo('buy'));bind('soloBack',()=>{hitTrial=null;soloScreen()});return}const q=hitTrialQuestions[s.idx],r=s.result;root.innerHTML=card(`<p class="eyebrow">Gratis proefspel · ${s.idx+1}/5 · geen topscore</p><p>Score: ${s.score}</p>${r?`<div class="solo-result ${r.correct?'good':'wrong'}"><h2>${r.correct?'Goed!':'Het juiste antwoord'}</h2><strong>${esc(q.answer)}</strong></div>${button('trialNext','Volgende','gold')}`:hitQuestion(q)}${button('soloBack','Stop proefspel','outline')}`,'solo-shell hit-competition');bind('soloBack',()=>{hitTrial=null;soloScreen()});if(r){bind('trialNext',()=>{s.idx++;s.result=null;hitTrialRender()});return}const start=performance.now();const submit=v=>{if(s.result)return;const ms=performance.now()-start,n=x=>hitConjunctions(x).normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');const correct=ms<15000&&(q.options.length?n(v)===n(q.answer):hitTrialOpenCorrect(v,q.answer));if(correct)s.score+=40+Math.round(10*(15000-ms)/15000);s.result={correct};hitTrialRender()};hitBindQuestion(q,submit);hitTimer(()=>15000-(performance.now()-start),()=>submit(''))}
 
 
 if(hitInviteValid&&!isDjDevice){hitBoardAttempt=hitInvite;hitBoardKind='attempt';}
