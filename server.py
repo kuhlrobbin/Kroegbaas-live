@@ -198,8 +198,13 @@ async def depart(r,p,permanent=False):
             r['message']='De snelste speler is tijdelijk offline.'
     await broadcast(r)
 
+def normalize_conjunctions(value):
+    # Treat only the standalone Dutch/English conjunctions as interchangeable.
+    # Do not replace letter sequences inside names such as The Band or Enya.
+    return re.sub(r'&|(?<!\w)(?:and|en)(?!\w)', ' en ', str(value or '').casefold())
+
 def normalized(value):
-    value=unicodedata.normalize('NFKD',str(value or '').casefold().replace('&',' en '))
+    value=unicodedata.normalize('NFKD',normalize_conjunctions(value))
     return ''.join(c for c in value if c.isalnum() and not unicodedata.combining(c))
 def matching(given,expected):
     a,b=normalized(given),normalized(expected)
@@ -537,7 +542,7 @@ async def index(req):
         ha=req.query.get('hitAttempt','')
         if re.fullmatch(r'(?:[1-9]|[1-4][0-9]|50)',ha):link=url+'/?hitSeason=2026&hitAttempt='+ha
         title='Kraak de Hit – Kun jij deze score verslaan?';description='Het Nederlands muziekkampioenschap 2026. Speel 50 vaste pogingen en klim op de landelijke ranglijst.'
-        tags='<meta name="robots" content="noindex,nofollow"><meta property="og:title" content="'+escape(title,quote=True)+'"><meta property="og:description" content="'+escape(description,quote=True)+'"><meta property="og:type" content="website"><meta property="og:url" content="'+escape(link,quote=True)+'"><meta property="og:image" content="'+escape(url+'/assets/kraak-de-hit-share.png',quote=True)+'">'
+        tags='<meta name="robots" content="noindex,nofollow"><meta property="og:title" content="'+escape(title,quote=True)+'"><meta property="og:description" content="'+escape(description,quote=True)+'"><meta property="og:type" content="website"><meta property="og:url" content="'+escape(link,quote=True)+'"><meta property="og:image" content="'+escape(url+'/assets/kraak-de-hit-share.png?v=score2',quote=True)+'">'
         return web.Response(text=page.replace('</head>',tags+'</head>'),content_type='text/html',headers={'Cache-Control':'no-store'})
     return web.FileResponse(ROOT/'web/index.html',headers={'Cache-Control':'no-store'})
 @web.middleware
@@ -578,7 +583,7 @@ SOLO_ACCESS={}
 SOLO_RATE={}
 
 def hit_norm(v):
-    return ''.join(c for c in unicodedata.normalize('NFKD',str(v).casefold()) if c.isalnum())
+    return ''.join(c for c in unicodedata.normalize('NFKD',normalize_conjunctions(v)) if c.isalnum())
 def hit_nick(v):
     s=' '.join(str(v or '').split())
     if not 2<=len(s)<=20 or not all(c.isalnum() or c in ' _-.' for c in s):raise ValueError('Kies een schuilnaam van 2–20 letters/cijfers, zonder e-mailadres.')
@@ -824,7 +829,7 @@ async def solo_endpoint(req):
 app=web.Application(client_max_size=32*1024,middlewares=[no_cache]);app['rooms']=ROOMS;app['solo_access']=SOLO_ACCESS;app['hit_edition']=HIT_EDITION;app['hit_catalog']=SOLO_CATALOG;app['hit_board']=hit_board;app['active']=ACTIVE;app['stats']=STATS;app['missing_tracks']=MISSING_TRACKS;app['track_labels']={str(x['id']):x['artist']+' — '+x['title'] for x in CAT};app['close_room']=close_room;app.router.add_get('/beheer',beheer);app.router.add_get('/informatie.html',public_info);app.router.add_get('/hulp.html',public_info);app.router.add_post('/api/admin/{action}',admin.endpoint);app.router.add_post('/api/shop/{action}',payments.endpoint);app.router.add_post('/api/solo/{action}',solo_endpoint);app.router.add_post('/api/mollie/webhook',payments.webhook);app.cleanup_ctx.append(cleanup);app.router.add_get('/api/screen/{code}',scoreboard);app.router.add_post('/api/dj-device',dj_device);app.router.add_get('/ws',socket);app.router.add_get('/qr/{code}',qr);app.router.add_get('/health/registry',registry_health);app.router.add_get('/health',lambda r:web.json_response({'ok':True}));app.router.add_get('/',index);app.router.add_get('/index.html',index);app.router.add_get('/beheer.html',beheer)
 # All non-public files (including source, SQL and instructions) are unreachable.
 PUBLIC_FILES=('analytics.js','app.js','style.css','config.js','sw.js','manifest.webmanifest','beheer.js','withdraw.js','herroepen.html','kroegbaas-logo-v14.webp')
-PUBLIC_IMAGES=('icon-192.png','icon-512.png','kroegbaas-email.png','kroegbaas-logo-v14.webp','logo.png','pub.webp','neon-pub-bg.webp','kraak-de-hit-share.png')
+PUBLIC_IMAGES=('icon-192.png','icon-512.png','kroegbaas-email.png','kroegbaas-logo-v14.webp','logo.png','pub.webp','neon-pub-bg.webp','kraak-de-hit-share.png','score-display.ttf','score-display-OFL.txt')
 async def public_file(req):
     return web.FileResponse(ROOT/'web'/req.path.lstrip('/'),headers={'Cache-Control':'no-cache'})
 for filename in PUBLIC_FILES:
