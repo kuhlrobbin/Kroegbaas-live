@@ -831,7 +831,11 @@ app=web.Application(client_max_size=32*1024,middlewares=[no_cache]);app['rooms']
 PUBLIC_FILES=('analytics.js','app.js','style.css','config.js','sw.js','manifest.webmanifest','beheer.js','withdraw.js','herroepen.html','kroegbaas-logo-v14.webp')
 PUBLIC_IMAGES=('icon-192.png','icon-512.png','kroegbaas-email.png','kroegbaas-logo-v14.webp','logo.png','pub.webp','neon-pub-bg.webp','kraak-de-hit-share.png','score-display.ttf','score-display-OFL.txt')
 async def public_file(req):
-    return web.FileResponse(ROOT/'web'/req.path.lstrip('/'),headers={'Cache-Control':'no-cache'})
+    path=ROOT/'web'/req.path.lstrip('/')
+    # Serve CSS with an explicit browser-compatible MIME type; keep nosniff enabled.
+    if req.path=='/style.css':
+        return web.Response(body=path.read_bytes(),content_type='text/css',charset='utf-8',headers={'Cache-Control':'no-cache'})
+    return web.FileResponse(path,headers={'Cache-Control':'no-cache'})
 for filename in PUBLIC_FILES:
     app.router.add_get('/'+filename,public_file)
 for filename in PUBLIC_IMAGES:
