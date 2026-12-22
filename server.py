@@ -830,14 +830,18 @@ app=web.Application(client_max_size=32*1024,middlewares=[no_cache]);app['rooms']
 # All non-public files (including source, SQL and instructions) are unreachable.
 PUBLIC_FILES=('analytics.js','app.js','style.css','config.js','sw.js','manifest.webmanifest','beheer.js','withdraw.js','herroepen.html','kroegbaas-logo-v14.webp')
 PUBLIC_IMAGES=('icon-192.png','icon-512.png','kroegbaas-email.png','kroegbaas-logo-v14.webp','logo.png','pub.webp','neon-pub-bg.webp','kraak-de-hit-share.png','score-display.ttf','score-display-OFL.txt')
+PUBLIC_MEDIA=('kb-promo-general.mp4','kb-promo-kraak.mp4','kb-promo-general.webp','kb-promo-kraak.webp')
 async def public_file(req):
     path=ROOT/'web'/req.path.lstrip('/')
     # Serve CSS with an explicit browser-compatible MIME type; keep nosniff enabled.
     if req.path=='/style.css':
         return web.Response(body=path.read_bytes(),content_type='text/css',charset='utf-8',headers={'Cache-Control':'no-cache'})
+    if path.name in PUBLIC_MEDIA:
+        content_type='video/mp4' if path.suffix=='.mp4' else 'image/webp'
+        return web.FileResponse(path,headers={'Cache-Control':'no-cache','Content-Type':content_type})
     return web.FileResponse(path,headers={'Cache-Control':'no-cache'})
 for filename in PUBLIC_FILES:
     app.router.add_get('/'+filename,public_file)
-for filename in PUBLIC_IMAGES:
+for filename in PUBLIC_IMAGES+PUBLIC_MEDIA:
     app.router.add_get('/assets/'+filename,public_file)
 if __name__=='__main__':web.run_app(app,host='0.0.0.0',port=int(os.getenv('PORT','8080')),access_log=None)
