@@ -147,7 +147,28 @@
       window.gtag('event',name,payload);
     } catch {} // Analytics failures must never affect payment or gameplay.
   }
-  window.KBAnalytics = Object.freeze({checkout:data=>track('begin_checkout',data),purchase:data=>track('purchase',data)});
+  // The funnel accepts only predefined event and product names. No room,
+  // user, nickname, answer, score, purchase token or URL from gameplay is sent.
+  const trialEvents = new Set(['trial_lobby','trial_start','trial_complete','trial_exit','trial_buy_click']);
+  const trialGames = Object.freeze({solo:['/scherm/kraak-de-hit','Kraak de Hit'],classic:['/scherm/proberen','Het Kroegspel']});
+  const productNames = new Set(['Kraak de Hit','Basis','Grote Kroegquiz','Ultimate','All-in','Hollands','Piratenhits / Geheime Zender','Feest & fout','60s–80s','90s & 00s','2010–nu','Kerst']);
+  function funnel(event, product) {
+    try {
+      if (!started || !allowed()) return false;
+      let page, detail;
+      if (trialEvents.has(event) && Object.prototype.hasOwnProperty.call(trialGames,product)) {
+        page = trialGames[product]; detail = {trial_game:product};
+      } else if (event === 'product_selected' && productNames.has(product)) {
+        page = views.buy; detail = {product_name:product};
+      } else return false;
+      window.gtag('event',event,{
+        send_to:ID, page_location:new URL(page[0],origin).href, page_title:page[1],
+        ...detail
+      });
+      return true;
+    } catch { return false; }
+  }
+  window.KBAnalytics = Object.freeze({checkout:data=>track('begin_checkout',data),purchase:data=>track('purchase',data),funnel});
 
   function mount() {
     if (!document.body) return;
