@@ -201,15 +201,54 @@ async def depart(r,p,permanent=False):
 def normalize_conjunctions(value):
     # Treat only the standalone Dutch/English conjunctions as interchangeable.
     # Do not replace letter sequences inside names such as The Band or Enya.
-    return re.sub(r'&|(?<!\w)(?:and|en)(?!\w)', ' en ', str(value or '').casefold())
+    value=str(value or '').casefold()
+    # P!nk uses a stylized i; a normal keyboard spelling must score identically.
+    value=re.sub(r'(?<!\w)p!nk(?!\w)', 'pink', value)
+    return re.sub(r'&|(?<!\w)(?:and|en)(?!\w)', ' en ', value)
 
 def normalized(value):
     value=unicodedata.normalize('NFKD',normalize_conjunctions(value))
     return ''.join(c for c in value if c.isalnum() and not unicodedata.combining(c))
-def matching(given,expected):
+# Curated equivalent artist names only: never accept arbitrary prefixes,
+# individual words, automatically generated initials or arbitrary shortened titles.
+ARTIST_EQUIVALENTS=(
+    ('REO Speedwagon','REO'),
+    ('Creedence Clearwater Revival','CCR'),
+    ('Electric Light Orchestra','ELO'),
+    ('Red Hot Chili Peppers','RHCP'),
+    ("Guns N' Roses",'GNR','Guns and Roses'),
+    ('Orchestral Manoeuvres In The Dark','OMD'),
+    ('Emerson, Lake & Palmer','ELP'),
+    ('Crosby, Stills, Nash & Young','CSNY'),
+    ('System Of A Down','SOAD'),
+    ('Rage Against The Machine','RATM'),
+    ('Queens Of The Stone Age','QOTSA'),
+    ('My Chemical Romance','MCR'),
+    ('Pet Shop Boys','PSB'),
+    ('Backstreet Boys','BSB'),
+    ('Swedish House Mafia','SHM'),
+    ('Stone Temple Pilots','STP'),
+    ('One Direction','1D'),
+    ('Jennifer Lopez','J.Lo'),
+    ('Is Ook Schitterend','IOS'),
+    ('Daryl Hall & John Oates','Hall & Oates'),
+    ('DJ Paul Elstak','Paul Elstak'),
+    ('Golden Earring','Golden Earrings'),
+    ('2Pac','Tupac','Tupac Shakur'),
+)
+ARTIST_ALIAS_INDEX={
+    normalized(name):tuple(other for other in group if other!=name)
+    for group in ARTIST_EQUIVALENTS for name in group
+}
+
+def artist_aliases(value):
+    return ARTIST_ALIAS_INDEX.get(normalized(value),())
+
+def matching(given,expected,artist=False):
     a,b=normalized(given),normalized(expected)
     if not a:return False
     if a==b:return True
+    if artist and a in {normalized(v) for v in artist_aliases(expected)}:return True
     # Only tolerate a single edit in longer answers. DJ can override.
     if min(len(a),len(b))<7 or abs(len(a)-len(b))>1:return False
     if len(a)==len(b):return sum(x!=y for x,y in zip(a,b))==1 or any(a==b[:i]+b[i+1]+b[i]+b[i+2:] for i in range(len(b)-1))
@@ -220,7 +259,7 @@ async def quiz_end(r):
     t=r['tracks'][r['round']];r['quizFeedback']={}
     for x in r['players']:
         if x['id'] not in r['eligible']:continue
-        a=r['quizAnswers'].get(x['id'],{});artist=matching(a.get('artist'),t['artist']);title=matching(a.get('title'),t['title']);x['points']+=int(artist)+int(title);r['quizFeedback'][x['id']]=dict(artist=artist,title=title,points=int(artist)+int(title))
+        a=r['quizAnswers'].get(x['id'],{});artist=matching(a.get('artist'),t['artist'],artist=True);title=matching(a.get('title'),t['title']);x['points']+=int(artist)+int(title);r['quizFeedback'][x['id']]=dict(artist=artist,title=title,points=int(artist)+int(title))
     await result(r,'Tijd om!')
 async def quiz_open(r):
     r['phase']='play';r['deadline']=int(time.time()*1000)+r['quizSeconds']*1000;schedule(r)
@@ -675,6 +714,7 @@ def hit_typo_match(guess,expected):
 
 # Exact names of other known artists must not accidentally score via fuzzy matching.
 HIT_KNOWN_ARTISTS={f for t in (SOLO_CATALOG+CAT) for f in hit_open_forms(t['artist'],True)}
+HIT_KNOWN_ARTIST_ALIASES={f for group in ARTIST_EQUIVALENTS for name in group for f in hit_open_forms(name,True)}
 
 def hit_correct(q,guess):
     if q['options']:
@@ -689,7 +729,11 @@ def hit_correct(q,guess):
     guesses=hit_open_forms(guess,is_artist)
     if not guesses:return False
     if guesses & accepted:return True
-    if is_artist and guesses & HIT_KNOWN_ARTISTS:return False
+    if is_artist:
+        # Aliases must match exactly, not via fuzzy comparison with short acronyms.
+        alias_forms={f for candidate in candidates for alias in artist_aliases(candidate) for f in hit_open_forms(alias,True)}
+        if guesses & alias_forms:return True
+        if guesses & (HIT_KNOWN_ARTISTS | HIT_KNOWN_ARTIST_ALIASES):return False
     return any(hit_typo_match(g,a) for g in guesses for a in accepted)
 
 def hit_state(s):
