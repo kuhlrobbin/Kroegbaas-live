@@ -581,7 +581,7 @@ async def index(req):
         link=url+('/?challenge='+code if re.fullmatch(r'[A-Za-z0-9_-]{32}',code) else '/?daily=1')
         ha=req.query.get('hitAttempt','')
         if re.fullmatch(r'(?:[1-9]|[1-4][0-9]|50)',ha):link=url+'/?hitSeason=2026&hitAttempt='+ha
-        title='Kraak de Hit – Kun jij deze score verslaan?';description='Het Nederlands muziekkampioenschap 2026. Speel 50 vaste pogingen en klim op de landelijke ranglijst.'
+        title='Kraak de Hit – Kun jij deze score verslaan?';description='Het Nederlands muziekkampioenschap 2026. Speel 50 vaste rondes en klim op de landelijke ranglijst.'
         tags='<meta name="robots" content="noindex,nofollow"><meta property="og:title" content="'+escape(title,quote=True)+'"><meta property="og:description" content="'+escape(description,quote=True)+'"><meta property="og:type" content="website"><meta property="og:url" content="'+escape(link,quote=True)+'"><meta property="og:image" content="'+escape(url+'/assets/kraak-de-hit-share.png?v=score2',quote=True)+'">'
         return web.Response(text=page.replace('</head>',tags+'</head>'),content_type='text/html',headers={'Cache-Control':'no-store'})
     return web.FileResponse(ROOT/'web/index.html',headers={'Cache-Control':'no-store'})
@@ -883,7 +883,7 @@ def hit_board(c,owner,kind,attempt):
     args=[registry.MODE,HIT_EDITION]
     where='r.mode=? AND r.genre=? AND r.ranked=1 AND r.finished=1'
     if kind=='attempt':
-        if type(attempt) is not int or not 1<=attempt<=len(HIT_BANK):raise ValueError('Ongeldige poging.')
+        if type(attempt) is not int or not 1<=attempt<=len(HIT_BANK):raise ValueError('Ongeldige ronde.')
         where+=' AND r.day=?';args.append(f'2026-{attempt:03d}')
     elif kind not in ('total','best','average'):raise ValueError('Onbekend klassement.')
     base=f'''WITH rounds AS (SELECT r.owner,r.nick,r.score,v.duration_ms,r.updated,ROW_NUMBER() OVER(PARTITION BY r.owner ORDER BY r.score DESC,v.duration_ms ASC,r.updated ASC,r.id ASC) AS rn FROM solo_runs r JOIN solo_speed_v2 v ON v.mode=r.mode AND v.owner=r.owner AND v.id=r.id WHERE {where}), totals AS ('''
@@ -928,11 +928,11 @@ async def solo_endpoint(req):
                 out=hit_summary(c,owner);out['mine']=hit_board(c,owner,'total',1)['mine'];return web.json_response(out)
             if act in ('start','practice'):
                 done,active=hit_history(c,owner);practice=act=='practice'
-                if closed and not practice:raise ValueError('Het kampioenschap is afgesloten. Je kunt alle pogingen blijven oefenen.')
+                if closed and not practice:raise ValueError('Het kampioenschap is afgesloten. Je kunt alle rondes blijven oefenen.')
                 if not practice and active:return web.json_response(hit_state(active))
                 attempt=m.get('attempt') if practice else len(done)+1
-                if type(attempt) is not int or not 1<=attempt<=len(HIT_BANK):raise ValueError('Alle officiële pogingen zijn voltooid.')
-                if practice and not closed and not any(x['attempt']==attempt for x in done):raise ValueError('Oefen alleen een eerder afgeronde poging.')
+                if type(attempt) is not int or not 1<=attempt<=len(HIT_BANK):raise ValueError('Alle officiële rondes zijn voltooid.')
+                if practice and not closed and not any(x['attempt']==attempt for x in done):raise ValueError('Oefen alleen een eerder afgeronde ronde.')
                 nick=hit_nick((done[-1]['nick'] if done else m.get('nick')) if not practice else next((x['nick'] for x in done if x['attempt']==attempt), (done[-1]['nick'] if done else 'Muziekkenner')))
                 if practice:
                     c.execute('DELETE FROM solo_runs WHERE mode=? AND owner=? AND genre=? AND ranked=0',(registry.MODE,owner,HIT_EDITION))
@@ -940,7 +940,7 @@ async def solo_endpoint(req):
                 c.execute('INSERT INTO solo_runs (mode,owner,id,nick,genre,kind,level,n,ranked,timed,day,finished,score,updated,snapshot) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',(registry.MODE,owner,s['id'],nick,HIT_EDITION,'practice' if practice else 'official','fixed',HIT_COUNT,int(not practice),1,f'2026-{attempt:03d}',0,0,time.time(),json.dumps(s,ensure_ascii=False)))
                 return web.json_response(hit_state(s))
             row=c.execute('SELECT snapshot FROM solo_runs WHERE mode=? AND owner=? AND id=? AND genre=?',(registry.MODE,owner,str(m.get('id',''))[:100],HIT_EDITION)).fetchone()
-            if not row:raise ValueError('Poging niet gevonden. Ga terug naar het spelmenu.')
+            if not row:raise ValueError('Ronde niet gevonden. Ga terug naar het spelmenu.')
             s=json.loads(row['snapshot'])
             if closed and not s['practice'] and not s['finished']:raise ValueError('Het kampioenschap is afgesloten. Ga naar het spelmenu om te oefenen.')
             if s['finished'] or act=='resume' or type(m.get('idx')) is not int or m['idx']!=s['idx']:return web.json_response(hit_state(s))
