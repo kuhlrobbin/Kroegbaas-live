@@ -1352,4 +1352,460 @@ body:has(#app .hit-competition) #hamburgerNav{top:102px;background:#24364b;borde
 @media(prefers-reduced-motion:reduce){#app .hit-competition *,#app .hit-competition *:before,#app .hit-competition *:after{animation:none!important;transition:none!important}}
 
 </style>
-</head><body><main><header><button id="headerBack" type="button" class="outline header-back" aria-label="Vorige scherm" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button><a class="home-logo-link" id="homeLogo" href="/" aria-label="Naar het hoofdmenu"><img class="header-logo" src="assets/kroegbaas-logo-v14.webp" alt="De Kroegbaas Live – het muziekspel van De Tapkar"></a><span id="status" class="status">● Verbinden</span><button id="openLobbyTile" class="outline open-lobby-tile" type="button" hidden aria-label="Terug naar open lobby"><span>Open lobby</span><small></small></button><button id="hamburger" type="button" class="outline hamburger" aria-label="Menu" aria-expanded="false" aria-controls="hamburgerNav"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></header><nav id="hamburgerNav" class="hamburger-nav" aria-label="Hoofdmenu" hidden><button data-nav="account">Mijn aankopen / inloggen</button><button data-nav="buy">Spellenwinkel</button><button data-nav="gift">Cadeaucode</button><button id="rules" data-nav="rules">Spelregels</button><button data-nav="preferences">Instellingen</button><a href="/hulp.html">Hulp &amp; veelgestelde vragen</a></nav><div id="uxFeedback" class="ux-feedback" hidden><span id="uxFeedbackText" role="status" aria-live="polite"></span><button id="uxFeedbackClose" type="button" aria-label="Melding sluiten">×</button></div><div id="notice" role="status" hidden></div><div id="connection" role="status" hidden></div><div id="presence" role="status" aria-live="polite" hidden></div><div id="app"><noscript>Schakel JavaScript in om te spelen. <a href="/informatie.html#prijzen">Bekijk spellen en prijzen</a> of <a href="/informatie.html#contact">neem contact op</a>.</noscript></div><footer><nav class="legal-nav" aria-label="Bedrijfsinformatie"><a href="/informatie.html#voorwaarden">Voorwaarden</a><a href="/informatie.html#privacy">Privacy</a><a href="/herroepen.html">Aankoop herroepen</a><a href="/informatie.html#contact">Contact</a></nav><p class="copyright">© 2026 De Tapkar · De Kroegbaas · Versie 1.2</p></footer></main><script src="/analytics.js?v=2"></script><script src="app.js?v=1.2-sales8-kraak-premium"></script></body></html>
+<style id="kb-kraak-compact-v1">
+/* Fit Kraak de Hit in the usable viewport. No clipping: long titles and
+   accessibility zoom can still grow, and other screens remain unchanged. */
+body:has(#app .kb-hit-playing) main{
+ min-height:100dvh;
+ padding-block:max(5px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-bottom))!important;
+ padding-inline:clamp(10px,3vw,20px);
+}
+body:has(#app .kb-hit-playing) main>header{
+ grid-template-columns:44px minmax(0,1fr) 44px;
+ min-height:44px!important;height:auto;gap:8px;
+ padding:0 0 5px!important;margin-bottom:6px!important;
+}
+body:has(#app .kb-hit-playing) header .header-logo{width:77px!important;max-height:42px!important;object-fit:contain}
+body:has(#app .kb-hit-playing) header .hamburger,body:has(#app .kb-hit-playing) header .header-back{width:42px;min-width:42px;height:42px;min-height:42px}
+body:has(#app .kb-hit-playing) #hamburgerNav{top:55px;max-height:calc(100dvh - 65px)}
+body:has(#app .kb-hit-playing) main>footer{display:none!important}
+#app .hit-competition.kb-hit-playing{
+ --hit-gap:clamp(5px,1.05dvh,10px);
+ display:grid;gap:var(--hit-gap);margin:0 auto!important;
+}
+#app .kb-hit-playing .kb-hit-topline{padding:0 0 2px;border:0;gap:8px}
+#app .kb-hit-playing .kb-hit-heading{min-width:0;display:grid;gap:3px}
+#app .kb-hit-playing .kb-hit-topline h1{font-size:clamp(17px,4.7vw,24px);line-height:1.04}
+#app .kb-hit-playing .kb-hit-roundline{font-size:clamp(11px,3.3vw,14px);line-height:1.2;padding:0;gap:2px 6px}
+#app .kb-hit-playing .kb-hit-roundline small{font-size:10px}
+#app .kb-hit-playing .kb-hit-scorechip{min-height:34px;padding:6px 9px;border-radius:9px;font-size:clamp(16px,4.45vw,22px)}
+#app .kb-hit-playing .solo-progress{height:5px;margin:0}
+#app .kb-hit-playing .kb-premium-clue{
+ padding:clamp(11px,2.1dvh,20px) 13px!important;
+ min-height:clamp(107px,17.4dvh,160px);
+ border-radius:14px;
+}
+#app .kb-hit-playing .kb-hit-question-copy{gap:5px}
+#app .kb-hit-playing .kb-premium-clue .eyebrow{font-size:clamp(10px,2.8vw,13px);line-height:1.15}
+#app .kb-hit-playing .kb-premium-clue h2{font-size:clamp(17px,4.6vw,24px);max-width:83%;line-height:1.15!important}
+#app .kb-hit-playing .kb-premium-clue .solo-lines{
+ font-size:clamp(21px,5.75vw,32px);line-height:1.12!important;
+ max-width:100%;
+}
+#app .kb-hit-playing .kb-hit-vinyl{width:39%;max-width:185px;right:-11%;opacity:.73}
+#app .kb-hit-playing .kb-hit-wave{height:25%;opacity:.46}
+#app .kb-hit-playing .kb-premium-timer .kb-timer-row{
+ min-height:0;padding:0;gap:13px;
+}
+#app .kb-hit-playing .kb-hit-dial{width:clamp(45px,7.8dvh,65px);padding:4px}
+#app .kb-hit-playing .kb-hit-dial:before{inset:4px}
+#app .kb-hit-playing .kb-hit-dial b{font-size:clamp(16px,4.6vw,22px)}
+#app .kb-hit-playing .kb-hit-current-points{gap:2px;padding:1px 0 1px 13px}
+#app .kb-hit-playing .kb-hit-current-points strong{font-size:clamp(22px,6.1vw,30px)}
+#app .kb-hit-playing .kb-hit-current-points small{font-size:clamp(10px,3vw,13px);white-space:normal;line-height:1.18}
+#app .kb-hit-playing .kb-premium-timer.is-correct .kb-hit-current-points small{color:#a7f5c7}
+#app .kb-hit-playing .kb-premium-timer.is-wrong .kb-hit-current-points small{color:#ffb5b5}
+#app .kb-hit-playing .solo-options{gap:clamp(4px,.75dvh,7px)}
+#app .kb-hit-playing .solo-options button.outline{
+ min-height:clamp(44px,6.8dvh,56px);
+ gap:8px;padding:5px 10px!important;
+ font-size:clamp(14px,4vw,18px);
+ line-height:1.18;border-radius:10px;
+}
+#app .kb-hit-playing .kb-answer-letter{width:27px;height:27px;border-radius:7px;font-size:15px}
+#app .kb-hit-playing .kb-hit-answer-mark{font-size:20px}
+#app .kb-hit-playing #hitAnswerForm{gap:4px}
+#app .kb-hit-playing #hitAnswerForm label{font-size:13px;line-height:1.2}
+#app .kb-hit-playing #hitAnswer{min-height:44px;padding:8px 10px}
+#app .kb-hit-playing #hitAnswerForm>button{min-height:44px;margin:0;padding:7px 10px}
+#app .kb-hit-playing .kb-hit-open-result{margin:0;padding:2px 1px;font-size:13px;line-height:1.25;color:#b9ccdf;overflow-wrap:anywhere}
+#app .kb-hit-playing .kb-hit-open-result strong{color:#f5fbff;font-weight:800}
+#app .kb-hit-playing .kb-hit-actions{
+ display:flex;align-items:stretch;justify-content:flex-end;gap:7px;
+}
+#app .kb-hit-playing .kb-hit-actions button{
+ min-height:44px;margin:0!important;padding:7px 10px!important;border-radius:11px;line-height:1.15;
+}
+#app .kb-hit-playing .kb-hit-actions :is(#soloNext,#trialNext){
+ flex:1 1 0;min-width:0;width:auto;font-size:clamp(14px,4vw,17px);
+}
+#app .kb-hit-playing .kb-hit-actions :is(#soloExit,#soloBack){
+ flex:0 1 auto;width:auto;max-width:42%;font-size:clamp(12px,3.25vw,14px);
+}
+#app .kb-hit-playing .kb-hit-compact-compare{
+ margin:0;padding:0 2px;color:#b9cede;font-size:clamp(11px,3vw,13px);
+ text-align:center;line-height:1.25;
+}
+#app .kb-hit-playing .kb-hit-compact-compare b{color:#eef6ff}
+@media (max-height:660px) and (max-width:760px){
+ #app .hit-competition.kb-hit-playing{--hit-gap:5px}
+ #app .kb-hit-playing .kb-premium-clue{padding:9px 11px!important;min-height:104px}
+ #app .kb-hit-playing .kb-premium-clue h2{font-size:17px}
+ #app .kb-hit-playing .kb-premium-clue .solo-lines{font-size:21px}
+ #app .kb-hit-playing .kb-hit-dial{width:45px}
+ #app .kb-hit-playing .solo-options button.outline{min-height:44px}
+}
+@media (max-height:570px) and (max-width:760px) and (orientation:portrait){
+ body:has(#app .kb-hit-playing) main>header{padding-bottom:2px!important;margin-bottom:3px!important}
+ body:has(#app .kb-hit-playing) header .header-logo{max-height:36px!important}
+ #app .hit-competition.kb-hit-playing{--hit-gap:3px}
+ #app .kb-hit-playing .kb-hit-topline h1{font-size:16px}
+ #app .kb-hit-playing .kb-hit-topline{padding:0}
+ #app .kb-hit-playing .kb-hit-heading{gap:2px}
+ #app .kb-hit-playing .kb-premium-clue{padding:6px 9px!important;min-height:80px}
+ #app .kb-hit-playing .kb-premium-clue h2{font-size:16px;max-width:100%}
+ #app .kb-hit-playing .kb-premium-clue .solo-lines{font-size:18px}
+ #app .kb-hit-playing .kb-hit-question-copy{gap:3px}
+ #app .kb-hit-playing .kb-hit-vinyl{opacity:.42}
+ #app .kb-hit-playing .kb-hit-wave{opacity:.25}
+ #app .kb-hit-playing .kb-hit-current-points strong{font-size:21px}
+ #app .kb-hit-playing .kb-hit-dial{width:42px}
+ #app .kb-hit-playing .solo-options button.outline{min-height:44px;font-size:14px}
+}
+@media (orientation:landscape) and (max-height:520px) and (min-width:560px){
+ body:has(#app .kb-hit-playing) main{--content:960px}
+ #app .hit-competition.kb-hit-playing{
+  max-width:900px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5px 12px;
+  align-items:start;
+ }
+ #app .kb-hit-playing .kb-hit-topline,#app .kb-hit-playing .solo-progress,#app .kb-hit-playing .kb-hit-actions,#app .kb-hit-playing .kb-hit-compact-compare,#app .kb-hit-playing .inline-message{grid-column:1/-1}
+ #app .kb-hit-playing .kb-premium-clue{grid-column:1;grid-row:3;min-height:90px;padding:9px 11px!important}
+ #app .kb-hit-playing .kb-premium-timer{grid-column:1;grid-row:4}
+ #app .kb-hit-playing .solo-options,#app .kb-hit-playing #hitAnswerForm{grid-column:2;grid-row:3/span 2}
+ #app .kb-hit-playing .kb-hit-open-result{grid-column:1/-1}
+ #app .kb-hit-playing .kb-premium-clue .solo-lines{font-size:21px}
+ #app .kb-hit-playing .kb-premium-clue h2{font-size:17px}
+}
+</style>
+<style id="kb-kraak-bottom-v1">
+/* Kraak de Hit: one full-width primary action, at the viewport bottom.
+   Keep the compact layout, with the exit next to the score. */
+body:has(#app .kb-hit-playing) #app{
+ flex:1 0 auto;display:flex;flex-direction:column;min-height:0;
+}
+#app .hit-competition.kb-hit-playing{
+ flex:1 0 auto;display:flex;flex-direction:column;
+}
+#app .kb-hit-playing .kb-hit-topline{gap:6px;flex:none}
+#app .kb-hit-playing .kb-hit-heading{flex:1;min-width:0}
+#app .kb-hit-playing .kb-hit-topline :is(#soloExit,#soloBack){
+ flex:0 0 auto;width:auto;min-width:44px;min-height:44px;
+ margin:0;padding:5px 8px!important;
+ border-radius:9px;font-size:clamp(11px,3vw,13px);
+ line-height:1.15;white-space:nowrap;background:#25394d;
+}
+#app .kb-hit-playing .kb-hit-actions{
+ flex:none;display:block;margin-top:auto;
+ position:sticky;bottom:max(4px,env(safe-area-inset-bottom));z-index:5;
+ width:100%;
+ padding-top:3px;
+ background:#203248;
+ border-radius:11px;
+}
+#app .kb-hit-playing .kb-hit-actions :is(#soloNext,#trialNext){
+ width:100%;min-height:48px;display:flex;justify-content:center;
+ margin:0!important;padding:8px 12px!important;font-size:clamp(16px,4.6vw,19px);
+}
+@media(max-width:350px){
+ #app .kb-hit-playing .kb-hit-topline{gap:4px}
+ #app .kb-hit-playing .kb-hit-topline :is(#soloExit,#soloBack){padding-inline:6px!important}
+ #app .kb-hit-playing .kb-hit-scorechip{padding-inline:7px}
+ #app .kb-hit-playing .kb-hit-roundline{font-size:11px}
+}
+@media(orientation:landscape) and (max-height:520px) and (min-width:560px){
+ #app .hit-competition.kb-hit-playing{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto auto 1fr auto;}
+ #app .kb-hit-playing .kb-hit-actions{grid-column:1/-1;align-self:end}
+}
+</style>
+<style id="kb-homepage-game-theme-v1">
+/* Approved Kroegbaas design – violet, turquoise, gold, emerald feedback.
+   The scope is game screens, their entry/lobby, and the DJ/presentation views.
+   Homepage, store, account, checkout and administrator are not restyled. */
+body:is([data-game="classic"],[data-game="quiz"],[data-view="create"],[data-view="trial"],[data-view="join"],.presentation):not(.admin-page),
+body:has(#app .hit-competition){
+ --bg:#211733;--ink:#fffbff;--muted:#e7dff5;--gold:#ffdf72;--cyan:#82f9ed;--pink:#ed71e0;
+ --green:#77f5b5;--red:#ff959c;--line:#b577df;
+ --surface:#422461;--card:#35204e;--shadow:0 12px 30px #1c10294d;
+ --kb-violet:#4b2574;--kb-paper:#35204f;--kb-edge:#bc7ce2;--kb-teal:#82f9ed;
+ --kb-gold:#ffdf72;--kb-gold-gradient:linear-gradient(112deg,#ffe780 0%,#ffd357 54%,#ffb81b 100%);
+ color:var(--ink);
+ background:radial-gradient(ellipse at 12% -8%,#af40da66,transparent 58%),
+ radial-gradient(ellipse at 100% 100%,#128ba36b,transparent 55%),
+ linear-gradient(160deg,#61269a 0%,#352054 39%,#292344 67%,#18586b 100%);
+ background-attachment:fixed;
+}
+body:is([data-game="classic"],[data-game="quiz"],[data-view="create"],[data-view="trial"],[data-view="join"],.presentation):not(.admin-page) main>header,
+body:has(#app .hit-competition) main>header{border-color:#c292dc66}
+body:is([data-game="classic"],[data-game="quiz"],[data-view="create"],[data-view="trial"],[data-view="join"],.presentation):not(.admin-page) header :is(.header-back,.hamburger),
+body:has(#app .hit-competition) header :is(.header-back,.hamburger){
+ background:#5a2a7b80!important;border-color:#c393e19c!important;color:#fff!important;
+}
+body:is([data-game="classic"],[data-game="quiz"],[data-view="create"],[data-view="trial"],[data-view="join"],.presentation):not(.admin-page) :is(#hamburgerNav,#gameControls[open],#lobbyAdvanced[open]),
+body:has(#app .hit-competition) #hamburgerNav{
+ background:linear-gradient(140deg,#4c2870,#302044)!important;border-color:#d39dec!important;color:#fff;
+ box-shadow:0 12px 36px #160c2a86;
+}
+body:is([data-game="classic"],[data-game="quiz"],[data-view="create"],[data-view="trial"],[data-view="join"],.presentation):not(.admin-page) #app :is(.card,.hero,.lobby-start,.lobby-summary,.dj-device-card,.kb-invite-panel,.needs,.review,.practice-hint,.theft-hint,.quiz-score,.rating-card,.dj-pair-inline,.kb-trial-complete),
+#app .hit-competition{
+ color:#fffbff;background:linear-gradient(145deg,#502b77,#382253 78%);
+ border-color:#af75d5;box-shadow:0 8px 20px #1e0e3540;
+}
+body:is([data-game="classic"],[data-game="quiz"],[data-view="create"],[data-view="trial"],[data-view="join"],.presentation):not(.admin-page) #app :is(h1,h2,h3),
+#app .hit-competition :is(h1,h2,h3){color:#fffbff}
+body:is([data-game="classic"],[data-game="quiz"],[data-view="create"],[data-view="trial"],[data-view="join"],.presentation):not(.admin-page) #app :is(p,small,.small),
+#app .hit-competition :is(p,small){color:#ece2f6}
+body:is([data-game="classic"],[data-game="quiz"],[data-view="create"],[data-view="trial"],[data-view="join"],.presentation):not(.admin-page) #app .eyebrow,
+#app .hit-competition :is(.eyebrow,.kb-hit-championship){color:#ffdf72}
+body:is([data-game="classic"],[data-game="quiz"],[data-view="create"],[data-view="trial"],[data-view="join"],.presentation):not(.admin-page) #app :is(button.gold,a.btn.gold),
+#app .hit-competition button.gold{
+ background:var(--kb-gold-gradient)!important;border:1px solid #fff0a1!important;color:#22192b!important;
+ font-weight:850;box-shadow:0 4px 12px #10071f47;border-radius:12px;
+}
+body:is([data-game="classic"],[data-game="quiz"],[data-view="create"],[data-view="trial"],[data-view="join"],.presentation):not(.admin-page) #app :is(button.outline,a.btn.outline),
+#app .hit-competition button.outline{
+ background:linear-gradient(115deg,#552c7e,#432263);border-color:#bc83e1;color:#fff;
+}
+body:is([data-game="classic"],[data-game="quiz"],[data-view="create"],[data-view="trial"],[data-view="join"],.presentation):not(.admin-page) #app :is(input:not([type="checkbox"]):not([type="radio"]),select,textarea),
+#app .hit-competition input{
+ color:#fff;background:#2c1a47;border-color:#c094e4;border-radius:10px;
+}
+body:is([data-game="classic"],[data-game="quiz"],[data-view="create"],[data-view="trial"],[data-view="join"],.presentation):not(.admin-page) #app :is(button,input,select,textarea):focus-visible,
+#app .hit-competition :is(button,input,select):focus-visible{outline:2px solid #82f9ed;outline-offset:3px}
+body:is([data-game="classic"],[data-game="quiz"],.presentation) #app .progress,
+#app .kb-hit-playing .solo-progress{background:#a27ac44f;border-radius:999px}
+body:is([data-game="classic"],[data-game="quiz"],.presentation) #app .progress i,
+#app .kb-hit-playing .solo-progress i{background:linear-gradient(90deg,#20cde5,#82f9ed);box-shadow:0 0 9px #35f0ef50}
+/* Kraak de Hit: follow the approved render while retaining the fitted layout. */
+#app .hit-competition{
+ --hit-ink:#fffbff;--hit-muted:#e7dff5;--hit-blue:#82f9ed;--hit-gold:#ffdf72;--hit-panel:#432363;--hit-edge:#bd84de;
+}
+#app .hit-competition :is(.hit-hero,.hit-stat-grid>div,.hit-facts>span,.hit-compare,.hit-achievements,.hit-history-row){
+ background:linear-gradient(140deg,#502d76,#35204f);border-color:#ab79cf
+}
+#app .hit-competition :is(.solo-score-big,.hit-stat-grid strong,.hit-stat-grid b,.hit-rank-row strong){color:#ffdf72}
+#app .hit-competition .hit-rank-row{border-color:#ae7fd060}
+#app .hit-competition .hit-rank-me{background:linear-gradient(105deg,#51316f,#28545f);border-color:#82f9ed}
+#app .hit-competition .kb-trial-complete{background:linear-gradient(135deg,#5b3290,#285b6f);border-color:#bfa5e4}
+#app .kb-hit-playing .kb-hit-scorechip{
+ background:var(--kb-gold-gradient);border-color:#ffe98a;color:#261c2e;
+}
+#app .kb-hit-playing .kb-hit-roundline,#app .kb-hit-playing .kb-hit-roundline small{color:#ebdef6}
+#app .kb-hit-playing .kb-hit-topline :is(#soloExit,#soloBack){background:transparent!important;border-color:#cb99e3a8;color:#fff}
+#app .hit-competition.kb-hit-playing{background:none!important;box-shadow:none!important;border:0!important}
+#app .kb-hit-playing .kb-premium-clue{
+ background:linear-gradient(124deg,#45206e 0%,#2c124c 64%,#4a1f68 100%) padding-box,
+ linear-gradient(125deg,#a25ce1,#f36adf 72%,#cc5ded) border-box;
+ border-color:transparent;border-radius:15px;box-shadow:0 7px 20px #1b0c2e65;
+}
+#app .kb-hit-playing .kb-premium-clue:before{background:radial-gradient(ellipse at 95% 0%,#ea52d95c,transparent 51%),radial-gradient(ellipse at 87% 70%,#2bdfe52b,transparent 53%)}
+#app .kb-hit-playing .kb-premium-clue .eyebrow{color:#ecdafa}
+#app .kb-hit-playing .kb-premium-clue h2{color:#fffdfc}
+#app .kb-hit-playing .kb-premium-clue .solo-lines{color:#ffdf72;text-shadow:0 2px 6px #231236b0}
+#app .kb-hit-playing .kb-hit-vinyl{
+ right:-13%;width:49%;max-width:230px;aspect-ratio:1;border:0;border-radius:0;
+ background:url('/assets/kb-neon-vinyl.webp') center center/contain no-repeat;
+ opacity:.92;box-shadow:none;
+}
+#app .kb-hit-playing .kb-hit-vinyl:after{content:none}
+#app .kb-hit-playing .kb-hit-wave{
+ right:16%;width:33%;height:34%;opacity:.8;
+ background:repeating-linear-gradient(90deg,transparent 0 6px,#28e7f6 6px 8px,#65ffed66 8px 9px,transparent 10px 12px);
+ filter:drop-shadow(0 0 4px #23d5f1a0);
+}
+#app .kb-hit-playing .kb-hit-dial{background:conic-gradient(#31e8e4 0 var(--hit-left,100%),#9471b358 0);box-shadow:0 0 14px #2ce3df42}
+#app .kb-hit-playing .kb-hit-dial:before{background:#321d50}
+#app .kb-hit-playing .kb-hit-current-points{border-color:#c899e772}
+#app .kb-hit-playing .kb-hit-current-points strong{color:#ffdf72}
+#app .kb-hit-playing .kb-hit-current-points small{color:#fbf0ff}
+#app .kb-hit-playing .kb-premium-timer.urgent .kb-hit-dial{background:conic-gradient(#ff969c 0 var(--hit-left,0%),#9471b358 0)}
+#app .kb-hit-playing .kb-premium-timer.is-correct .kb-hit-dial{background:conic-gradient(#42f5b3 0 var(--hit-left,0%),#9471b358 0);box-shadow:0 0 16px #36ecab55}
+#app .kb-hit-playing .kb-premium-timer.is-correct .kb-hit-current-points small{color:#a7ffd2}
+#app .kb-hit-playing .kb-premium-timer.is-wrong .kb-hit-dial{background:conic-gradient(#ff8b98 0 var(--hit-left,0%),#9471b358 0)}
+#app .kb-hit-playing .solo-options button.outline{
+ background:linear-gradient(125deg,#62318c,#45246b);border-color:#ce80ec;color:#fffbff;
+ box-shadow:0 4px 11px #1b102d48;
+}
+#app .kb-hit-playing .solo-options button.outline:not(:disabled):hover{background:#70439c;border-color:#82f9ed}
+#app .kb-hit-playing .solo-options.kb-answered button:not(.hit-correct):not(.hit-wrong){
+ background:linear-gradient(120deg,#53277b,#3e205e);border-color:#b477d9;color:#fbf2ff;
+}
+#app .kb-hit-playing .kb-answer-letter{border-color:#55f2e5;background:#261b45;color:#e3fffd}
+#app .kb-hit-playing .solo-options button.hit-correct,#app .kb-hit-playing #hitAnswer.hit-correct{
+ background:linear-gradient(120deg,#137451,#07503b)!important;border-color:#55ffbd!important;
+ color:#f1fff8!important;box-shadow:0 0 15px #48f3b04d,inset 0 0 10px #52ffc323!important;
+}
+#app .kb-hit-playing .solo-options button.hit-wrong,#app .kb-hit-playing #hitAnswer.hit-wrong{
+ background:linear-gradient(120deg,#872b4c,#5e243e)!important;border-color:#ffa0ad!important;color:#fff5f6!important;
+}
+#app .kb-hit-playing .hit-correct .kb-answer-letter{background:#12664b;color:#f1fff6;border-color:#55ffbd}
+#app .kb-hit-playing .hit-wrong .kb-answer-letter{background:#77243e;color:#ffe8eb;border-color:#ffabb5}
+#app .kb-hit-playing .kb-hit-answer-mark{color:#61ffbc}
+#app .kb-hit-playing .hit-wrong .kb-hit-answer-mark{color:#ffc1cb}
+#app .kb-hit-playing :is(.kb-hit-open-result,.kb-hit-compact-compare){color:#eadcf4}
+#app .kb-hit-playing .kb-hit-actions{background:transparent;border-radius:12px}
+#app .kb-hit-playing .kb-hit-actions :is(#soloNext,#trialNext){
+ background:var(--kb-gold-gradient)!important;color:#23162e!important;border-color:#ffe98a!important;
+ box-shadow:0 5px 16px #130a284f;min-height:48px;
+}
+/* Live group games: a matching small header with the same question-card artwork.
+   Specific old fit selectors are deliberately retained or overridden only in color. */
+body.game-fit:is([data-game="classic"],[data-game="quiz"]) #app>.kb-group-roundhead{
+ align-items:center;gap:8px;min-width:0;color:#eadcf4;
+}
+body.game-fit #app .kb-group-heading{display:grid;gap:3px;min-width:0;flex:1}
+body.game-fit #app .kb-group-game-name{color:#fffbff;font-size:clamp(16px,4.6vw,23px);line-height:1.04;font-weight:850;letter-spacing:-.025em;text-transform:uppercase}
+body.game-fit #app .kb-group-heading>span{font-size:clamp(10px,2.9vw,13px);line-height:1.2}
+body.game-fit #app .kb-group-roundhead>b{font-size:clamp(10px,2.9vw,13px);text-align:right;color:#82f9ed;max-width:43%;overflow-wrap:anywhere}
+body.game-fit:is([data-game="classic"],[data-game="quiz"]) #app>.kb-round-task{
+ position:relative;isolation:isolate;overflow:hidden;
+ background:linear-gradient(124deg,#45206e,#2c124c 72%,#4a1f68) padding-box,linear-gradient(115deg,#a25ce1,#ec69d9) border-box!important;
+ border:1px solid transparent!important;box-shadow:0 7px 20px #1b0c2e55!important;
+ border-radius:14px!important;
+}
+body.game-fit:is([data-game="classic"],[data-game="quiz"]) #app>.kb-round-task:before{
+ content:"";position:absolute;z-index:-1;pointer-events:none;right:-8%;top:50%;
+ width:35%;max-width:155px;height:auto;aspect-ratio:1;transform:translateY(-50%);
+ background:url('/assets/kb-neon-vinyl.webp') center/contain no-repeat;opacity:.67;
+}
+body.game-fit:is([data-game="classic"],[data-game="quiz"]) #app>.kb-round-task:after{
+ content:"";position:absolute;z-index:-1;pointer-events:none;right:11%;top:32%;width:23%;height:40%;
+ background:repeating-linear-gradient(90deg,transparent 0 5px,#3ef4eb 5px 7px,transparent 8px 10px);
+ clip-path:polygon(0 47%,8% 40%,16% 42%,24% 26%,32% 35%,40% 15%,48% 26%,56% 8%,64% 19%,72% 3%,80% 16%,88% 0,100% 14%,100% 86%,88% 100%,80% 84%,72% 97%,64% 81%,56% 92%,48% 74%,40% 85%,32% 65%,24% 74%,16% 58%,8% 60%,0 53%);
+ opacity:.48;
+}
+body.game-fit:is([data-game="classic"],[data-game="quiz"]) #app .kb-task-label{color:#ecdcff;min-width:0;overflow-wrap:anywhere}
+body.game-fit:is([data-game="classic"],[data-game="quiz"]) #app .kb-task-meta .round-reward{
+ color:#2b1d32;background:#ffdf72;border-radius:7px;padding:4px 7px;box-shadow:0 2px 8px #1c103c40;
+}
+body.game-fit:is([data-game="classic"],[data-game="quiz"]) #app .kb-round-task h2.kb-task-question{
+ color:#fffdfc!important;max-width:91%;text-shadow:0 2px 6px #241133b5;
+}
+body.game-fit:is([data-game="classic"],[data-game="quiz"]) #app>.kb-dj-console,
+body.game-fit:is([data-game="classic"],[data-game="quiz"]) #app>.kb-player-console,
+body.game-fit:is([data-game="classic"],[data-game="quiz"]) #app>.kb-quiz-console{
+ background:linear-gradient(145deg,#4a286e,#35204e 65%,#30244f)!important;
+ border-color:#aa74d4!important;border-radius:15px!important;box-shadow:0 9px 22px #1c103c48!important;
+}
+body.game-fit:is([data-game="classic"],[data-game="quiz"]) #app>.dj-turn-notice{
+ background:#4b2b6f!important;border-left-color:#82f9ed!important;border-radius:9px!important;
+}
+body.game-fit:is([data-game="classic"],[data-game="quiz"]) #app .kb-dj-answer{
+ background:#30184e!important;border-left-color:#e879df!important;border-radius:9px!important;
+}
+body.game-fit:is([data-game="classic"],[data-game="quiz"]) #app .kb-dj-answer .eyebrow{color:#82f9ed!important}
+body.game-fit:is([data-game="classic"],[data-game="quiz"]) #app .kb-dj-answer h3{color:#ffdf72!important}
+body.game-fit:is([data-game="classic"],[data-game="quiz"]) #app .kb-dj-answer p:last-child{color:#f0e2f9}
+body.game-fit:is([data-game="classic"],[data-game="quiz"]) #app .kb-dj-step+.kb-dj-step{border-color:#bd82dc66!important}
+body.game-fit:is([data-game="classic"],[data-game="quiz"]) #app .kb-dj-step h3 span{background:#ffdf72;color:#2d1d39}
+body.game-fit:is([data-game="classic"],[data-game="quiz"]) #app :is(#open,#stationOpen){border-radius:11px!important}
+body.game-fit:is([data-game="classic"],[data-game="quiz"]) #app .kb-dj-minor button{color:#e9cffa!important}
+body.game-fit:is([data-game="classic"],[data-game="quiz"]) #app .kb-player-status h2{color:#ffdf72!important}
+body.game-fit:is([data-game="classic"],[data-game="quiz"]) #app .kb-player-status p{color:#f0e2f9!important}
+body.game-fit:is([data-game="classic"],[data-game="quiz"]) #app .bell:not(:disabled){
+ background:radial-gradient(circle at 42% 42%,#8150ad,#502874 53%,#301849 76%);
+ border:2px solid #70f8e9;box-shadow:0 0 16px #47f0e64d,0 0 28px #ec60c937,inset 0 0 22px #ffc56c25;color:#ffdf72;
+}
+body.game-fit:is([data-game="classic"],[data-game="quiz"]) #app .bell:disabled{
+ background:radial-gradient(circle at 45% 45%,#63437f,#36254f);border-color:#a488bb;
+ box-shadow:none;opacity:.68;
+}
+body.game-fit:is([data-game="classic"],[data-game="quiz"]) #app .kb-bell-status{color:#82f9ed}
+body.game-fit:is([data-game="classic"],[data-game="quiz"]) #app .bell:disabled+.kb-bell-status{color:#d8c6e8}
+body.game-fit:is([data-game="classic"],[data-game="quiz"]) #app .kb-judge-actions button.good{
+ background:linear-gradient(120deg,#147550,#08513c)!important;border-color:#55ffbd!important;color:#fff!important;border-radius:10px!important;
+}
+body.game-fit:is([data-game="classic"],[data-game="quiz"]) #app .kb-judge-actions button.danger{
+ background:linear-gradient(120deg,#872b4c,#5e243e)!important;border-color:#ff9eac!important;color:#fff!important;border-radius:10px!important;
+}
+body.game-fit:is([data-game="classic"],[data-game="quiz"]) #app>.competition-score{
+ background:linear-gradient(115deg,#532c7a,#2e4362);border:1px solid #d598ed83;border-radius:11px;
+ padding:6px 8px!important;color:#ffdf72!important;
+}
+body.game-fit:is([data-game="classic"],[data-game="quiz"]) #app .competition-score :is(.score-main,.score-lead){color:#ffdf72}
+body.game-fit:is([data-game="classic"],[data-game="quiz"]) #app .competition-score :is(.score-position,.score-gap){color:#82f9ed}
+body.game-fit:is([data-game="classic"],[data-game="quiz"]) #app .score-position{border-color:#82f9ed7a}
+body.game-fit:is([data-game="classic"],[data-game="quiz"]) #app .kb-group-timer{
+ display:flex;align-items:center;justify-content:center;gap:12px;margin:0 0 5px;
+}
+body.game-fit:is([data-game="classic"],[data-game="quiz"]) #app .kb-group-timer-dial{
+ --kb-quiz-left:100%;position:relative;display:grid;place-items:center;flex:none;
+ border-radius:50%;width:clamp(46px,8.5dvh,65px);aspect-ratio:1;padding:4px;
+ background:conic-gradient(#45eee1 0 var(--kb-quiz-left,100%),#9471b358 0);
+ box-shadow:0 0 14px #23ece856;
+}
+body.game-fit:is([data-game="classic"],[data-game="quiz"]) #app .kb-group-timer-dial:before{content:"";position:absolute;inset:4px;border-radius:50%;background:#342051;}
+body.game-fit:is([data-game="classic"],[data-game="quiz"]) #app #quizTimer{
+ position:relative;z-index:1;margin:0!important;color:#fff;font-size:clamp(16px,4.5vw,22px)!important;
+ font-weight:850;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums;
+}
+body.game-fit:is([data-game="classic"],[data-game="quiz"]) #app .kb-group-timer-label{color:#f2e8fc;font-size:13px;font-weight:650}
+body.game-fit:is([data-game="classic"],[data-game="quiz"]) #app .kb-quiz-time-track{display:none!important}
+body.game-fit:is([data-game="classic"],[data-game="quiz"]) #app .kb-quiz-console #quizForm label{color:#f8edff}
+body.game-fit:is([data-game="classic"],[data-game="quiz"]) #app .kb-quiz-console #quizForm input{border-color:#be91e2;color:#fff}
+body.game-fit:is([data-game="classic"],[data-game="quiz"]) #app .kb-quiz-console #quizForm button{border-radius:11px}
+body.game-fit:is([data-game="classic"],[data-game="quiz"]) #app .kb-quiz-console:has(#quizForm){display:flex;flex-direction:column;min-height:0}
+body.game-fit:is([data-game="classic"],[data-game="quiz"]) #app .kb-group-result-chips{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
+body.game-fit:is([data-game="classic"],[data-game="quiz"]) #app .kb-group-answer-chip{
+ border-radius:8px;border:1px solid #79e1b4;background:#15513e;color:#eafff3;
+ padding:4px 7px;font-size:12px;font-weight:750;line-height:1.2;
+}
+body.game-fit:is([data-game="classic"],[data-game="quiz"]) #app .kb-group-answer-chip.is-wrong{background:#6e2743;border-color:#ff9eac;color:#fff0f3}
+body.game-fit:is([data-game="classic"],[data-game="quiz"]) #app .kb-group-result-chips strong{color:#ffdf72;margin-left:auto}
+body:is([data-game="classic"],[data-game="quiz"],.presentation) #app .rankrow{background:#422463;border-color:#b87bdd8c;color:#fff}
+body:is([data-game="classic"],[data-game="quiz"],.presentation) #app .rankrow.me{background:linear-gradient(115deg,#533284,#27596c);border-color:#82f9ed}
+body:is([data-game="classic"],[data-game="quiz"],.presentation) #app .rankrow.rank-leader{border-color:#ffdf728a}
+body:is([data-game="classic"],[data-game="quiz"],.presentation) #app .rankrow .ranknum{color:#82f9ed}
+body:is([data-game="classic"],[data-game="quiz"],.presentation) #app .rankrow :is(.coin,.delta){color:#ffdf72}
+body:is([data-game="classic"],[data-game="quiz"],.presentation) #app .rankrow .delta.neg{color:#ffa5b4}
+body:is([data-game="classic"],[data-game="quiz"]) #app .player{border-color:#c995e94d}
+body:is([data-game="classic"],[data-game="quiz"]) #app .code{color:#ffdf72}
+body:is([data-game="classic"],[data-game="quiz"]) #app .online-dot{color:#82f9ed}
+body:is([data-game="classic"],[data-game="quiz"]) #app .lobby-start{background:linear-gradient(125deg,#5b3286,#2b4a63);border-color:#a680ca}
+body:is([data-game="classic"],[data-game="quiz"],.presentation) #app .card.rating-card{border-color:#ac79d1}
+body:is([data-game="classic"],[data-game="quiz"],.presentation) #app .review.needs-review{border-color:#ffdf72}
+@media(min-height:740px) and (orientation:portrait){
+ body:has(#app .kb-hit-playing) header .header-logo{width:93px!important;max-height:51px!important}
+ body.game-fit:is([data-game="classic"],[data-game="quiz"]) main>header{height:48px;min-height:48px!important}
+ body.game-fit:is([data-game="classic"],[data-game="quiz"]) main>header .header-logo{max-height:40px!important;width:100px!important}
+}
+@media(max-height:660px) and (max-width:760px){
+ #app .kb-hit-playing .kb-hit-vinyl{width:42%;opacity:.69}
+ #app .kb-hit-playing .kb-hit-wave{opacity:.57}
+ body.game-fit:is([data-game="classic"],[data-game="quiz"]) #app .kb-group-game-name{font-size:16px}
+ body.game-fit:is([data-game="classic"],[data-game="quiz"]) #app .kb-group-timer-dial{width:46px}
+ body.game-fit:is([data-game="classic"],[data-game="quiz"]) #app .kb-quiz-console h2{font-size:19px!important}
+ body.game-fit:is([data-game="classic"],[data-game="quiz"]) #app .kb-quiz-console #quizForm label{font-size:13px!important}
+ body.game-fit:is([data-game="classic"],[data-game="quiz"]) #app .kb-quiz-console #quizForm input{min-height:44px!important}
+ body.game-fit:is([data-game="classic"],[data-game="quiz"]) #app .kb-quiz-console #quizForm button{min-height:44px!important}
+}
+@media(max-height:570px) and (max-width:760px) and (orientation:portrait){
+ #app .kb-hit-playing .kb-hit-vinyl{opacity:.42}
+ #app .kb-hit-playing .kb-hit-wave{opacity:.28}
+ body.game-fit:is([data-game="classic"],[data-game="quiz"]) #app>.kb-round-task:before{opacity:.42}
+}
+@media(orientation:landscape) and (max-height:520px){
+ body.game-fit:is([data-game="classic"],[data-game="quiz"]) #app .kb-group-game-name{font-size:15px}
+ body.game-fit:is([data-game="classic"],[data-game="quiz"]) #app .kb-group-roundhead>b{font-size:10px}
+ body.game-fit:is([data-game="classic"],[data-game="quiz"]) #app .kb-group-timer{margin:0 0 2px}
+ body.game-fit:is([data-game="classic"],[data-game="quiz"]) #app .kb-group-timer-dial{width:43px}
+}
+@media(prefers-reduced-motion:reduce){
+ body.game-fit:is([data-game="classic"],[data-game="quiz"]) #app .bell,
+ body.game-fit:is([data-game="classic"],[data-game="quiz"]) #app .kb-score-gained{animation:none!important}
+}
+/* The separately paired DJ station and manual review keep their existing controls. */
+body:is([data-game="classic"],[data-game="quiz"],.presentation) #app button.good{
+ background:linear-gradient(120deg,#147550,#08513c)!important;border-color:#55ffbd!important;color:#fff!important;
+}
+body:is([data-game="classic"],[data-game="quiz"],.presentation) #app button.danger,
+body:is([data-game="classic"],[data-game="quiz"]) #app button[data-correct].outline{
+ background:linear-gradient(120deg,#7c2d4d,#5c243d)!important;border-color:#ff9eac!important;color:#fff!important;
+}
+body.presentation #app .dj-device-card h3{color:#ffdf72}
+body.presentation #app .screen-ranks .rankrow{background:#442467;border-color:#cb8ce7}
+/* A long song title remains fully legible: lower the decoration, not the text size. */
+#app .kb-hit-playing .kb-hit-long-clue .kb-hit-vinyl{opacity:.30}
+#app .kb-hit-playing .kb-hit-long-clue .kb-hit-wave{opacity:.24}
+#app .kb-hit-playing .kb-premium-clue h2{text-shadow:0 1px 5px #1c102de0}
+</style>
+</head><body><main><header><button id="headerBack" type="button" class="outline header-back" aria-label="Vorige scherm" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button><a class="home-logo-link" id="homeLogo" href="/" aria-label="Naar het hoofdmenu"><img class="header-logo" src="assets/kroegbaas-logo-v14.webp" alt="De Kroegbaas Live – het muziekspel van De Tapkar"></a><span id="status" class="status">● Verbinden</span><button id="openLobbyTile" class="outline open-lobby-tile" type="button" hidden aria-label="Terug naar open lobby"><span>Open lobby</span><small></small></button><button id="hamburger" type="button" class="outline hamburger" aria-label="Menu" aria-expanded="false" aria-controls="hamburgerNav"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></header><nav id="hamburgerNav" class="hamburger-nav" aria-label="Hoofdmenu" hidden><button data-nav="account">Mijn aankopen / inloggen</button><button data-nav="buy">Spellenwinkel</button><button data-nav="gift">Cadeaucode</button><button id="rules" data-nav="rules">Spelregels</button><button data-nav="preferences">Instellingen</button><a href="/hulp.html">Hulp &amp; veelgestelde vragen</a></nav><div id="uxFeedback" class="ux-feedback" hidden><span id="uxFeedbackText" role="status" aria-live="polite"></span><button id="uxFeedbackClose" type="button" aria-label="Melding sluiten">×</button></div><div id="notice" role="status" hidden></div><div id="connection" role="status" hidden></div><div id="presence" role="status" aria-live="polite" hidden></div><div id="app"><noscript>Schakel JavaScript in om te spelen. <a href="/informatie.html#prijzen">Bekijk spellen en prijzen</a> of <a href="/informatie.html#contact">neem contact op</a>.</noscript></div><footer><nav class="legal-nav" aria-label="Bedrijfsinformatie"><a href="/informatie.html#voorwaarden">Voorwaarden</a><a href="/informatie.html#privacy">Privacy</a><a href="/herroepen.html">Aankoop herroepen</a><a href="/informatie.html#contact">Contact</a></nav><p class="copyright">© 2026 De Tapkar · De Kroegbaas · Versie 1.2</p></footer></main><script src="/analytics.js?v=2"></script><script src="app.js?v=1.2-sales12-purple-games"></script></body></html>
