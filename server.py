@@ -693,7 +693,7 @@ def hit_state(s):
     out={k:s[k] for k in ('id','attempt','practice','nick','idx','score','correctCount','finished','deadline','durationMs','result','marks')}
     out.update(count=HIT_COUNT,maxScore=HIT_MAX_SCORE,serverNow=time.time(),questionSeconds=HIT_SECONDS,streak=hit_streak(s.get('marks',[])),fastCount=s.get('fastCount',0))
     if s.get('result') or s['finished']:out['benchmark']=s.get('benchmark')
-    if not s['finished'] and not s['result']:
+    if not s['finished']:
         q=HIT_BANK[s['attempt']-1][s['idx']]
         out['question']={k:q[k] for k in ('clue','prompt','options')};out['question']['label']=HIT_LABELS[q['kind']]
     return out
@@ -808,7 +808,7 @@ async def solo_endpoint(req):
             if act in ('answer','skip'):
                 if not s['result']:
                     q=HIT_BANK[s['attempt']-1][s['idx']];now=time.time();ms=min(15000,max(0,int((now-s['deadline']+HIT_SECONDS)*1000)));expired=now>=s['deadline'];correct=not expired and act=='answer' and hit_correct(q,str(m.get('answer',''))[:180]);points=hit_points(ms) if correct else 0
-                    s['durationMs']+=15000 if expired else ms;s['score']+=points;s['correctCount']+=int(correct);s['marks'].append('green' if correct else 'red');s.setdefault('pointHistory',[]);s['pointHistory'].append(s['score']) if len(s['pointHistory'])==s['idx'] else None;s['fastCount']=s.get('fastCount',0)+int(correct and ms<=3000);s['result']={'correct':correct,'expired':expired,'answer':q['answer'],'points':points}
+                    s['durationMs']+=15000 if expired else ms;s['score']+=points;s['correctCount']+=int(correct);s['marks'].append('green' if correct else 'red');s.setdefault('pointHistory',[]);s['pointHistory'].append(s['score']) if len(s['pointHistory'])==s['idx'] else None;s['fastCount']=s.get('fastCount',0)+int(correct and ms<=3000);s['result']={'correct':correct,'expired':expired,'answer':q['answer'],'points':points,'remainingMs':max(0,15000-ms),'choice':next((i for i,o in enumerate(q['options']) if act=='answer' and o==str(m.get('answer',''))[:180]),None)}
                     if not s['practice'] and ((s['idx']+1)%5==0 or s['idx']==HIT_COUNT-1):s['benchmark']=hit_benchmark(c,owner,s)
                     else:s['benchmark']=None
             elif act=='next':
