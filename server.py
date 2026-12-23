@@ -590,7 +590,10 @@ def hit_nick(v):
     return s
 
 def hit_points(ms):
-    return 0 if ms>=15000 else 40+int(10*(15000-max(0,ms))/15000+0.5)
+    # 50 points during the first 3 seconds; then one point less per 1.2s.
+    # The server remains authoritative, and timeouts are still worth zero.
+    ms=max(0,int(ms))
+    return 0 if ms>=15000 else max(40,50-(max(0,ms-3000)+1199)//1200)
 
 # Only actual credited collaborators or named duo members are split.
 # Band names such as AC/DC, Earth, Wind & Fire and Mike & The Mechanics remain intact.
@@ -829,7 +832,7 @@ async def solo_endpoint(req):
 app=web.Application(client_max_size=32*1024,middlewares=[no_cache]);app['rooms']=ROOMS;app['solo_access']=SOLO_ACCESS;app['hit_edition']=HIT_EDITION;app['hit_catalog']=SOLO_CATALOG;app['hit_board']=hit_board;app['active']=ACTIVE;app['stats']=STATS;app['missing_tracks']=MISSING_TRACKS;app['track_labels']={str(x['id']):x['artist']+' — '+x['title'] for x in CAT};app['close_room']=close_room;app.router.add_get('/beheer',beheer);app.router.add_get('/informatie.html',public_info);app.router.add_get('/hulp.html',public_info);app.router.add_post('/api/admin/{action}',admin.endpoint);app.router.add_post('/api/shop/{action}',payments.endpoint);app.router.add_post('/api/solo/{action}',solo_endpoint);app.router.add_post('/api/mollie/webhook',payments.webhook);app.cleanup_ctx.append(cleanup);app.router.add_get('/api/screen/{code}',scoreboard);app.router.add_post('/api/dj-device',dj_device);app.router.add_get('/ws',socket);app.router.add_get('/qr/{code}',qr);app.router.add_get('/health/registry',registry_health);app.router.add_get('/health',lambda r:web.json_response({'ok':True}));app.router.add_get('/',index);app.router.add_get('/index.html',index);app.router.add_get('/beheer.html',beheer)
 # All non-public files (including source, SQL and instructions) are unreachable.
 PUBLIC_FILES=('analytics.js','app.js','style.css','config.js','sw.js','manifest.webmanifest','beheer.js','withdraw.js','herroepen.html','kroegbaas-logo-v14.webp')
-PUBLIC_IMAGES=('icon-192.png','icon-512.png','kroegbaas-email.png','kroegbaas-logo-v14.webp','logo.png','pub.webp','neon-pub-bg.webp','kraak-de-hit-share.png','score-display.ttf','score-display-OFL.txt')
+PUBLIC_IMAGES=('icon-192.png','icon-512.png','kroegbaas-email.png','kroegbaas-logo-v14.webp','logo.png','pub.webp','neon-pub-bg.webp','kb-neon-vinyl.webp','kraak-de-hit-share.png','score-display.ttf','score-display-OFL.txt')
 PUBLIC_MEDIA=('kb-promo-general.mp4','kb-promo-kraak.mp4','kb-promo-general.webp','kb-promo-kraak.webp')
 async def public_file(req):
     path=ROOT/'web'/req.path.lstrip('/')

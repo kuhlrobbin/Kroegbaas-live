@@ -337,7 +337,13 @@ def main():
     page = re.sub(r'<link\b(?=[^>]*\brel\s*=\s*["\']stylesheet["\'])(?=[^>]*\bhref\s*=\s*["\'](?:/|\./)?style\.css(?:\?[^"\']*)?["\'])[^>]*>',
                   '', page, flags=re.I)
     inline = '<style id="kb-style-fix-v2">\n' + css + '\n</style>\n'
-    page = re.sub(r'</head\s*>', lambda match: inline + match.group(0), page, count=1, flags=re.I)
+    # The base style must precede the per-game and landing-page overrides.
+    # Otherwise a Render build can undo the approved game's colors and layout.
+    first_style = re.search(r'<style\b', page, re.I)
+    if first_style:
+        page = page[:first_style.start()] + inline + page[first_style.start():]
+    else:
+        page = re.sub(r'</head\s*>', lambda match: inline + match.group(0), page, count=1, flags=re.I)
     (WEB / 'style.css').write_bytes(data)
     index.write_text(page, encoding='utf-8')
 
