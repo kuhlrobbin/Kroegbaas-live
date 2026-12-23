@@ -450,7 +450,8 @@ async def socket(req):
                 elif isinstance(proof,str) and proof.startswith('kbtest.') and DEMO:
                     purchased=await payments.verify(proof);license_id=purchased['root'] if purchased['base'] or (m.get('gameMode')=='quiz' and purchased['quiz']) else None
                 else:license_id=(gift_license(proof) or valid_license(proof)) if DEMO else None
-                if not DEMO and not license_id and m.get('trial') is not True:raise ValueError('Koop eerst Kroegbaas. Het gratis proefspel is apart beschikbaar.')
+                # Only Kraak de Hit has a public free trial. Existing lobbies can still finish.
+                if not DEMO and (m.get('trial') is True or not license_id):raise ValueError('Koop eerst Het Kroegspel of de Grote Kroegquiz in de spellenwinkel.')
                 if m.get('trial') is True and m.get('gameMode')=='quiz':raise ValueError('Het proefspel is alleen beschikbaar voor Kroegbaas Live.')
                 if m.get('gameMode')=='quiz' and purchased and not purchased['quiz']:raise ValueError('Koop eerst de Grote Kroegquiz.')
                 if m.get('license') and not license_id:raise ValueError('Ongeldige activatiecode. Controleer je code.')
@@ -617,6 +618,97 @@ HIT_SECONDS=15
 HIT_COUNT=40
 HIT_MAX_SCORE=2000
 HIT_TRACKS={t['id']:t for t in SOLO_CATALOG}
+
+# Four year questions per attempt, selected from the existing tracks only where
+# the catalogue year agrees with an independent music list. Original question
+# positions and all open questions remain intact.
+HIT_YEAR_VERSION='years-v1'
+HIT_YEAR_SLOTS=(
+    ((3, 2006), (14, 1967), (24, 2019), (34, 2012)),
+    ((4, 1980), (17, 2022), (24, 1971), (33, 1969)),
+    ((4, 1967), (17, 1963), (24, 2006), (32, 2002)),
+    ((3, 1971), (13, 2009), (27, 1983), (39, 1970)),
+    ((9, 1976), (13, 2007), (24, 1981), (33, 1989)),
+    ((4, 1980), (13, 2012), (24, 2024), (28, 1987)),
+    ((2, 1996), (13, 1994), (23, 1996), (33, 1985)),
+    ((3, 1972), (12, 2000), (24, 2011), (34, 2003)),
+    ((2, 1991), (14, 1967), (24, 1997), (33, 1982)),
+    ((7, 2022), (13, 1982), (22, 2000), (34, 1973)),
+    ((5, 1971), (14, 1983), (19, 2007), (31, 2023)),
+    ((8, 2007), (13, 1985), (24, 1977), (34, 1984)),
+    ((4, 1985), (14, 1986), (24, 2023), (27, 1980)),
+    ((4, 1967), (12, 1985), (19, 2017), (39, 1986)),
+    ((9, 2004), (14, 1966), (27, 1977), (29, 2009)),
+    ((7, 2012), (14, 1986), (18, 2006), (32, 1986)),
+    ((15, 2017), (18, 1984), (27, 1987), (37, 2013)),
+    ((6, 2016), (13, 1985), (24, 1998), (34, 1975)),
+    ((12, 1971), (18, 2016), (28, 1970), (32, 1980)),
+    ((4, 1969), (13, 1985), (24, 1982), (34, 1989)),
+    ((4, 1979), (14, 2017), (28, 1986), (33, 1999)),
+    ((4, 1982), (12, 1980), (24, 1997), (38, 2002)),
+    ((4, 1984), (14, 2024), (18, 2021), (22, 2000)),
+    ((0, 2003), (14, 1974), (24, 1986), (34, 2011)),
+    ((7, 1988), (18, 2012), (19, 1998), (34, 2002)),
+    ((2, 2016), (14, 2008), (23, 1972), (33, 1975)),
+    ((4, 1970), (9, 1991), (23, 1994), (32, 1959)),
+    ((4, 2013), (14, 1999), (23, 2025), (33, 1971)),
+    ((2, 1971), (14, 2000), (23, 2000), (33, 1989)),
+    ((3, 2004), (14, 2003), (23, 2001), (34, 1974)),
+    ((4, 1983), (14, 1973), (22, 1993), (32, 2020)),
+    ((3, 2013), (15, 1979), (24, 1977), (34, 1971)),
+    ((12, 1982), (17, 1965), (22, 1972), (34, 1986)),
+    ((4, 1998), (18, 2019), (24, 2007), (37, 1985)),
+    ((3, 1965), (12, 2023), (22, 2000), (34, 1989)),
+    ((4, 1990), (14, 1977), (23, 2001), (34, 1974)),
+    ((4, 1981), (12, 2017), (24, 1970), (33, 2002)),
+    ((4, 1978), (14, 2023), (24, 2018), (33, 1980)),
+    ((3, 1981), (12, 1982), (24, 1980), (34, 1966)),
+    ((7, 1992), (14, 1991), (24, 1997), (37, 1994)),
+    ((9, 1970), (13, 2012), (24, 1997), (34, 1992)),
+    ((3, 1994), (8, 2008), (23, 1988), (37, 1991)),
+    ((3, 2002), (14, 1997), (24, 2016), (33, 1977)),
+    ((2, 1997), (17, 2023), (23, 2011), (37, 1969)),
+    ((4, 1975), (14, 2024), (24, 2021), (34, 1992)),
+    ((3, 1985), (18, 2010), (22, 1965), (34, 1968)),
+    ((4, 1987), (17, 1994), (23, 2021), (34, 1999)),
+    ((4, 2006), (9, 1983), (22, 1991), (34, 2012)),
+    ((2, 2004), (12, 1989), (22, 1982), (35, 1976)),
+    ((4, 2009), (14, 1969), (24, 1970), (34, 1973)),
+)
+
+def hit_year_bank():
+    bank=[]
+    for attempt,original in enumerate(HIT_BANK):
+        questions=list(original)
+        for pos,year in HIT_YEAR_SLOTS[attempt]:
+            q=original[pos];t=HIT_TRACKS[q['track']]
+            # Stable, distinct alternatives; avoid neighbouring years where
+            # album and single releases could make the question ambiguous.
+            rng=random.Random(q['track'])
+            alternatives=[y for y in (year-12,year-8,year-4,year+4,year+8,year+12) if 1950<=y<=2026]
+            options=[str(year),*[str(y) for y in rng.sample(alternatives,3)]]
+            rng.shuffle(options)
+            questions[pos]=dict(q,kind='year',clue=t['artist']+' — '+t['title'],prompt='Uit welk jaar komt deze hit?',answer=str(year),options=options,aliases=[])
+        bank.append(questions)
+    return bank
+
+HIT_BANK_YEARS=hit_year_bank()
+
+def hit_attempt_version(c,attempt):
+    # All official players of an attempt must see the same questions. An
+    # already-started official attempt is permanently pinned to its original
+    # bank (a missing version means the legacy bank). Registry transactions
+    # serialize selecting the version and inserting the first official run.
+    row=c.execute('SELECT snapshot FROM solo_runs WHERE mode=? AND genre=? AND day=? AND ranked=1 ORDER BY updated ASC,id ASC LIMIT 1',
+                  (registry.MODE,HIT_EDITION,f'2026-{attempt:03d}')).fetchone()
+    if row:
+        return HIT_YEAR_VERSION if json.loads(row['snapshot']).get('questionVersion')==HIT_YEAR_VERSION else 'original'
+    return HIT_YEAR_VERSION
+
+def hit_question(s):
+    bank=HIT_BANK_YEARS if s.get('questionVersion')==HIT_YEAR_VERSION else HIT_BANK
+    return bank[s['attempt']-1][s['idx']]
+
 HIT_LABELS={'artist':'Artiest','title':'Titel','year':'Muziekjaren'}
 SOLO_ACCESS={}
 SOLO_RATE={}
@@ -741,7 +833,7 @@ def hit_state(s):
     out.update(count=HIT_COUNT,maxScore=HIT_MAX_SCORE,serverNow=time.time(),questionSeconds=HIT_SECONDS,streak=hit_streak(s.get('marks',[])),fastCount=s.get('fastCount',0))
     if s.get('result') or s['finished']:out['benchmark']=s.get('benchmark')
     if not s['finished']:
-        q=HIT_BANK[s['attempt']-1][s['idx']]
+        q=hit_question(s)
         out['question']={k:q[k] for k in ('clue','prompt','options')};out['question']['label']=HIT_LABELS[q['kind']]
     return out
 
@@ -844,7 +936,7 @@ async def solo_endpoint(req):
                 nick=hit_nick((done[-1]['nick'] if done else m.get('nick')) if not practice else next((x['nick'] for x in done if x['attempt']==attempt), (done[-1]['nick'] if done else 'Muziekkenner')))
                 if practice:
                     c.execute('DELETE FROM solo_runs WHERE mode=? AND owner=? AND genre=? AND ranked=0',(registry.MODE,owner,HIT_EDITION))
-                s=dict(id=secrets.token_urlsafe(24),attempt=attempt,practice=practice,nick=nick,idx=0,score=0,correctCount=0,finished=False,deadline=time.time()+HIT_SECONDS,durationMs=0,result=None,marks=[],pointHistory=[],fastCount=0)
+                s=dict(id=secrets.token_urlsafe(24),attempt=attempt,practice=practice,nick=nick,idx=0,score=0,correctCount=0,finished=False,deadline=time.time()+HIT_SECONDS,durationMs=0,result=None,marks=[],pointHistory=[],fastCount=0,questionVersion=hit_attempt_version(c,attempt))
                 c.execute('INSERT INTO solo_runs (mode,owner,id,nick,genre,kind,level,n,ranked,timed,day,finished,score,updated,snapshot) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',(registry.MODE,owner,s['id'],nick,HIT_EDITION,'practice' if practice else 'official','fixed',HIT_COUNT,int(not practice),1,f'2026-{attempt:03d}',0,0,time.time(),json.dumps(s,ensure_ascii=False)))
                 return web.json_response(hit_state(s))
             row=c.execute('SELECT snapshot FROM solo_runs WHERE mode=? AND owner=? AND id=? AND genre=?',(registry.MODE,owner,str(m.get('id',''))[:100],HIT_EDITION)).fetchone()
@@ -854,7 +946,7 @@ async def solo_endpoint(req):
             if s['finished'] or act=='resume' or type(m.get('idx')) is not int or m['idx']!=s['idx']:return web.json_response(hit_state(s))
             if act in ('answer','skip'):
                 if not s['result']:
-                    q=HIT_BANK[s['attempt']-1][s['idx']];now=time.time();ms=min(15000,max(0,int((now-s['deadline']+HIT_SECONDS)*1000)));expired=now>=s['deadline'];correct=not expired and act=='answer' and hit_correct(q,str(m.get('answer',''))[:180]);points=hit_points(ms) if correct else 0
+                    q=hit_question(s);now=time.time();ms=min(15000,max(0,int((now-s['deadline']+HIT_SECONDS)*1000)));expired=now>=s['deadline'];correct=not expired and act=='answer' and hit_correct(q,str(m.get('answer',''))[:180]);points=hit_points(ms) if correct else 0
                     s['durationMs']+=15000 if expired else ms;s['score']+=points;s['correctCount']+=int(correct);s['marks'].append('green' if correct else 'red');s.setdefault('pointHistory',[]);s['pointHistory'].append(s['score']) if len(s['pointHistory'])==s['idx'] else None;s['fastCount']=s.get('fastCount',0)+int(correct and ms<=3000);s['result']={'correct':correct,'expired':expired,'answer':q['answer'],'points':points,'remainingMs':max(0,15000-ms),'choice':next((i for i,o in enumerate(q['options']) if act=='answer' and o==str(m.get('answer',''))[:180]),None)}
                     if not s['practice'] and ((s['idx']+1)%5==0 or s['idx']==HIT_COUNT-1):s['benchmark']=hit_benchmark(c,owner,s)
                     else:s['benchmark']=None
