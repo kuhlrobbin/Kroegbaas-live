@@ -144,6 +144,82 @@ async def verify(code=''):
     for pid in ids:check_paid(await mollie('GET',pid),s)
     return s
 
+# Google Play one-time products. Store stays disabled until Play Console is configured.
+PLAY_PRODUCTS={'kraak_de_hit_2026':'Kraak de Hit','het_kroegspel':'Basis','grote_kroegquiz':'Grote Kroegquiz','kroegspel_ultimate':'Ultimate','kroegbaas_all_in':'All-in','hollands':'Hollands','piratenhits':'Piratenhits / Geheime Zender','feest_fout':'Feest & fout','retro_60_80':'60s–80s','nineties_90_00':'90s & 00s','modern_2010_nu':'2010–nu','kerst':'Kerst'}
+PLAY_PACKAGE='nl.detapkar.kroegbaas'
+def play_enabled():
+    return bool(LIVE and ENABLED and registry.PATH and auth.READY and os.getenv('KB_PLAY_BILLING_ENABLED')=='1' and os.getenv('KB_PLAY_SERVICE_ACCOUNT_JSON'))
+def play_account(owner):
+    return hashlib.sha256(('kb-play:'+owner).encode()).hexdigest()
+async def play_provider(sku,token,ack=False):
+    import asyncio
+    from urllib.parse import quote as urlquote
+    if sku not in PLAY_PRODUCTS or not isinstance(token,str) or not 1<=len(token)<=2048:raise ValueError('Ongeldig Google Play-aankoopbewijs.')
+    if not os.getenv('KB_PLAY_SERVICE_ACCOUNT_JSON'):raise ValueError('Google Play-aankoopcontrole is tijdelijk niet beschikbaar.')
+    def get_access():
+        from google.oauth2 import service_account
+        from google.auth.transport.requests import Request
+        import google.auth
+        cred=service_account.Credentials.from_service_account_info(json.loads(os.environ['KB_PLAY_SERVICE_ACCOUNT_JSON']),scopes=['https://www.googleapis.com/auth/androidpublisher'])
+        cred.refresh(Request())
+        return cred.token
+    try:
+        access=await asyncio.to_thread(get_access)
+        url='https://androidpublisher.googleapis.com/androidpublisher/v3/applications/'+PLAY_PACKAGE+'/purchases/products/'+urlquote(sku,safe='')+'/tokens/'+urlquote(token,safe='')+(':acknowledge' if ack else '')
+        async with ClientSession(timeout=ClientTimeout(total=15)) as client:
+            async with client.request('POST' if ack else 'GET',url,headers={'Authorization':'Bearer '+access},json={} if ack else None) as response:
+                if response.status in (404,410) and not ack:return None
+                if response.status not in (200,204):raise ValueError('Google Play-aankoopcontrole is tijdelijk niet beschikbaar.')
+                return {} if ack else await response.json()
+    except Exception:
+        raise ValueError('Google Play-aankoopcontrole is tijdelijk niet beschikbaar.') from None
+def play_valid(record,owner):
+    return bool(record and record.get('purchaseState')==0 and record.get('consumptionState')==0 and record.get('quantity',1)==1 and record.get('refundableQuantity',1)!=0 and hmac.compare_digest(str(record.get('obfuscatedExternalAccountId','')),play_account(owner)) and (record.get('purchaseType')!=0 or owner in os.getenv('KB_PLAY_TEST_OWNERS','').split(',')))
+def play_rows(owner):
+    with registry.tx() as c:
+        return [dict(row) for row in c.execute('SELECT sku,token FROM play_purchases WHERE mode=? AND owner=?',(registry.MODE,owner)).fetchall()]
+def play_store(owner,sku,token):
+    token_hash=hashlib.sha256(token.encode()).hexdigest()
+    with registry.tx() as c:
+        old=c.execute('SELECT owner,sku FROM play_purchases WHERE mode=? AND hash=?',(registry.MODE,token_hash)).fetchone()
+        if old and (old['owner']!=owner or old['sku']!=sku):raise ValueError('Deze aankoop is aan een ander account gekoppeld.')
+        if not old:c.execute('INSERT INTO play_purchases(mode,hash,owner,sku,token,stamp) VALUES(?,?,?,?,?,?)',(registry.MODE,token_hash,owner,sku,token,time.time()))
+async def play_entitlements(s,owner):
+    if not LIVE:return s
+    rows=play_rows(owner)
+    packs=set()
+    for row in rows:
+        record=await play_provider(row['sku'],row['token'])
+        if play_valid(record,owner) and record.get('acknowledgementState')==1:packs.add(PLAY_PRODUCTS[row['sku']])
+    if 'All-in' in packs:gift_grant(s,'All-in');return s
+    for pack in ('Basis','Ultimate','Kraak de Hit','Grote Kroegquiz'):
+        if pack in packs:gift_grant(s,pack)
+    # No extra content granted based on Play prices, which vary by currency.
+    if s['base']:s['packs']=sorted(set(s['packs'])|packs.intersection(PACKS))
+    return s
+async def play_endpoint(action,m):
+    if action=='playConfig':return {'enabled':play_enabled(),'emailEnabled':auth.READY,'products':PLAY_PRODUCTS}
+    buyer=auth.session(m.get('auth'),m.get('device'));owner=buyer['owner']
+    sku=m.get('sku');token=m.get('token')
+    if not isinstance(sku,str) or sku not in PLAY_PRODUCTS:raise ValueError('Onbekend Google Play-product.')
+    if action=='playPrepare':
+        if not play_enabled():raise ValueError('Google Play-verkoop is nog niet geopend.')
+        s=await recover(owner,buyer['email'],check_open=True)
+        pack=PLAY_PRODUCTS[sku]
+        # Fixed-price bundles must not double-charge existing purchases.
+        if pack=='Ultimate' and (s['base'] or s['packs']) or pack=='All-in' and (s['base'] or s['quiz'] or s['solo'] or s['packs']):raise ValueError('Kies de ontbrekende losse spellen en uitbreidingen.')
+        if quote(s,pack) is None:raise ValueError('Dit spel is al in bezit.')
+        return {'account':play_account(owner),'sku':sku}
+    if action=='playVerify':
+        if not LIVE or not registry.PATH:raise ValueError('Google Play-verkoop is nog niet geopend.')
+        record=await play_provider(sku,token)
+        if not play_valid(record,owner):raise ValueError('Deze Google Play-aankoop is niet betaald of hoort bij een ander account.')
+        play_store(owner,sku,token)
+        if record.get('acknowledgementState')!=1:await play_provider(sku,token,ack=True)
+        s=await recover(owner,buyer['email'])
+        return {'license':receipt(s),**public(s)}
+    raise ValueError('Onbekende actie.')
+
 async def recover(owner,address=None,gift='',check_open=False):
     """Rebuild an email-bound test purchase chain from Mollie, not local disk.
     Bounded pagination, fail closed on provider/scan errors. Gifts with no payment
@@ -195,7 +271,7 @@ async def recover(owner,address=None,gift='',check_open=False):
         if new_ultimate and s['credit']>=ULTIMATE:s['base']=True
         if s['base'] and s['credit']>=ULTIMATE:s['packs']=PACKS.copy()
         if s['allinCredit'] and allin_credit(s)>=ALLIN:grant(s,'All-in',s['allinCredit'])
-        return apply_manual(s,registry.manual_grants(owner))
+        return apply_manual(await play_entitlements(s,owner),registry.manual_grants(owner))
     # A signed email-bound gift may be retained in payment metadata after an upgrade.
     if address:
         for p in found:
@@ -313,6 +389,7 @@ async def _endpoint(req):
         origin=req.headers.get('Origin')
         if origin and origin not in ('https://'+req.host,'http://'+req.host):raise ValueError('Open de winkel op de Kroegbaas-server.')
         m=await req.json();action=req.match_info['action'];ip=req.remote or 'unknown'
+        if action in ('playConfig','playPrepare','playVerify'):return web.json_response(await play_endpoint(action,m))
         if action=='config':return web.json_response({'enabled':ENABLED and (DEMO or auth.READY),'emailEnabled':auth.READY,'demo':DEMO,'live':LIVE and ENABLED,'registry':bool(registry.PATH),'paymentMode':PAY_MODE})
         if action in ('emailStart','emailConfirm') and not registry.PATH and not DEMO:raise ValueError('Permanente registratie nog niet aangesloten.')
         if action=='emailStart':return web.json_response({'challenge':await auth.start(m.get('email'),ip,m.get('device'))})

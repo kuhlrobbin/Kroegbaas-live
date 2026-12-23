@@ -52,4 +52,8 @@ REVOKE ALL ON TABLE kroegbaas_private.hit_seasons FROM PUBLIC, anon, authenticat
 CREATE TABLE IF NOT EXISTS kroegbaas_private.activation_links (mode TEXT NOT NULL, hash TEXT NOT NULL, owner TEXT NOT NULL, ref TEXT NOT NULL, created DOUBLE PRECISION NOT NULL, expires DOUBLE PRECISION NOT NULL, used DOUBLE PRECISION, PRIMARY KEY(mode,hash), UNIQUE(mode,ref));
 ALTER TABLE kroegbaas_private.activation_links ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON TABLE kroegbaas_private.activation_links FROM PUBLIC, anon, authenticated, service_role;
+CREATE TABLE IF NOT EXISTS kroegbaas_private.play_purchases (mode TEXT NOT NULL, hash TEXT NOT NULL, owner TEXT NOT NULL, sku TEXT NOT NULL, token TEXT NOT NULL, stamp DOUBLE PRECISION NOT NULL, PRIMARY KEY(mode,hash));
+CREATE INDEX IF NOT EXISTS play_purchases_owner ON kroegbaas_private.play_purchases(mode,owner);
+ALTER TABLE kroegbaas_private.play_purchases ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON TABLE kroegbaas_private.play_purchases FROM PUBLIC, anon, authenticated, service_role;
 COMMIT;

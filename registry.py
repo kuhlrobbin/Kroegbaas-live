@@ -70,6 +70,8 @@ def init():
         return
     if not Path(SQLITE_PATH).parent.is_dir():raise RuntimeError('Registermap ontbreekt; configureer de permanente schijf.')
     with tx() as c:
+        c.execute('CREATE TABLE IF NOT EXISTS play_purchases (mode TEXT NOT NULL, hash TEXT NOT NULL, owner TEXT NOT NULL, sku TEXT NOT NULL, token TEXT NOT NULL, stamp DOUBLE PRECISION NOT NULL, PRIMARY KEY(mode,hash))')
+        c.execute('CREATE INDEX IF NOT EXISTS play_purchases_owner ON play_purchases(mode,owner)')
         c.execute('CREATE TABLE IF NOT EXISTS devices (mode TEXT, owner TEXT, device TEXT, nonce TEXT, created REAL, seen REAL, PRIMARY KEY(mode,owner,device))')
         c.execute('CREATE TABLE IF NOT EXISTS gifts (mode TEXT, hash TEXT, hint TEXT, owner TEXT, email TEXT, pack TEXT, created REAL, expires REAL, redeemed REAL, revoked REAL, PRIMARY KEY(mode,hash))')
         c.execute('CREATE TABLE IF NOT EXISTS audit (mode TEXT, event TEXT, target TEXT, stamp REAL)')
