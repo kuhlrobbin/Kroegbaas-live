@@ -972,13 +972,15 @@ app=web.Application(client_max_size=32*1024,middlewares=[no_cache]);app['rooms']
 # All non-public files (including source, SQL and instructions) are unreachable.
 PUBLIC_FILES=('analytics.js','app.js','style.css','config.js','sw.js','manifest.webmanifest','beheer.js','withdraw.js','herroepen.html','kroegbaas-logo-v14.webp')
 PUBLIC_IMAGES=('icon-192.png','icon-512.png','kroegbaas-email.png','kroegbaas-logo-v14.webp','logo.png','pub.webp','neon-pub-bg.webp','kb-neon-vinyl.webp','kraak-de-hit-share.png','score-display.ttf','score-display-OFL.txt')
+PLAY_SHOP_IMAGES=('play-feest_fout.webp','play-grote_kroegquiz.webp','play-het_kroegspel.webp','play-hollands.webp','play-kerst.webp','play-kraak_de_hit_2026.webp','play-kroegbaas_all_in.webp','play-kroegspel_ultimate.webp','play-modern_2010_nu.webp','play-nineties_90_00.webp','play-piratenhits.webp','play-retro_60_80.webp',)
+PUBLIC_IMAGES += PLAY_SHOP_IMAGES
 PUBLIC_MEDIA=('kb-promo-general.mp4','kb-promo-kraak.mp4','kb-promo-general.webp','kb-promo-kraak.webp')
 async def public_file(req):
     path=ROOT/'web'/req.path.lstrip('/')
     # Serve CSS with an explicit browser-compatible MIME type; keep nosniff enabled.
     if req.path=='/style.css':
         return web.Response(body=path.read_bytes(),content_type='text/css',charset='utf-8',headers={'Cache-Control':'no-cache'})
-    if path.name in PUBLIC_MEDIA:
+    if path.name in PUBLIC_MEDIA or path.name in PLAY_SHOP_IMAGES:
         content_type='video/mp4' if path.suffix=='.mp4' else 'image/webp'
         return web.FileResponse(path,headers={'Cache-Control':'no-cache','Content-Type':content_type})
     return web.FileResponse(path,headers={'Cache-Control':'no-cache'})
