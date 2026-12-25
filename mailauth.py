@@ -10,6 +10,41 @@ SECRET=os.getenv('KB_LICENSE_SECRET','')
 READY=bool(KEY and FROM and len(SECRET)>=32)
 CHALLENGES={}; SESSIONS={}; BY_OWNER={}; RATE={}; REVOKED={}
 SESSION_DAYS=90
+REVIEW_USER='google-play-review'
+REVIEW_PASSWORD=os.getenv('KB_REVIEW_PASSWORD','')
+REVIEW_SECONDS=7*86400
+
+def review_enabled():
+    return bool(registry.PATH and len(SECRET)>=32 and len(REVIEW_PASSWORD)>=32)
+
+def is_review_owner(ident):
+    return isinstance(ident,str) and bool(re.fullmatch(r'review_[0-9a-f]{40}',ident))
+
+def _review_key():
+    return hmac.new(SECRET.encode(),('kb-review-v1:'+REVIEW_PASSWORD).encode(),hashlib.sha256).digest()
+
+def _review_owner(device):
+    return 'review_'+hmac.new(SECRET.encode(),('kb-review-device:'+device).encode(),hashlib.sha256).hexdigest()[:40]
+
+def review_login(username,password,ip,device):
+    limit('review-login:'+ip,8,900)
+    if not review_enabled() or not isinstance(username,str) or not isinstance(password,str) or len(password)>256 or not hmac.compare_digest(username.encode(),REVIEW_USER.encode()) or not hmac.compare_digest(password.encode(),REVIEW_PASSWORD.encode()):
+        raise ValueError('Onjuiste beoordelaarsgegevens.')
+    device=registry.valid_device(device)
+    body=base64.urlsafe_b64encode(json.dumps(dict(device=device,exp=int(time.time())+REVIEW_SECONDS,nonce=secrets.token_urlsafe(24)),separators=(',',':')).encode()).decode().rstrip('=')
+    signed='kb-review-v1.'+body
+    return signed+'.'+hmac.new(_review_key(),signed.encode(),hashlib.sha256).hexdigest()
+
+def _review_session(token,device):
+    try:
+        if not review_enabled():raise ValueError()
+        version,body,sig=token.split('.')
+        if version!='kb-review-v1' or not hmac.compare_digest(sig,hmac.new(_review_key(),(version+'.'+body).encode(),hashlib.sha256).hexdigest()):raise ValueError()
+        d=json.loads(base64.urlsafe_b64decode(body+'='*(-len(body)%4)))
+        if type(d['exp']) is not int or d['exp']<=time.time() or d['exp']>time.time()+REVIEW_SECONDS+60 or registry.valid_device(device)!=d['device']:raise ValueError()
+        return dict(d,owner=_review_owner(device),email='Google Play Review',review=True)
+    except (ValueError,TypeError,KeyError,UnicodeError,AttributeError):raise ValueError(SESSION_ERROR) from None
+
 SESSION_ERROR="Verifieer eerst je e-mailadres. Je inlogsessie is verlopen of vervangen."
 ACTIVE_CHECK=lambda owner:False
 
@@ -120,6 +155,9 @@ def register(token,data):
     return s
 
 def revoke(token,device=None):
+    if isinstance(token,str) and token.startswith('kb-review-v1.'):
+        s=session(token,device)
+        REVOKED[hashlib.sha256(token.encode()).hexdigest()]=s['exp'];return
     if registry.PATH:
         s=session(token,device);registry.logout(s["owner"],s["device"],s["nonce"]);return
     s=SESSIONS.pop(token,None)
@@ -131,6 +169,7 @@ def session(token,device=None):
     sweep()
     if not isinstance(token,str) or len(token)>2048 or len(SECRET)<32:raise ValueError(SESSION_ERROR)
     if hashlib.sha256(token.encode()).hexdigest() in REVOKED:raise ValueError(SESSION_ERROR)
+    if token.startswith('kb-review-v1.'):return _review_session(token,device)
     if registry.PATH:
         try:
             version,body,sig=token.split('.')

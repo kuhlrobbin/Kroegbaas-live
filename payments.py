@@ -19,6 +19,8 @@ ORDER_LOCKS={}
 OPEN_ORDERS={}
 MAIL_SENT={}
 API='https://api.mollie.com/v2/payments'
+TERMS_VERSION='2026-12-25-v1'
+ACCESS_INFO='Eenmalige betaling: minimaal 6 maanden toegang vanaf aankoop. Daarna geen extra kosten zolang De Kroegbaas operationeel is. Geen abonnement of automatische verlenging.'
 BASE=799; PACK=199; ULTIMATE=1499; QUIZ=999; SOLO=499; ALLIN=2499
 PACKS=[]
 GIFT_CHECK=lambda x:None
@@ -58,6 +60,7 @@ def allin_credit(s):
 def public(s):
     out={k:s[k] for k in ('base','packs','quiz','solo','credit')}
     out['allin']=complete_group(s) and s['quiz'] and s['solo']
+    if auth.is_review_owner(s.get('owner')):out['review']=True
     out['prices']={p:quote(s,p) for p in ('Basis','Ultimate','Grote Kroegquiz','Kraak de Hit','All-in',*PACKS) if p not in PACKS or s['base']}
     return out
 def entitlement_names(s):
@@ -198,12 +201,14 @@ async def play_entitlements(s,owner):
     if s['base']:s['packs']=sorted(set(s['packs'])|packs.intersection(PACKS))
     return s
 async def play_endpoint(action,m):
-    if action=='playConfig':return {'enabled':play_enabled(),'emailEnabled':auth.READY,'products':PLAY_PRODUCTS}
+    if action=='playConfig':return {'enabled':play_enabled(),'emailEnabled':auth.READY,'reviewEnabled':auth.review_enabled(),'products':PLAY_PRODUCTS,'termsVersion':TERMS_VERSION}
     buyer=auth.session(m.get('auth'),m.get('device'));owner=buyer['owner']
+    if buyer.get('review'):raise ValueError('Beoordelaarsaccount: geen echte betalingen of aankoopherstel.')
     sku=m.get('sku');token=m.get('token')
     if not isinstance(sku,str) or sku not in PLAY_PRODUCTS:raise ValueError('Onbekend Google Play-product.')
     if action=='playPrepare':
         if not play_enabled():raise ValueError('Google Play-verkoop is nog niet geopend.')
+        if m.get('termsVersion')!=TERMS_VERSION or m.get('termsAccepted') is not True:raise ValueError('Lees en accepteer de actuele aankoopvoorwaarden. Vernieuw indien nodig de app.')
         s=await recover(owner,buyer['email'],check_open=True)
         pack=PLAY_PRODUCTS[sku]
         # Fixed-price bundles must not double-charge existing purchases.
@@ -225,6 +230,11 @@ async def recover(owner,address=None,gift='',check_open=False):
     Bounded pagination, fail closed on provider/scan errors. Gifts with no payment
     need the original gift code; they are not recorded as Mollie purchases.
     """
+    if auth.is_review_owner(owner):
+        # Only the separate verified review session can authenticate this namespace.
+        if not auth.review_enabled():raise ValueError(auth.SESSION_ERROR)
+        s=blank(owner,owner=owner)
+        return apply_manual(s,['Basis','Grote Kroegquiz','Kraak de Hit',*PACKS])
     found=[];query='?limit=250';seen=set()
     if LIVE and registry.PATH:
         for pid in registry.order_ids(owner):found.append(await mollie('GET',pid))
@@ -301,6 +311,7 @@ def session_for(m):
 async def authorized(proof,token,device=None):
     if registry.PATH:
         buyer=auth.session(token,device)
+        if buyer.get('review'):return await recover(buyer['owner'],buyer['email'])
         if proof:
             d=unseal(proof,'receipt')
             if d.get('owner')!=buyer['owner']:raise ValueError('Dit aankoopbewijs hoort niet bij jouw e-mailadres.')
@@ -364,7 +375,8 @@ async def _send_receipt(buyer,s,p):
     rawdate=p.get('paidAt') or p.get('createdAt') or ''
     try:date=datetime.fromisoformat(rawdate.replace('Z','+00:00')).astimezone(ZoneInfo('Europe/Amsterdam')).strftime('%d-%m-%Y %H:%M')
     except (ValueError,TypeError):date='—'
-    text=f"{prefix}\nProduct: {product_name(md['pack'])}\nPrijs incl. btw: € {p['amount']['value'].replace(chr(46),chr(44))}\nBetaalreferentie: {ref}\nDatum: {date}\n\n{action_text}\nEenmalige digitale toegang, geen abonnement of verzending. Eén actieve spellobby per licentie. Medespelers spelen gratis mee. Internet en actuele browser nodig. Consumenten behouden de bedenktijd van 14 dagen na de overeenkomst; bij geldige herroeping volgt terugbetaling binnen 14 dagen via de oorspronkelijke betaalmethode. Geen muziekstreamingabonnement of muziekrechten inbegrepen. Wettelijke consumentenrechten blijven gelden.\nVoorwaarden: {url}/informatie.html#voorwaarden\nHerroepen: {url}/herroepen.html\nContact: info@de-tapkar.nl\n"
+    access=ACCESS_INFO if md.get('terms')==TERMS_VERSION else 'Eenmalige digitale toegang, geen abonnement of verzending.'
+    text=f"{prefix}\nProduct: {product_name(md['pack'])}\nPrijs incl. btw: € {p['amount']['value'].replace(chr(46),chr(44))}\nBetaalreferentie: {ref}\nDatum: {date}\n\n{action_text}\n{access} Eén actieve spellobby per licentie. Medespelers spelen gratis mee. Internet en actuele browser nodig. Consumenten behouden de bedenktijd van 14 dagen na de overeenkomst; bij geldige herroeping volgt terugbetaling binnen 14 dagen via de oorspronkelijke betaalmethode. Geen muziekstreamingabonnement of muziekrechten inbegrepen. Wettelijke consumentenrechten blijven gelden.\nVoorwaarden: {url}/informatie.html#voorwaarden\nHerroepen: {url}/herroepen.html\nContact: info@de-tapkar.nl\n"
     await auth.send(buyer['email'],'Kroegbaas – bedankt voor je aankoop' if LIVE else 'Kroegbaas – bevestiging testbestelling',text,'kb-receipt-'+ref,activation_url=link)
     MAIL_SENT[ref]=now
     if registry.PATH:registry.mark_receipt(ref)
@@ -390,7 +402,14 @@ async def _endpoint(req):
         if origin and origin not in ('https://'+req.host,'http://'+req.host):raise ValueError('Open de winkel op de Kroegbaas-server.')
         m=await req.json();action=req.match_info['action'];ip=req.remote or 'unknown'
         if action in ('playConfig','playPrepare','playVerify'):return web.json_response(await play_endpoint(action,m))
-        if action=='config':return web.json_response({'enabled':ENABLED and (DEMO or auth.READY),'emailEnabled':auth.READY,'demo':DEMO,'live':LIVE and ENABLED,'registry':bool(registry.PATH),'paymentMode':PAY_MODE})
+        if action=='config':return web.json_response({'enabled':ENABLED and (DEMO or auth.READY),'emailEnabled':auth.READY,'demo':DEMO,'live':LIVE and ENABLED,'registry':bool(registry.PATH),'paymentMode':PAY_MODE,'reviewEnabled':auth.review_enabled(),'termsVersion':TERMS_VERSION})
+        if action=='reviewLogin':
+            if m.get('auth'):raise ValueError('Log eerst uit.')
+            return web.json_response({'auth':auth.review_login(m.get('username'),m.get('password'),ip,m.get('device'))})
+        # Review credentials can use actual gameplay, never money, account activation or gifts.
+        if isinstance(m.get('auth'),str) and m['auth'].startswith('kb-review-v1.') and action not in ('status','emailRestore','devices','logout'):
+            auth.session(m['auth'],m.get('device'))
+            raise ValueError('Beoordelaarsaccount: alleen speltoegang, geen betalingen of accountwijzigingen.')
         if action in ('emailStart','emailConfirm') and not registry.PATH and not DEMO:raise ValueError('Permanente registratie nog niet aangesloten.')
         if action=='emailStart':return web.json_response({'challenge':await auth.start(m.get('email'),ip,m.get('device'))})
         if action=='emailConfirm':return web.json_response({'auth':auth.confirm(m.get('challenge'),m.get('code'),ip,m.get('device'))})
@@ -408,7 +427,7 @@ async def _endpoint(req):
             registry.redeem(code,buyer['owner']);s=await recover(buyer['owner'],buyer['email'])
             return web.json_response({'license':receipt(s),**public(s)})
         if action=='devices':
-            buyer=auth.session(m.get('auth'),m.get('device'));return web.json_response({'count':len(registry.devices(buyer['owner'])) if registry.PATH else 1,'max':2,'email':buyer['email']})
+            buyer=auth.session(m.get('auth'),m.get('device'));return web.json_response({'count':1,'max':2,'email':buyer['email'],'review':True} if buyer.get('review') else {'count':len(registry.devices(buyer['owner'])) if registry.PATH else 1,'max':2,'email':buyer['email']})
         if action=='giftBackup':
             if registry.PATH:raise ValueError('Gebruik Mijn aankopen voor jouw cadeaupakket.')
             buyer=auth.session(m.get('auth'),m.get('device'));proof=m.get('license','')
@@ -437,7 +456,7 @@ async def _endpoint(req):
             registry.claim_activation(token_hash,row['owner'],row['ref'],address,device,nonce)
             return web.json_response({'auth':session,'license':proof,'pack':md['pack'],'reference':row['ref'],**ent})
         if action=='emailRestore':
-            buyer=auth.session(m.get('auth'),m.get('device'));s=await recover(buyer['owner'],buyer['email']);return web.json_response({'license':receipt(s) if s['base'] or s['solo'] or s['quiz'] else '',**public(s)})
+            buyer=auth.session(m.get('auth'),m.get('device'));s=await recover(buyer['owner'],buyer['email']);return web.json_response({'license':receipt(s) if not buyer.get('review') and (s['base'] or s['solo'] or s['quiz']) else '',**public(s)})
         if action=='withdraw':
             buyer_email=auth.email(m.get('email'));customer=str(m.get('name','')).strip()[:150];ref=str(m.get('reference','')).strip()[:200]
             if not customer or not ref or m.get('confirm') is not True:raise ValueError('Vul je naam en bestelreferentie in en bevestig de herroeping.')
@@ -463,7 +482,7 @@ async def _endpoint(req):
                 address=auth.email(m.get('email'));auth.limit('guest:'+ip,8,3600)
                 buyer={'email':address,'owner':auth.owner(address)}
             else:buyer=session_for(m)
-            if buyer and m.get('termsAccepted') is not True:raise ValueError('Accepteer eerst de voorwaarden.')
+            if buyer and (m.get('termsAccepted') is not True or m.get('termsVersion')!=TERMS_VERSION):raise ValueError('Accepteer de actuele voorwaarden. Vernieuw zo nodig de pagina.')
             if buyer:
                 # New email-bound purchases are reconstructed from the payment provider.
                 gift=''
@@ -478,7 +497,7 @@ async def _endpoint(req):
             if not isinstance(nonce,str) or not re.fullmatch(r'[A-Za-z0-9_-]{20,100}',nonce):raise ValueError('Ongeldige bestelcode.')
             # Keep first-purchase identity stable on a retried request.
             if not buyer and not s['base'] and not s['ids']:s['root']='p_'+hashlib.sha256(nonce.encode()).hexdigest()[:32]
-            md=dict(app=APP_ID,root=s['root'],owner=s.get('owner',''),gift=s.get('gift',''),prior=digest(s['ids']),pack=pack,priceVersion='1.19',terms='2026-12-10-v12' if m.get('termsAccepted') is True else 'demo',nonce=hashlib.sha256(nonce.encode()).hexdigest())
+            md=dict(app=APP_ID,root=s['root'],owner=s.get('owner',''),gift=s.get('gift',''),prior=digest(s['ids']),pack=pack,priceVersion='1.19',terms=TERMS_VERSION if m.get('termsAccepted') is True and m.get('termsVersion')==TERMS_VERSION else 'demo',nonce=hashlib.sha256(nonce.encode()).hexdigest())
             if pack in ('Kraak de Hit','All-in'):md['hitSeason']=2026
             base_url=os.getenv('KB_PUBLIC_URL','https://kroegbaas-live.onrender.com').rstrip('/');url=base_url+'/?checkout=1'
             if buyer:

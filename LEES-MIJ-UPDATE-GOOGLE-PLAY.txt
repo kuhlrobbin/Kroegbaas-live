@@ -1,0 +1,94 @@
+DE KROEGBAAS — WEBSITE-UPDATE GOOGLE PLAY (25-12-2026)
+Gebaseerd op de aangeleverde Kroegbaas-live-main.zip. Geen Android-build nodig.
+
+1. GITHUB
+Pak de ZIP uit. Vervang uitsluitend deze zeven bestanden in Kroegbaas-live:
+  mailauth.py
+  payments.py
+  server.py
+  web/app.js
+  web/index.html
+  web/informatie.html
+  web/sw.js
+De map tests/ bevat een optionele regressietest; niet nodig voor de live website.
+Dit leesmij-bestand hoeft ook niet naar GitHub. Laat alle andere bestanden,
+database, Render-variabelen, bestaande aankopen en upload-/ondertekeningssleutels staan.
+Wacht op de normale Render-deployment. Er zijn geen nieuwe database-tabellen nodig.
+Controleer https://kroegbaas.de-tapkar.nl/health en /health/registry.
+
+2. RENDER — REVIEWLOGIN INSCHAKELEN
+Open de bestaande webservice van Kroegbaas in Render → Environment.
+Voeg één nieuwe environment variable toe:
+  Key: KB_REVIEW_PASSWORD
+  Value: een uniek, willekeurig wachtwoord van 32–64 tekens, gemaakt met je wachtwoordmanager.
+Bewaar dit wachtwoord privé. Niet in GitHub zetten, niet in de appcode zetten,
+geen bestaand wachtwoord hergebruiken. Sla op en wacht op de nieuwe deployment.
+De reviewlogin is standaard uitgeschakeld; de omgevingvariabele schakelt haar in.
+Verwijderen van de variabele of rotatie van het wachtwoord trekt reviewsessies in.
+De sessie is maximaal zeven dagen geldig, maar Google kan steeds opnieuw inloggen.
+
+3. TEST IN DE APP
+Open de geinstalleerde interne test of de website. Log uit als je nog met je
+persoonlijke account ingelogd bent. Open Mijn aankopen / inloggen. Open het
+onderdeel Google Play reviewer sign-in. Gebruik:
+  Username: google-play-review
+  Password: het wachtwoord uit stap 2.
+De drie spellen en zeven uitbreidingen zijn beschikbaar. Het reviewaccount heeft
+geen echte betalingen, aankoopherstel, cadeaucodes, klant- of beheertoegang.
+De reviewlobby kan normaal gebruikt worden; teststatistieken van groepsspellen
+kunnen meetellen in algemene anonieme gebruiksstatistiek. Reviewscores van Kraak
+de Hit komen in een afzonderlijk klassement per testapparaat. Normale aankopen
+en het gewone maximum van twee klantapparaten blijven ongewijzigd.
+Geen e-mailcode nodig. Gebruik indien gewenst een apart browserprofiel.
+
+4. PLAY CONSOLE — INLOGGEGEVENS
+Naam: Google Play Review Account
+Gebruikersnaam: google-play-review
+Wachtwoord: hetzelfde wachtwoord dat je in Render hebt ingesteld.
+Aanvullende instructies (Engels):
+Open the app and choose My purchases / Sign in (Mijn aankopen / inloggen).
+Expand "Google Play reviewer sign-in" and enter the supplied username and password.
+No email verification is required. All three games and all music expansion packs
+are unlocked for review. Choose a game on My purchases. For multiplayer, create a
+lobby as host and join with the displayed game code from another device.
+No real payments are required. Review scores do not enter the real leaderboard.
+Gebruik deze gegevens pas nadat de login op de live website/app is getest.
+Laat de login actief en de gegevens geldig tijdens de Google-beoordeling.
+
+5. AANKOOPVOORWAARDEN
+Nieuwe betaalde aankopen: minimaal zes maanden toegang vanaf aankoop; daarna
+zonder extra kosten zolang De Kroegbaas operationeel is, geen abonnement of
+automatische verlenging. Oude aankopen worden niet achteraf beperkt. Geen
+automatische afsluiting na zes maanden. Bij stoppen: tijdig aankondigen, de
+lopende beloofde speeltermijnen respecteren en wettelijke rechten behouden.
+De update wijzigt de winkel, betaaloverzicht, voorwaarden en Mollie-bevestigingsmail.
+Vermeld bij ieder Google Play-product vóór activering ook de volgende zin:
+  Eenmalige betaling. Minimaal 6 maanden toegang; daarna zonder extra kosten
+  zolang De Kroegbaas operationeel is. Geen automatische verlenging.
+Een termijn van zes maanden is geen algemene wettelijke vrijwaring.
+
+6. PRIVACY
+Privacy-URL: https://kroegbaas.de-tapkar.nl/informatie.html#privacy
+Accountverwijderingsverzoek: https://kroegbaas.de-tapkar.nl/informatie.html#account-verwijderen
+De app biedt vanuit Mijn aankopen een link naar het verwijderingsverzoek per e-mail.
+Verzoeken moeten daadwerkelijk door De Tapkar worden afgehandeld na verificatie:
+verwijder de bijbehorende persoonsgegevens waar wettelijk vereist (o.a. account,
+sessies/registraties, voortgang en scores), bewaar alleen noodzakelijke wettelijk
+vereiste gegevens en informeer de klant. Er is géén automatische wisknop toegevoegd.
+Controleer de actuele privacyverklaring en gegevensveiligheidsvragen voordat je
+indient. De update is geen juridisch keurmerk of garantie op goedkeuring.
+
+7. CONTROLE
+Uitgevoerd met lokale SQLite, echte HTTP/WebSocket, gesimuleerde betalingsdiensten
+én Chromium met Android-useragent en mobiel schermformaat:
+- reviewlogin, onjuist wachtwoord, manipulatie, apparaatbinding, intrekking en rotatie;
+- alle spelrechten zonder echte betaling, geblokkeerde financiële acties;
+- apart solo-klassement, klassieke lobby/quizlobby;
+- normale e-mailcode, bestaande tweedelige apparaatlimiet, bestaande oude aankoop;
+- nieuwe voorwaarden verplicht bij Mollie- en Play-aankoopvoorbereiding;
+- nieuwe en historische bevestigingsmails; mobiel inloggen en herladen;
+- Python en JavaScript syntax gecontroleerd.
+Niet uitgevoerd: live Render- of Supabase-deployment, fysieke Android-test van deze
+update en daadwerkelijke Google Play-aankoop/terugbetaling. Play-verkoop blijft
+uitgeschakeld totdat de betalingsverificatie, de productconfiguratie en de
+service-accountkoppeling zijn afgerond. Test daarna eerst met een licentietester.

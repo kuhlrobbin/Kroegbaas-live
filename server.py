@@ -837,11 +837,14 @@ def hit_state(s):
         out['question']={k:q[k] for k in ('clue','prompt','options')};out['question']['label']=HIT_LABELS[q['kind']]
     return out
 
+def score_edition(owner):
+    return HIT_EDITION+':review:'+owner if mailauth.is_review_owner(owner) else HIT_EDITION
+
 def hit_save(c,owner,s):
-    c.execute('UPDATE solo_runs SET snapshot=?, finished=?, score=?, updated=? WHERE mode=? AND owner=? AND id=? AND genre=?',(json.dumps(s,ensure_ascii=False),int(s['finished']),s['score'],time.time(),registry.MODE,owner,s['id'],HIT_EDITION))
+    c.execute('UPDATE solo_runs SET snapshot=?, finished=?, score=?, updated=? WHERE mode=? AND owner=? AND id=? AND genre=?',(json.dumps(s,ensure_ascii=False),int(s['finished']),s['score'],time.time(),registry.MODE,owner,s['id'],score_edition(owner)))
 
 def hit_history(c,owner):
-    rows=c.execute('SELECT day,nick,finished,score,snapshot FROM solo_runs WHERE mode=? AND owner=? AND genre=? AND ranked=1 ORDER BY day',(registry.MODE,owner,HIT_EDITION)).fetchall()
+    rows=c.execute('SELECT day,nick,finished,score,snapshot FROM solo_runs WHERE mode=? AND owner=? AND genre=? AND ranked=1 ORDER BY day',(registry.MODE,owner,score_edition(owner))).fetchall()
     states=[json.loads(r['snapshot']) for r in rows]; completed=[s for s in states if s['finished']];active=next((s for s in states if not s['finished']),None)
     return completed,active
 
@@ -856,7 +859,7 @@ def hit_longest(marks):
     return max((len(x) for x in ''.join('g' if m=='green' else ' ' for m in marks).split()),default=0)
 
 def hit_benchmark(c,owner,s):
-    args=(registry.MODE,HIT_EDITION,f"2026-{s['attempt']:03d}",owner)
+    args=(registry.MODE,score_edition(owner),f"2026-{s['attempt']:03d}",owner)
     if s['idx']==HIT_COUNT-1:
         row=c.execute('SELECT COUNT(*) AS n,AVG(score) AS avg,SUM(CASE WHEN score<? THEN 1 ELSE 0 END) AS lower FROM solo_runs WHERE mode=? AND genre=? AND day=? AND ranked=1 AND finished=1 AND owner<>?',(s['score'],*args)).fetchone()
         return {'count':int(row['n']),'average':round(float(row['avg'])),'percentile':round(100*int(row['lower'])/int(row['n'])),'sample':False} if row['n'] else None
@@ -875,12 +878,12 @@ def hit_closed(c):
 
 def hit_summary(c,owner):
     completed,active=hit_history(c,owner)
-    champion=bool(completed and c.execute('''WITH ranks AS (SELECT r.owner,ROW_NUMBER() OVER(PARTITION BY r.day ORDER BY r.score DESC,v.duration_ms ASC,r.updated ASC,r.owner ASC) AS place FROM solo_runs r JOIN solo_speed_v2 v ON v.mode=r.mode AND v.owner=r.owner AND v.id=r.id WHERE r.mode=? AND r.genre=? AND r.ranked=1 AND r.finished=1) SELECT 1 FROM ranks WHERE place=1 AND owner=? LIMIT 1''',(registry.MODE,HIT_EDITION,owner)).fetchone())
+    champion=bool(completed and c.execute('''WITH ranks AS (SELECT r.owner,ROW_NUMBER() OVER(PARTITION BY r.day ORDER BY r.score DESC,v.duration_ms ASC,r.updated ASC,r.owner ASC) AS place FROM solo_runs r JOIN solo_speed_v2 v ON v.mode=r.mode AND v.owner=r.owner AND v.id=r.id WHERE r.mode=? AND r.genre=? AND r.ranked=1 AND r.finished=1) SELECT 1 FROM ranks WHERE place=1 AND owner=? LIMIT 1''',(registry.MODE,score_edition(owner),owner)).fetchone())
     return dict(season=2026,closed=hit_closed(c),totalScore=sum(s['score'] for s in completed),achievements={'streak':any(hit_longest(s.get('marks',[]))>=10 for s in completed),'perfect':any(s['correctCount']==HIT_COUNT for s in completed),'fast':any(s.get('fastCount',0)>=10 for s in completed),'expert':len(completed)>=25,'legend':len(completed)>=50,'champion':champion},total=len(HIT_BANK),completed=len(completed),nextAttempt=active['attempt'] if active else len(completed)+1,active=hit_state(active) if active else None,nick=(active or (completed[-1] if completed else {})).get('nick',''),best=max((s['score'] for s in completed),default=0),results=[{'attempt':s['attempt'],'score':s['score'],'correctCount':s['correctCount'],'durationMs':s['durationMs']} for s in completed])
 
 def hit_board(c,owner,kind,attempt):
     # Separate edition; historic free/daily scores stay untouched, and only completed official rounds count.
-    args=[registry.MODE,HIT_EDITION]
+    args=[registry.MODE,score_edition(owner)]
     where='r.mode=? AND r.genre=? AND r.ranked=1 AND r.finished=1'
     if kind=='attempt':
         if type(attempt) is not int or not 1<=attempt<=len(HIT_BANK):raise ValueError('Ongeldige ronde.')
@@ -935,11 +938,11 @@ async def solo_endpoint(req):
                 if practice and not closed and not any(x['attempt']==attempt for x in done):raise ValueError('Oefen alleen een eerder afgeronde ronde.')
                 nick=hit_nick((done[-1]['nick'] if done else m.get('nick')) if not practice else next((x['nick'] for x in done if x['attempt']==attempt), (done[-1]['nick'] if done else 'Muziekkenner')))
                 if practice:
-                    c.execute('DELETE FROM solo_runs WHERE mode=? AND owner=? AND genre=? AND ranked=0',(registry.MODE,owner,HIT_EDITION))
+                    c.execute('DELETE FROM solo_runs WHERE mode=? AND owner=? AND genre=? AND ranked=0',(registry.MODE,owner,score_edition(owner)))
                 s=dict(id=secrets.token_urlsafe(24),attempt=attempt,practice=practice,nick=nick,idx=0,score=0,correctCount=0,finished=False,deadline=time.time()+HIT_SECONDS,durationMs=0,result=None,marks=[],pointHistory=[],fastCount=0,questionVersion=hit_attempt_version(c,attempt))
-                c.execute('INSERT INTO solo_runs (mode,owner,id,nick,genre,kind,level,n,ranked,timed,day,finished,score,updated,snapshot) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',(registry.MODE,owner,s['id'],nick,HIT_EDITION,'practice' if practice else 'official','fixed',HIT_COUNT,int(not practice),1,f'2026-{attempt:03d}',0,0,time.time(),json.dumps(s,ensure_ascii=False)))
+                c.execute('INSERT INTO solo_runs (mode,owner,id,nick,genre,kind,level,n,ranked,timed,day,finished,score,updated,snapshot) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',(registry.MODE,owner,s['id'],nick,score_edition(owner),'practice' if practice else 'official','fixed',HIT_COUNT,int(not practice),1,f'2026-{attempt:03d}',0,0,time.time(),json.dumps(s,ensure_ascii=False)))
                 return web.json_response(hit_state(s))
-            row=c.execute('SELECT snapshot FROM solo_runs WHERE mode=? AND owner=? AND id=? AND genre=?',(registry.MODE,owner,str(m.get('id',''))[:100],HIT_EDITION)).fetchone()
+            row=c.execute('SELECT snapshot FROM solo_runs WHERE mode=? AND owner=? AND id=? AND genre=?',(registry.MODE,owner,str(m.get('id',''))[:100],score_edition(owner))).fetchone()
             if not row:raise ValueError('Ronde niet gevonden. Ga terug naar het spelmenu.')
             s=json.loads(row['snapshot'])
             if closed and not s['practice'] and not s['finished']:raise ValueError('Het kampioenschap is afgesloten. Ga naar het spelmenu om te oefenen.')
