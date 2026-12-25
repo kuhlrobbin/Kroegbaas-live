@@ -9,7 +9,7 @@ const kbNativePending=new Map();
 function kbNativeMessage(event){
  let m;try{m=JSON.parse(event.data)}catch{return}
  if(m.event==='purchases'){
-  if(m.purchases?.length)verifyNativePurchases(m.purchases).catch(e=>{notice(e.message);checkoutMessage(e.message)});
+  if(m.purchases?.length)verifyNativePurchases(m.purchases,true).catch(e=>{notice(e.message);checkoutMessage(e.message)});
   else if(m.pending)checkoutMessage('Betaling in behandeling. Herstel je aankopen zodra Google deze heeft bevestigd.');
   else if(m.code!==0)checkoutMessage('Aankoop geannuleerd of niet voltooid.');
   return;
@@ -39,45 +39,90 @@ if(KB_NATIVE){
  };
  try{Object.defineProperty(navigator,'share',{value:share,configurable:true});Object.defineProperty(navigator,'canShare',{value:()=>true,configurable:true})}catch{}
 }
-async function verifyNativePurchases(purchases){
+async function verifyNativePurchases(purchases,newPurchase=false){
  if(buyerAuth.startsWith('kb-review-v1.'))return;
  if(!buyerAuth)throw Error('Log in met het e-mailadres dat bij je aankoop hoort en herstel dan je Google Play-aankopen.');
  for(const item of purchases){
   const v=await shopApi('playVerify',{sku:item.sku,token:item.token});
   ownedState=v;paidLicense=v.license||'';saveLocal('kb-paid-license',paidLicense);
  }
- if(mode==='buy'){await androidShop();checkoutMessage('Je aankopen zijn hersteld. Veel speelplezier!')}
+ if(mode==='buy'){await androidShop();checkoutMessage(newPurchase?'Aankoop geslaagd. Veel speelplezier!':'Je aankopen zijn hersteld. Veel speelplezier!')}
  else if(mode==='account')account();
  else notice('Je aankoop is geactiveerd. Veel speelplezier!');
 }
+const KB_PLAY_SHOP_DETAILS={
+ kraak_de_hit_2026:{title:'Kraak de Hit',desc:'Solo · Seizoen 2026',theme:'violet'},
+ het_kroegspel:{title:'Het Kroegspel',desc:'Muziekspel · 2–12 spelers',theme:'gold'},
+ grote_kroegquiz:{title:'Grote Kroegquiz',desc:'Muziekquiz · grote groepen',theme:'cyan'},
+ kroegspel_ultimate:{title:'Kroegspel Ultimate',desc:'Het Kroegspel + alle 7 muziekuitbreidingen',theme:'gold'},
+ kroegbaas_all_in:{title:'Kroegbaas All-in',desc:'Alle 3 spellen + alle 7 muziekuitbreidingen',theme:'pink'},
+ hollands:{title:'Hollands',theme:'gold'},
+ piratenhits:{title:'Piratenhits',theme:'gold'},
+ feest_fout:{title:'Feest & fout',theme:'pink'},
+ retro_60_80:{title:'60s–80s',theme:'cyan'},
+ nineties_90_00:{title:'90s & 00s',theme:'violet'},
+ modern_2010_nu:{title:'2010–nu',theme:'cyan'},
+ kerst:{title:'Kerst',theme:'green'}
+};
+function playShopArt(sku,pack){
+ return KB_PLAY_SHOP_DETAILS[sku]?'<img class="kb-play-art" src="/assets/play-'+esc(sku)+'.webp" width="72" height="72" alt="" loading="lazy" decoding="async">':'<span class="kb-play-art kb-play-art-fallback" aria-hidden="true">'+productArt(pack)+'</span>';
+}
 async function androidShop(){
  landingShopRequest='';
- root.innerHTML=card('<h2>Spellenwinkel</h2><p>Verkoop via Google Play. '+KB_ACCESS_INFO+' <a href="/informatie.html#voorwaarden">Voorwaarden</a>.</p><div id="shopContent" aria-live="polite">Even controleren…</div><p id="checkoutMessage" class="inline-message" role="status" hidden></p>'+button('accountShortcut','Mijn aankopen / inloggen','outline')+button('back','Terug naar de homepage','outline'),'shop-shell v17-shop');
+ root.innerHTML=card('<div class="kb-play-head"><div><h2>Spellenwinkel</h2><p>Eenmalig kopen · via Google Play</p></div></div><div class="kb-play-terms" id="playTerms"><p><strong>Geen abonnement.</strong> Minimaal 6 maanden toegang vanaf aankoop. Daarna geen extra kosten zolang De Kroegbaas operationeel is. Geen automatische verlenging.</p><a href="/informatie.html#voorwaarden">Aankoopvoorwaarden</a><div id="playConsent" hidden><label class="kb-play-consent" for="playAgree"><input id="playAgree" type="checkbox" aria-describedby="playTermsHint"><span>Ik ga akkoord met de aankoopvoorwaarden.</span></label><p id="playTermsHint" role="status" hidden>Vink het akkoord aan om een spel te kopen.</p></div></div><p id="checkoutMessage" class="inline-message kb-play-message" role="status" hidden></p><div id="shopContent" aria-live="polite"><p class="kb-play-loading">Spellen laden…</p></div><div class="kb-play-footer-actions">'+button('accountShortcut',buyerAuth?'Mijn aankopen':'Mijn aankopen / inloggen','outline')+button('back','Terug naar de homepage','outline')+'</div>','kb-play-shop');
  bind('back',()=>navTo('home'));bind('accountShortcut',showAccount);
  const box=$('shopContent');
  try{
   const conf=await shopApi('playConfig',{});if(mode!=='buy'||!box.isConnected)return;
   if(!buyerAuth){
-   box.innerHTML='<p>Log in of maak een account aan met je e-mailadres. Zo blijven je spellen op de website en in de app beschikbaar.</p>'+emailPanel(conf);
+   box.innerHTML='<div class="kb-play-login"><p>Log in met je e-mailadres om te kopen of je bestaande spellen te herstellen. Je aankopen blijven in de app en op de website beschikbaar.</p>'+emailPanel(conf)+'</div>';
    bindEmail();return;
   }
   const v=await shopApi('emailRestore',{});ownedState=v;paidLicense=v.license||'';saveLocal('kb-paid-license',paidLicense);
-  if(v.review){box.innerHTML='<p>Google Play Review: alle spellen zijn beschikbaar via Mijn aankopen. Er vinden geen echte betalingen plaats.</p>';return;}
-  if(!conf.enabled){box.innerHTML='<p>Google Play-aankopen zijn nog niet geopend. Je bestaande spellen zijn beschikbaar via Mijn aankopen.</p>';return;}
+  if(mode!=='buy'||!box.isConnected)return;
+  if(v.review){box.innerHTML='<p class="kb-play-note">Google Play Review: alle spellen zijn beschikbaar via Mijn aankopen. Er vinden geen echte betalingen plaats.</p>';return;}
+  if(!conf.enabled){box.innerHTML='<p class="kb-play-note">Google Play-aankopen zijn nog niet geopend. Je bestaande spellen zijn beschikbaar via Mijn aankopen.</p>';return;}
   const catalog=await nativeRequest('catalog');
   if(mode!=='buy'||!box.isConnected)return;
   const items=Object.entries(conf.products);
   const own=pack=>pack==='Basis'?v.base:pack==='Kraak de Hit'?v.solo:pack==='Grote Kroegquiz'?v.quiz:pack==='Ultimate'?v.base&&v.packs.length===shopGenres.length:pack==='All-in'?v.allin:v.packs.includes(pack);
   const blocked=pack=>pack==='Ultimate'?(v.base||v.packs.length):pack==='All-in'?(v.base||v.quiz||v.solo||v.packs.length):shopGenres.includes(pack)&&!v.base;
   const product=(sku,pack)=>{
-   const label=({'Basis':'Het Kroegspel','Ultimate':'Kroegspel Ultimate','All-in':'Kroegbaas All-in'})[pack]||packLabel(pack);
-   const price=catalog.prices?.[sku];
-   return '<article class="shop-tile v17-shop-product"><div class="kb-product-title"><span class="v17-pack-art">'+productArt(pack)+'</span><h3>'+esc(label)+'</h3></div>'+(own(pack)?'<span class="v17-owned">✓ In bezit</span>':blocked(pack)?'<p class="small">'+(shopGenres.includes(pack)?'Koop eerst Het Kroegspel':'Kies de ontbrekende losse spellen en uitbreidingen')+'</p>':price?'<button type="button" class="gold" data-play="'+esc(sku)+'">Koop · '+esc(price)+'</button>':'<p class="small">Nog niet beschikbaar</p>')+'</article>';
+   const detail=KB_PLAY_SHOP_DETAILS[sku]||{title:packLabel(pack),theme:'violet'};
+   const label=detail.title,price=catalog.prices?.[sku],owned=own(pack),locked=!owned&&blocked(pack),expansion=shopGenres.includes(pack);
+   const desc=detail.desc||(expansion?'100 nummers':'');
+   const purchase=owned?'<span class="kb-play-owned">✓ In bezit</span>':locked?'<span class="kb-play-unavailable">'+(expansion?'Basisspel nodig':'Koop losse spellen')+(price?'<small>'+esc(price)+'</small>':'')+'</span>':price?'<button type="button" class="kb-play-buy gold" data-play="'+esc(sku)+'" aria-label="'+esc('Koop '+label+' voor '+price)+'">Koop <strong>'+esc(price)+'</strong></button>':'<span class="kb-play-unavailable">Nog niet beschikbaar</span>';
+   return '<article class="kb-play-product kb-play-'+esc(detail.theme)+(owned?' is-owned':'')+(locked?' is-locked':'')+'">'+playShopArt(sku,pack)+'<div class="kb-play-product-info"><h3>'+esc(label)+'</h3>'+(desc?'<p>'+esc(desc)+'</p>':'')+'<div class="kb-play-action">'+purchase+'</div></div></article>';
   };
-  box.innerHTML='<h3>Spellen</h3><div class="v17-shop-grid">'+items.filter(([sku,pack])=>['Basis','Kraak de Hit','Grote Kroegquiz'].includes(pack)).map(x=>product(...x)).join('')+'</div><h3>Uitbreidingen</h3><div class="v17-shop-grid">'+items.filter(([sku,pack])=>shopGenres.includes(pack)).map(x=>product(...x)).join('')+'</div><h3>Complete pakketten</h3><div class="v17-shop-grid">'+items.filter(([sku,pack])=>['Ultimate','All-in'].includes(pack)).map(x=>product(...x)).join('')+'</div>'+button('restorePlay','Herstel Google Play-aankopen','outline');
-  bind('restorePlay',async()=>{try{const result=await nativeRequest('restore');if(!result.purchases?.length){checkoutMessage('Geen Google Play-aankopen gevonden.');return}await verifyNativePurchases(result.purchases)}catch(e){checkoutMessage(e.message)}});
-  box.querySelectorAll('[data-play]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{if(!confirm(KB_ACCESS_INFO+'\nAkkoord met de aankoopvoorwaarden?'))return;const p=await shopApi('playPrepare',{sku:b.dataset.play,termsVersion:KB_TERMS_VERSION,termsAccepted:true});await nativeRequest('purchase',p);checkoutMessage('Rond je betaling af in Google Play.')}catch(e){checkoutMessage(e.message)}finally{b.disabled=false}});
- }catch(e){if(box.isConnected)box.innerHTML='<p>'+esc(e.message)+'</p>'+button('shopRetry','Opnieuw proberen','outline');bind('shopRetry',androidShop)}
+  const group=(id,title,filter,note='')=>'<section class="kb-play-group" aria-labelledby="'+id+'"><h3 id="'+id+'">'+title+'</h3>'+(note?'<p class="kb-play-group-note">'+note+'</p>':'')+'<div class="kb-play-list">'+items.filter(([sku,pack])=>filter(pack)).map(x=>product(...x)).join('')+'</div></section>';
+  box.innerHTML=group('playGames','Spellen',pack=>['Basis','Kraak de Hit','Grote Kroegquiz'].includes(pack))+
+   group('playBundles','Complete pakketten',pack=>['Ultimate','All-in'].includes(pack))+
+   group('playPacks','Muziekuitbreidingen',pack=>shopGenres.includes(pack),'Het Kroegspel is nodig voor losse muziekuitbreidingen.')+
+   '<div class="kb-play-restore">'+button('restorePlay','Herstel Google Play-aankopen','outline')+'</div>';
+  $('playConsent').hidden=false;
+  const agree=$('playAgree'),hint=$('playTermsHint'),terms=$('playTerms');
+  let busy=false;
+  agree.onchange=()=>{hint.hidden=true;terms.classList.remove('needs-consent')};
+  function requireConsent(){
+   if(agree.checked)return true;
+   hint.hidden=false;terms.classList.add('needs-consent');
+   agree.focus({preventScroll:true});terms.scrollIntoView({block:'center',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+   return false;
+  }
+  const buyButtons=[...box.querySelectorAll('[data-play]')];
+  bind('restorePlay',async()=>{if(busy)return;busy=true;const restore=$('restorePlay');restore.disabled=true;buyButtons.forEach(b=>b.disabled=true);try{const result=await nativeRequest('restore');if(!result.purchases?.length){checkoutMessage('Geen Google Play-aankopen gevonden.');return}await verifyNativePurchases(result.purchases)}catch(e){if(box.isConnected)checkoutMessage(e.message)}finally{busy=false;restore.disabled=false;buyButtons.forEach(b=>b.disabled=false)}});
+  buyButtons.forEach(b=>b.onclick=async()=>{
+   if(busy||!requireConsent())return;
+   busy=true;buyButtons.forEach(btn=>btn.disabled=true);$('restorePlay').disabled=true;
+   try{
+    const p=await shopApi('playPrepare',{sku:b.dataset.play,termsVersion:KB_TERMS_VERSION,termsAccepted:true});
+    if(mode!=='buy'||!box.isConnected)return;
+    await nativeRequest('purchase',p);
+    if(box.isConnected)checkoutMessage('Rond je betaling af in Google Play.');
+   }catch(e){if(box.isConnected)checkoutMessage(e.message)}
+   finally{busy=false;buyButtons.forEach(btn=>btn.disabled=false);const r=$('restorePlay');if(box.isConnected&&r)r.disabled=false}
+  });
+ }catch(e){if(box.isConnected){box.innerHTML='<p class="kb-play-note">'+esc(e.message)+'</p>'+button('shopRetry','Opnieuw proberen','outline');bind('shopRetry',androidShop)}}
 }
 
 let kbInstallPrompt=null;
