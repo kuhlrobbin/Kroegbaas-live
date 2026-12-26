@@ -1956,4 +1956,91 @@ body.presentation #app .screen-ranks .rankrow{background:#442467;border-color:#c
 @media(max-width:355px){#app .kb-result-history-row{gap:7px;padding:9px}#app .kb-history-share,#app .kb-history-actions button{padding:7px 6px;font-size:12px}#app .kb-home-shortcuts button{font-size:11px}.kb-score-dialog{padding:10px}.kb-score-dialog button{font-size:12px}}
 @media(prefers-reduced-motion:reduce){.kb-score-dialog *{animation:none!important;transition:none!important}}
 
-</style></head><body><main><header><button id="headerBack" type="button" class="outline header-back" aria-label="Vorige scherm" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button><a class="home-logo-link" id="homeLogo" href="/" aria-label="Naar het hoofdmenu"><img class="header-logo" src="assets/kroegbaas-logo-v14.webp" alt="De Kroegbaas Live – het muziekspel van De Tapkar"></a><span id="status" class="status">● Verbinden</span><button id="openLobbyTile" class="outline open-lobby-tile" type="button" hidden aria-label="Terug naar open lobby"><span>Open lobby</span><small></small></button><button id="hamburger" type="button" class="outline hamburger" aria-label="Menu" aria-expanded="false" aria-controls="hamburgerNav"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></header><nav id="hamburgerNav" class="hamburger-nav" aria-label="Hoofdmenu" hidden><button data-nav="results">Mijn resultaten</button><button data-nav="account">Mijn account</button><button data-nav="buy">Spellenwinkel</button><button data-nav="gift">Cadeaucode</button><button id="rules" data-nav="rules">Spelregels</button><button data-nav="preferences">Instellingen</button><a href="/hulp.html">Hulp &amp; veelgestelde vragen</a></nav><div id="uxFeedback" class="ux-feedback" hidden><span id="uxFeedbackText" role="status" aria-live="polite"></span><button id="uxFeedbackClose" type="button" aria-label="Melding sluiten">×</button></div><div id="notice" role="status" hidden></div><div id="connection" role="status" hidden></div><div id="presence" role="status" aria-live="polite" hidden></div><div id="app"><noscript>Schakel JavaScript in om te spelen. <a href="/informatie.html#prijzen">Bekijk spellen en prijzen</a> of <a href="/informatie.html#contact">neem contact op</a>.</noscript></div><footer><nav class="legal-nav" aria-label="Bedrijfsinformatie"><a href="/informatie.html#voorwaarden">Voorwaarden</a><a href="/informatie.html#privacy">Privacy</a><a href="/herroepen.html">Aankoop herroepen</a><a href="/informatie.html#contact">Contact</a></nav><p class="copyright">© 2026 De Tapkar · De Kroegbaas · Versie 1.5</p></footer></main><script src="/analytics.js?v=2"></script><script src="app.js?v=1.5-resultaten"></script></body></html>
+/* v1.6 – a single clear action during Het Kroegspel; no changes to quiz or solo. */
+.kb-duel-pair{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:7px;margin:6px 0 0;text-align:center}
+.kb-duel-pair span{display:block;min-width:0;padding:5px 6px;border:1px solid #d69aef99;border-radius:8px;color:#fff4ff;background:#211136cf;font-weight:750;font-size:clamp(12px,3.8vw,15px);overflow-wrap:anywhere}
+.kb-duel-pair b{font-size:12px;color:#ffe27d}
+.kb-bell-countdown{display:flex;align-items:center;justify-content:center;gap:8px;min-height:42px;width:100%;margin:1px auto;padding:2px 6px;border-radius:10px;background:#1a293a;color:#a8fff3;border:1px solid #60e8d8a0;font-size:14px;font-weight:650;font-variant-numeric:tabular-nums}
+.kb-bell-countdown strong{font-size:29px;line-height:1;color:#ffe27d;min-width:1ch;text-align:center}
+.kb-dj-role{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#9afbea;font-size:12px;font-weight:800;text-align:left;margin-bottom:5px}
+.kb-dj-role b{color:#ffe27d;font-weight:750;text-align:right}
+body.game-fit[data-game="classic"] #app>.kb-classic-dj{display:flex;flex-direction:column;justify-content:center;gap:5px}
+body.game-fit[data-game="classic"] #app .kb-classic-dj .kb-dj-role{margin:0}
+body.game-fit[data-game="classic"] #app .kb-classic-dj .kb-dj-answer{margin:0!important}
+body.game-fit[data-game="classic"] #app .kb-classic-dj .kb-dj-minor button{min-height:42px;font-size:13px!important}
+body.game-fit[data-game="classic"] #app .kb-classic-dj .kb-judge-actions button{min-height:58px;font-size:18px!important;font-weight:850}
+body.game-fit[data-game="classic"] #app .kb-bell-fallback{margin:0!important}
+body.game-fit[data-game="classic"] #app .kb-classic-player{justify-content:center;gap:7px}
+body.game-fit[data-game="classic"] #app .kb-classic-player .kb-player-status h2{font-size:clamp(19px,5.6vw,28px)!important;line-height:1.12;margin:0 0 4px!important;overflow-wrap:anywhere}
+body.game-fit[data-game="classic"] #app .kb-classic-player .kb-player-status p{font-size:clamp(13px,3.8vw,16px)!important;line-height:1.3}
+body.game-fit[data-game="classic"] #app .kb-classic-player .kb-player-active h2,body.game-fit[data-game="classic"] #app .kb-classic-player .kb-player-answer h2{color:#88fdd6!important}
+body.game-fit[data-game="classic"] #app>.kb-classic-player .bell{width:min(68vw,clamp(110px,calc(var(--kb-game-height,100dvh) - 365px),280px));margin:0 auto!important;flex-shrink:0}
+body.game-fit[data-game="classic"] #app>.kb-classic-player:has(.kb-bell-countdown) .bell,body.game-fit[data-game="classic"] #app:has(.kb-duel-pair)>.kb-classic-player .bell{width:min(64vw,clamp(92px,calc(var(--kb-game-height,100dvh) - 425px),240px))}
+body.game-fit[data-game="classic"] #app:has(.kb-duel-pair)>.kb-classic-player:has(.kb-bell-countdown) .bell{width:min(60vw,clamp(85px,calc(var(--kb-game-height,100dvh) - 470px),220px))}
+body.game-fit[data-game="classic"] #app .kb-classic-player .bell:not(:disabled){background:radial-gradient(circle at 50% 40%,#216e5b 3%,#24415a 57%,#261c43 85%);border:3px solid #62ffbb;box-shadow:0 0 19px #61ffc76b,inset 0 0 24px #61ffc72b}
+body.game-fit[data-game="classic"] #app .kb-classic-player .kb-bell-status{font-size:12px;font-weight:800;line-height:1.25;color:#e0d1ea;background:#221830b5;border-radius:8px;padding:5px 10px}
+body.game-fit[data-game="classic"] #app .kb-classic-player .kb-bell-status.is-active{background:#0d503e;color:#a9ffd6}
+body.game-fit[data-game="classic"] #app>.kb-no-bell{flex:1 1 0;min-height:90px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:7px}
+body.game-fit[data-game="classic"] #app .kb-no-bell .kb-player-answer{padding:10px 0}
+@media(max-height:650px){body.game-fit[data-game="classic"] #app>.kb-classic-dj{gap:3px}body.game-fit[data-game="classic"] #app .kb-classic-player{gap:3px}.kb-bell-countdown{min-height:36px;font-size:12px}.kb-bell-countdown strong{font-size:25px}.kb-duel-pair{margin:3px 0 0;gap:5px}}
+
+/* 1.7 · Gameplay: one clear status, true visible countdown, handover at the score. */
+.kb-bell-countdown{position:relative;overflow:hidden;padding-bottom:7px;isolation:isolate}
+.kb-bell-progress{position:absolute;inset:auto 0 0;height:4px;background:#1a4550}
+.kb-bell-progress::after{content:'';position:absolute;inset:0 auto 0 0;width:var(--bell-progress,0%);background:linear-gradient(90deg,#56ecd4,#7dfcb2);transition:width .25s ease}
+body.game-fit[data-game="classic"] #app .kb-classic-player .bell:not(:disabled){background:radial-gradient(circle,#20785e 0%,#15503f 53%,#122b33 100%);box-shadow:0 0 24px #60ffc76b,inset 0 0 22px #75ffb72b;animation:kb-bell-ready .35s ease-out;border-color:#78ffc4}
+body.game-fit[data-game="classic"] #app .kb-classic-player .bell:disabled{filter:saturate(.45);opacity:.72}
+@keyframes kb-bell-ready{from{transform:scale(.94);box-shadow:0 0 0 #62ffbb00}to{transform:scale(1);box-shadow:0 0 24px #60ffc76b}}
+body.game-fit[data-game="classic"] #app .kb-bell-status.is-active{font-size:clamp(13px,3.8vw,16px);color:#afffd6;letter-spacing:.07em;padding:7px 12px}
+body.game-fit[data-game="classic"] #app .kb-player-answer{background:linear-gradient(145deg,#144836,#20243c);border-radius:16px;padding:12px 8px;align-self:stretch}
+body.game-fit[data-game="classic"] #app .kb-judge-actions button{min-height:64px;font-size:19px!important;border-radius:14px}
+body.game-fit[data-game="classic"] #app #resetBell,.dj-device-card #stationResetBell{font-size:12px!important;min-height:40px!important}
+.kb-live-leader{flex-basis:100%;font-size:11px;color:#c5b5d7;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.kb-score-lost{animation:kb-score-lost .55s ease-out}
+@keyframes kb-score-lost{0%{box-shadow:inset 0 0 0 2px #f68297;background:#6c253d}100%{box-shadow:none}}
+body.game-fit[data-game="classic"] #app .theft-hint{display:flex;flex-direction:column;gap:3px;padding:7px 10px;border:1px solid #dcb36285;border-radius:12px;background:#382732;color:#ffe4a0}
+body.game-fit[data-game="classic"] #app .theft-hint span{font-size:12px;line-height:1.3}
+body.game-fit[data-game="classic"] #app #nextRound{min-height:54px;font-size:17px!important;box-shadow:0 2px 12px #ffd56033;flex-shrink:0}
+.kb-next-wait{padding:9px 10px;text-align:center;border-radius:9px;background:#28213d;color:#d9c9ed}
+.kb-finale-podium{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:5px;margin:2px 0}
+.kb-podium-person{text-align:center;border:1px solid #735b9a;border-radius:12px;padding:7px 3px;background:#292038;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:2px;overflow-wrap:anywhere}
+.kb-podium-person strong{font-size:21px;color:#e0d1ee}
+.kb-podium-person b{font-size:12px;line-height:1.15}
+.kb-podium-person span{font-size:11px;color:#d5c6e4}
+.kb-podium-rank-1{border-color:#e8bc5c;background:linear-gradient(135deg,#594021,#30263b)}
+.kb-podium-rank-1 strong{color:#ffe487}
+@media (prefers-reduced-motion:reduce){.kb-bell-progress::after{transition:none!important}.kb-score-lost,body.game-fit[data-game="classic"] #app .bell{animation:none!important}}
+@media(max-height:650px) and (orientation:portrait){body.game-fit[data-game="classic"] #app .kb-classic-player .bell{max-width:clamp(96px,calc(100dvh - 320px),300px)}.kb-finale-podium{gap:3px}.kb-podium-person{padding:4px 2px}.kb-podium-person strong{font-size:17px}}
+
+.kb-live-rank-menu{margin-top:5px;border:1px solid #6f578c;border-radius:10px;background:#241a34;padding:6px 9px}
+.kb-live-rank-menu summary{cursor:pointer;font-size:14px;font-weight:700;color:#e4d6f8;padding:6px 2px}
+.kb-live-rank-list{max-height:34dvh;overflow-y:auto}
+.kb-live-rank-list .rankrow{font-size:12px;padding:4px 2px}
+/* 1.8 — antwoordtijd, uitslag, DJ-wissel en gezamenlijke presentatie */
+.kb-answer-timer{display:flex;justify-content:center;align-items:center;gap:7px;position:relative;overflow:hidden;padding:7px 8px 11px;background:#1a293a;border:1px solid #73dcd9;border-radius:12px;color:#c5fff3;font-variant-numeric:tabular-nums;min-height:42px}
+.kb-answer-timer strong{font-size:clamp(22px,6vw,32px);line-height:1;color:#ffe27d}
+.kb-answer-timer i{position:absolute;inset:auto 0 0;height:5px;background:#3c2948}
+.kb-answer-timer i:after{content:'';position:absolute;inset:0 auto 0 0;width:var(--answer-progress,100%);background:linear-gradient(90deg,#ffad6e,#ffe27d);transition:width .25s ease}
+.kb-reaction-label{display:inline-block;font-size:12px;color:#a6f6eb;font-weight:700;margin:3px 0}
+.kb-classic-verdict{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:5px 9px;padding:8px 10px;border:1px solid #72588f;background:#291e3c;border-radius:12px;text-align:center}
+.kb-classic-verdict>b{font-size:15px}.kb-classic-verdict>strong{font-size:21px;color:#ffe27d}.kb-classic-verdict>small{width:100%;font-size:11px;color:#ebd9ed}
+.kb-verdict-right{background:linear-gradient(130deg,#163d31,#27334a);border-color:#69f1b1;color:#b9ffda;animation:kb-verdict-flash .5s ease-out}
+.kb-verdict-wrong{background:linear-gradient(130deg,#562236,#31243a);border-color:#ff8f9d;color:#ffd2d9;animation:kb-verdict-flash .5s ease-out}
+@keyframes kb-verdict-flash{0%{filter:brightness(1.75)}100%{filter:brightness(1)}}
+.kb-next-dj{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-basis:100%;border-top:1px solid #d6bded45;padding-top:5px;color:#e8dbf4;font-size:12px}.kb-next-dj strong{color:#ffe27d;font-size:15px;overflow-wrap:anywhere}
+.kb-final-round{border-color:#f8cc64!important;box-shadow:0 0 14px #ffe07850!important}
+body.game-fit[data-game="classic"] #app .kb-classic-dj #skip{border-color:#a88fcd;min-height:42px;font-size:13px!important}
+.kb-tv-option .kb-tv-card{display:flex;flex-direction:column;gap:5px}.kb-tv-menu{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.kb-shared-screen #app .kb-tv-hero{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;background:linear-gradient(150deg,#2c1649,#182d39);border:1px solid #9c78c5;border-radius:20px;padding:clamp(12px,3vw,32px)!important;margin:0}
+.kb-shared-screen #app .kb-tv-hero h1{font-size:clamp(26px,5vw,68px)!important;line-height:1.04;color:#ffe27d;margin:0}
+.kb-shared-screen #app .kb-tv-hero h2{font-size:clamp(18px,3.2vw,40px)!important;color:#f5eafa;max-width:100%;overflow-wrap:anywhere}
+.kb-shared-screen #app .kb-tv-hero p{font-size:clamp(13px,1.8vw,22px)}
+.kb-shared-screen #app .kb-tv-active{border-color:#72ffb6;background:linear-gradient(140deg,#16513b,#142b38)}
+.kb-shared-screen #app .kb-tv-active h1{color:#a7ffd5}
+.kb-shared-screen #app .kb-tv-final{border-color:#f8d16d}
+.kb-tv-timer,.kb-tv-code{font-variant-numeric:tabular-nums;font-size:clamp(34px,6vw,76px);line-height:1.1;color:#9dfff3}
+.kb-shared-screen #app .screen-ranks .rankrow{font-size:clamp(14px,2vw,23px)!important;min-height:38px}
+@media(min-width:950px){body.kb-shared-screen #app{display:grid;grid-template-columns:1.15fr 1fr;align-items:start;gap:16px;justify-content:center}body.kb-shared-screen #app .kb-tv-hero{min-height:45vh}body.kb-shared-screen #app .screen-ranks{min-width:0}}
+@media(max-height:650px){.kb-answer-timer{min-height:36px;padding:4px 5px 9px}.kb-answer-timer strong{font-size:24px}.kb-classic-verdict{padding:5px 7px}.kb-next-dj{padding-top:3px}}
+@media(prefers-reduced-motion:reduce){.kb-classic-verdict{animation:none!important}.kb-answer-timer i:after{transition:none!important}}
+</style></head><body><main><header><button id="headerBack" type="button" class="outline header-back" aria-label="Vorige scherm" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button><a class="home-logo-link" id="homeLogo" href="/" aria-label="Naar het hoofdmenu"><img class="header-logo" src="assets/kroegbaas-logo-v14.webp" alt="De Kroegbaas Live – het muziekspel van De Tapkar"></a><span id="status" class="status">● Verbinden</span><button id="openLobbyTile" class="outline open-lobby-tile" type="button" hidden aria-label="Terug naar open lobby"><span>Open lobby</span><small></small></button><button id="hamburger" type="button" class="outline hamburger" aria-label="Menu" aria-expanded="false" aria-controls="hamburgerNav"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></header><nav id="hamburgerNav" class="hamburger-nav" aria-label="Hoofdmenu" hidden><button data-nav="results">Mijn resultaten</button><button data-nav="account">Mijn account</button><button data-nav="buy">Spellenwinkel</button><button data-nav="gift">Cadeaucode</button><button id="rules" data-nav="rules">Spelregels</button><button data-nav="preferences">Instellingen</button><a href="/hulp.html">Hulp &amp; veelgestelde vragen</a></nav><div id="uxFeedback" class="ux-feedback" hidden><span id="uxFeedbackText" role="status" aria-live="polite"></span><button id="uxFeedbackClose" type="button" aria-label="Melding sluiten">×</button></div><div id="notice" role="status" hidden></div><div id="connection" role="status" hidden></div><div id="presence" role="status" aria-live="polite" hidden></div><div id="app"><noscript>Schakel JavaScript in om te spelen. <a href="/informatie.html#prijzen">Bekijk spellen en prijzen</a> of <a href="/informatie.html#contact">neem contact op</a>.</noscript></div><footer><nav class="legal-nav" aria-label="Bedrijfsinformatie"><a href="/informatie.html#voorwaarden">Voorwaarden</a><a href="/informatie.html#privacy">Privacy</a><a href="/herroepen.html">Aankoop herroepen</a><a href="/informatie.html#contact">Contact</a></nav><p class="copyright">© 2026 De Tapkar · De Kroegbaas · Versie 1.8</p></footer></main><script src="/analytics.js?v=2"></script><script src="app.js?v=1.8-gameplay"></script></body></html>
