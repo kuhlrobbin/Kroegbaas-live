@@ -1,0 +1,49 @@
+DE KROEGBAAS – GAMEPLAYUPDATE 1.8
+
+INSTALLATIE
+Pak de ZIP uit en upload server.py, catalog.json, web/app.js,
+web/index.html en web/sw.js in de bestaande Kroegbaas-live-repository.
+Behoud de map web. Commit de bestanden en deploy via Render.
+Open de app opnieuw, controleer onderaan Versie 1.8 en start een
+nieuwe lobby. Geen nieuwe Android-build of AAB nodig.
+De update bevat de eerdere fixes van 1.7.1.
+
+HET KROEGSPEL
+- De DJ ziet de volgende DJ, een duidelijkere overslaanknop en
+  een opvallende groene/rode uitslag na een beoordeling.
+- De eerste beller krijgt 10 seconden antwoordtijd. Als de DJ
+  binnen die tijd niet beoordeelt, geldt een timeout als fout
+  antwoord. De DJ kan de beoordeling corrigeren. De bel gaat
+  daarna niet opnieuw open; de ronde is afgelopen. Reactietijd
+  wordt gemeten vanaf de serveractivatie van de bel, inclusief
+  eventuele netwerkvertraging.
+- Duels worden afwisselend geloot uit alle beschikbare spelers
+  behalve de DJ, onafhankelijk van de ranglijst.
+- Alle 800 directe Spotify-links zijn behouden. Na Open Spotify
+  of Open YouTube wacht de server vijf seconden voor de bel opent.
+  Bij trage muziek kan de DJ de bel terugzetten en opnieuw laten
+  aftellen. Daadwerkelijk afspelen in de externe app is niet
+  op afstand detecteerbaar.
+- Moeilijkheid kiezen: Gezellig of Muziekkenner. Dit geeft
+  voorrang aan een handmatig ingedeelde selectie bekende of
+  uitdagendere nummers uit de bestaande, gekozen catalogus.
+  De indeling is een inschatting, geen gemeten moeilijkheid.
+- Bij opnieuw spelen in dezelfde lobby krijgen nog niet
+  gespeelde nummers voorrang, zolang de gekochte en geselecteerde
+  muziekpakketten voldoende nummers bevatten.
+- De Kroegendief krijgt duidelijke feedback, ook bij het slachtoffer.
+  Live stand, achterstand, finale en eindpodium zijn duidelijker.
+- Optioneel gezamenlijk scherm: open of kopieer de tv-link vanuit
+  de lobby of het spelmenu en open die op een tweede apparaat met
+  browser. Het scherm toont status, opdracht, timers en ranglijst.
+  Het antwoord is pas zichtbaar na de ronde. De link heeft een
+  aparte schermsleutel; het is geen ingebouwde castfunctie.
+
+CONTROLE
+WebSocket-tests voor 3/8/12 spelers, DJ-modi, muziektimer,
+antwoordtimer, verkeerd antwoord, duels, genreselectie, rematch-
+selectie, schermtoegang, afgeschermde antwoorden en scoreopslag
+zijn geslaagd. JavaScript-tests, 14 scorekaarten, alle 800
+ongewijzigde directe links en Render-stijlherstel zijn gecontroleerd.
+De fysieke Android- en tv-weergave en Spotify-autoplay zijn niet
+live getest. Test daarom na deploy met meerdere echte telefoons.
