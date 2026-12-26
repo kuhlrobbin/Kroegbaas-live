@@ -1901,4 +1901,59 @@ body.presentation #app .screen-ranks .rankrow{background:#442467;border-color:#c
 .kb-account-identity+#signOut{margin:0 0 18px;font-size:.95rem;min-height:44px}
 .kb-bell-fallback{margin-top:12px}.kb-bell-fallback button{min-height:44px;font-size:.9rem}
 .kb-social-panel{margin:12px 0}.kb-social-buttons{display:grid;gap:10px}.kb-social-provider{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:50px;color:#f8f5ff!important}.kb-social-brand{display:inline-grid;place-items:center;width:25px;height:25px;border-radius:6px;font:bold 20px/1 system-ui}.kb-social-brand.google{color:#4285f4;background:#fff}.kb-social-brand.facebook{background:#1877f2;color:#fff}.kb-social-divider{display:flex;align-items:center;gap:10px;color:#bbb0cd;font-size:.85em;margin:16px 0}.kb-social-divider:before,.kb-social-divider:after{content:"";flex:1;height:1px;background:#56446a}
-</style></head><body><main><header><button id="headerBack" type="button" class="outline header-back" aria-label="Vorige scherm" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button><a class="home-logo-link" id="homeLogo" href="/" aria-label="Naar het hoofdmenu"><img class="header-logo" src="assets/kroegbaas-logo-v14.webp" alt="De Kroegbaas Live – het muziekspel van De Tapkar"></a><span id="status" class="status">● Verbinden</span><button id="openLobbyTile" class="outline open-lobby-tile" type="button" hidden aria-label="Terug naar open lobby"><span>Open lobby</span><small></small></button><button id="hamburger" type="button" class="outline hamburger" aria-label="Menu" aria-expanded="false" aria-controls="hamburgerNav"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></header><nav id="hamburgerNav" class="hamburger-nav" aria-label="Hoofdmenu" hidden><button data-nav="account">Mijn account</button><button data-nav="buy">Spellenwinkel</button><button data-nav="gift">Cadeaucode</button><button id="rules" data-nav="rules">Spelregels</button><button data-nav="preferences">Instellingen</button><a href="/hulp.html">Hulp &amp; veelgestelde vragen</a></nav><div id="uxFeedback" class="ux-feedback" hidden><span id="uxFeedbackText" role="status" aria-live="polite"></span><button id="uxFeedbackClose" type="button" aria-label="Melding sluiten">×</button></div><div id="notice" role="status" hidden></div><div id="connection" role="status" hidden></div><div id="presence" role="status" aria-live="polite" hidden></div><div id="app"><noscript>Schakel JavaScript in om te spelen. <a href="/informatie.html#prijzen">Bekijk spellen en prijzen</a> of <a href="/informatie.html#contact">neem contact op</a>.</noscript></div><footer><nav class="legal-nav" aria-label="Bedrijfsinformatie"><a href="/informatie.html#voorwaarden">Voorwaarden</a><a href="/informatie.html#privacy">Privacy</a><a href="/herroepen.html">Aankoop herroepen</a><a href="/informatie.html#contact">Contact</a></nav><p class="copyright">© 2026 De Tapkar · De Kroegbaas · Versie 1.2</p></footer></main><script src="/analytics.js?v=2"></script><script src="app.js?v=1.4-account"></script></body></html>
+
+/* Kroegbaas v1.5 – quick navigation, score center and share sheet. */
+#app .kb-home-shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px 0 12px}
+#app .kb-home-shortcuts button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12px 5px;min-height:80px;margin:0;font-size:clamp(11px,3vw,15px);line-height:1.2;white-space:normal}
+#app .kb-home-shortcuts button svg{width:24px;height:24px;color:#ffdc81;flex:none}
+#app .kb-sample-links{display:grid;gap:6px;margin:8px 0 16px}
+#app .kb-sample-links button{margin:0}
+#app .kb-lp-quick-links{display:flex;justify-content:flex-end;gap:12px;flex-wrap:wrap;margin-top:-17px}
+#app .kb-lp-quick-links button{display:flex;align-items:center;gap:6px;min-height:40px}
+#app .kb-quick-instructions,.kb-history-info,.kb-play-guest{background:#2c2045;border:1px solid #6d508e;border-radius:14px;padding:12px;margin:12px 0}
+#app .kb-quick-instructions p,.kb-history-info p,.kb-play-guest p{margin:5px 0;line-height:1.4}
+#app .kb-results-shell{max-width:760px;margin:auto}
+#app .kb-results-shell button{min-height:44px}
+#app .kb-results-filters{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}
+#app .kb-results-filters button{flex:1 1 98px;width:auto;min-width:0;margin:0;padding:8px 6px;font-size:13px;border-radius:10px}
+#app .kb-results-filters [aria-pressed=true],.kb-score-dialog [aria-pressed=true]{background:#573675;color:#fff4db;border-color:#ffd483;box-shadow:inset 0 0 0 1px #ffd483}
+#app .kb-history-total{border-radius:16px;border:1px solid #a47756;background:linear-gradient(145deg,#412637,#241935 54%,#16383a);padding:14px;margin:14px 0;color:#ffe9b0}
+#app .kb-history-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:11px 0}
+#app .kb-history-summary>div{min-width:0;background:#160e29a6;border-radius:9px;text-align:center;padding:11px 4px;display:grid;gap:4px}
+#app .kb-history-summary strong{font-size:clamp(16px,4vw,27px);color:#ffdc81;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#app .kb-history-summary span{font-size:11px;color:#d9cbe8}
+#app .kb-result-history-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;margin:8px 0;background:#2c2042;border:1px solid #795b9b;border-radius:13px;min-width:0}
+#app .kb-result-history-text{min-width:0;display:grid;gap:5px;flex:1;text-align:left}
+#app .kb-result-history-text small{color:#c6b8db;font-size:11px}
+#app .kb-result-history-text strong{font-size:15px;overflow-wrap:anywhere;color:#fff3e0}
+#app .kb-result-history-text span{font-size:13px;color:#8ff0dc;line-height:1.35;overflow-wrap:anywhere}
+#app .kb-history-share,#app .kb-history-actions button{width:auto;min-width:0;flex:none;display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:7px 10px;margin:0;font-size:13px;line-height:1.2;min-height:44px}
+#app .kb-history-share svg,#app .kb-history-actions svg,#app #shareTotal svg{width:18px;height:18px;vertical-align:middle}
+#app .kb-history-actions{display:grid;gap:6px;flex:none}
+#app .kb-results-empty{padding:18px 12px;text-align:center;border:1px dashed #7f5a9a;border-radius:13px;margin:14px 0}
+#app .kb-clear-results{font-size:12px;color:#c4b5d6;padding:8px;font-weight:600}
+#app .kb-result-saved{color:#a7e8d0;text-align:center;font-size:12px}
+#app .kb-play-guest{margin-top:0}
+#app .kb-play-start{min-height:38px;margin:5px 0 0;padding:5px 12px;font-size:13px}
+#app .kb-social-provider{min-height:45px}
+#app #accountPanel details{font-size:12px;color:#c4b5d6;margin-top:18px}
+.kb-score-dialog{position:fixed;inset:0;margin:auto!important;box-sizing:border-box;width:min(94vw,480px);max-width:calc(100vw - 20px);max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);padding:15px;border:1px solid #bd8edb;border-radius:20px;background:linear-gradient(145deg,#302043,#191227);color:#fff3e8;box-shadow:0 20px 70px #080513bb;overflow:auto;z-index:10000}
+.kb-score-dialog[open]{display:flex;flex-direction:column;gap:8px}
+.kb-score-dialog::backdrop{background:#0b071bd9;backdrop-filter:blur(4px)}
+.kb-score-dialog .kb-share-header{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:0;margin:0;min-height:0;background:none;position:static;border:0}
+.kb-score-dialog h2{margin:0;font-size:22px;line-height:1.18}
+.kb-score-dialog .kb-share-header p{margin:4px 0;font-size:12px;color:#cab6e2}
+.kb-score-dialog button{width:100%;margin:0;min-width:0;min-height:44px;padding:8px 10px;display:flex;align-items:center;justify-content:center;gap:7px;font-size:14px;line-height:1.25;white-space:normal;border-radius:10px}
+.kb-score-dialog button svg{width:19px;height:19px;flex:none}
+.kb-score-dialog #kbShareClose{width:44px;min-width:44px;min-height:44px;font-size:25px;padding:0}
+.kb-share-format,.kb-share-secondary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.kb-score-preview{display:grid;place-items:center;min-height:130px;padding:4px;background:#100a1d;border-radius:12px}
+.kb-score-preview img{display:block;width:auto;height:auto;max-width:100%;max-height:min(39vh,390px);max-height:min(39dvh,390px);object-fit:contain;border-radius:6px}
+.kb-score-dialog .kb-share-hint,.kb-score-dialog #kbShareStatus{margin:0;font-size:12px;line-height:1.35;color:#d9cce9}
+.kb-score-dialog textarea{width:100%;max-width:100%;box-sizing:border-box}
+.kb-score-dialog [hidden],#app .kb-home-shortcuts [hidden]{display:none!important}
+.kb-share-secondary:has(#kbShareSave[hidden]){grid-template-columns:1fr}
+@media(max-width:355px){#app .kb-result-history-row{gap:7px;padding:9px}#app .kb-history-share,#app .kb-history-actions button{padding:7px 6px;font-size:12px}#app .kb-home-shortcuts button{font-size:11px}.kb-score-dialog{padding:10px}.kb-score-dialog button{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.kb-score-dialog *{animation:none!important;transition:none!important}}
+
+</style></head><body><main><header><button id="headerBack" type="button" class="outline header-back" aria-label="Vorige scherm" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button><a class="home-logo-link" id="homeLogo" href="/" aria-label="Naar het hoofdmenu"><img class="header-logo" src="assets/kroegbaas-logo-v14.webp" alt="De Kroegbaas Live – het muziekspel van De Tapkar"></a><span id="status" class="status">● Verbinden</span><button id="openLobbyTile" class="outline open-lobby-tile" type="button" hidden aria-label="Terug naar open lobby"><span>Open lobby</span><small></small></button><button id="hamburger" type="button" class="outline hamburger" aria-label="Menu" aria-expanded="false" aria-controls="hamburgerNav"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></header><nav id="hamburgerNav" class="hamburger-nav" aria-label="Hoofdmenu" hidden><button data-nav="results">Mijn resultaten</button><button data-nav="account">Mijn account</button><button data-nav="buy">Spellenwinkel</button><button data-nav="gift">Cadeaucode</button><button id="rules" data-nav="rules">Spelregels</button><button data-nav="preferences">Instellingen</button><a href="/hulp.html">Hulp &amp; veelgestelde vragen</a></nav><div id="uxFeedback" class="ux-feedback" hidden><span id="uxFeedbackText" role="status" aria-live="polite"></span><button id="uxFeedbackClose" type="button" aria-label="Melding sluiten">×</button></div><div id="notice" role="status" hidden></div><div id="connection" role="status" hidden></div><div id="presence" role="status" aria-live="polite" hidden></div><div id="app"><noscript>Schakel JavaScript in om te spelen. <a href="/informatie.html#prijzen">Bekijk spellen en prijzen</a> of <a href="/informatie.html#contact">neem contact op</a>.</noscript></div><footer><nav class="legal-nav" aria-label="Bedrijfsinformatie"><a href="/informatie.html#voorwaarden">Voorwaarden</a><a href="/informatie.html#privacy">Privacy</a><a href="/herroepen.html">Aankoop herroepen</a><a href="/informatie.html#contact">Contact</a></nav><p class="copyright">© 2026 De Tapkar · De Kroegbaas · Versie 1.5</p></footer></main><script src="/analytics.js?v=2"></script><script src="app.js?v=1.5-resultaten"></script></body></html>
