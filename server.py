@@ -42,6 +42,25 @@ def gift_license(s):
 payments.configure(PACKS,gift_license)
 mailauth.ACTIVE_CHECK=lambda owner:owner in ACTIVE
 
+# A short, fixed-set public demo is deliberately separate from paid or legacy trial lobbies.
+SAMPLE_RATE={}
+
+def sample_limit(m):
+    device=registry.valid_device(m.get('device'))
+    now=time.monotonic()
+    for k,times in list(SAMPLE_RATE.items()):
+        if not times or times[-1]<now-600:SAMPLE_RATE.pop(k,None)
+    recent=[t for t in SAMPLE_RATE.get(device,[]) if t>=now-600]
+    if len(recent)>=3 or sum(bool(r.get('sample')) for r in ROOMS.values())>=20 or len(SAMPLE_RATE)>=2000:
+        raise ValueError('Er zijn nu te veel proefspellen. Probeer het over een paar minuten opnieuw.')
+    SAMPLE_RATE[device]=recent+[now]
+
+def score_owner(m):
+    if registry.PATH and m.get('auth'):
+        try:return mailauth.session(m['auth'],m.get('device'))['owner']
+        except (ValueError,TypeError,KeyError,registry.RegistryUnavailable):pass
+    return None
+
 def room(code,host,license_id):
     return dict(code=code,host=host,license=license_id,players=[],phase='lobby',round=0,tracks=[],kind='title',eligible=[],excluded=[],answerer=None,winner=None,message='',bank=COIN_TOTAL,seq=0,deadline=0,updated=time.monotonic(),minutes=30,source='spotify',musicDevice='phone',musicKey=token(),pairTicket=token(),genre='Alles',genres=[],djMode='rotate',trial=not license_id,ownedBase=bool(license_id),ownedPacks=[],ownedQuiz=False,gameMode='classic',quizSeconds=30,quizAnswers={},events=[],eventSeq=0,paused=False,pauseRemaining=0,locked=False,quizCount=24,teams=False,lastJudge=None,practice=False,allowLate=False)
 async def persist_room(r):
@@ -82,11 +101,48 @@ def event(r,p,kind):
 def present(p): return not p['left']
 def online(p): return present(p) and p['ws'] is not None and not p['ws'].closed
 
+def result_snapshot(r,p,ranked,finished):
+    field='points' if r['gameMode']=='quiz' else 'coins'
+    plays=competing(r,p)
+    value=p[field] if plays else None
+    rank=1+sum(x[field]>value for x in ranked) if plays else None
+    return dict(id=r['gameId']+':'+p['id'],kind=r['gameMode'],nick=p['name'],score=value,
+                rank=rank,players=len(ranked),count=len(r['tracks']),rounds=min(len(r['tracks']),r['round']+1),
+                finished=finished,trial=bool(r.get('trial')),hosted=not plays,topScore=ranked[0][field] if ranked else None,
+                shared=bool(plays and sum(x[field]==value for x in ranked)>1),
+                early=r.get('message')=='Spel beëindigd door de organisator.')
+
+async def archive_group(r):
+    # Store only a participant's own score/placement; no opponent names or invite credentials.
+    # A decision round updates the same result rather than creating duplicate entries.
+    if r['phase']!='end' or r.get('practice') or not r.get('tracks'):return
+    if not r.get('gameId'):r['gameId']=token()
+    finished=r.setdefault('finishedAt',time.time())
+    field='points' if r['gameMode']=='quiz' else 'coins'
+    ranked=sorted([p for p in r['players'] if competing(r,p)],key=lambda p:-p[field])
+    snapshots={p['id']:result_snapshot(r,p,ranked,finished) for p in r['players'] if present(p) and (competing(r,p) or p['id']==r['host'])}
+    r['_scoreSnapshots']=snapshots
+    rows=[(p['scoreOwner'],snapshots[p['id']]['id'],finished,snapshots[p['id']]) for p in r['players'] if p.get('scoreOwner') and p['id'] in snapshots]
+    signature=json.dumps(rows,sort_keys=True,ensure_ascii=False)
+    if signature==r.get('_scoreSignature'):return
+    r['_archivedScores']=set()
+    try:
+        if rows and registry.PATH:
+            if registry.BACKEND=='supabase':await asyncio.to_thread(registry.save_game_results,rows)
+            else:registry.save_game_results(rows)
+            r['_archivedScores']={rid for _,rid,_,_ in rows}
+        r['_scoreSignature']=signature
+    except Exception as exc:
+        # A temporary history error may not make finishing a game impossible.
+        # Retry on the next broadcast; the current result can still be shared.
+        import logging
+        logging.getLogger('kroegbaas.history').warning('Scoreopslag: %s',type(exc).__name__)
+
 def view(r,p):
     started=r['phase']!='lobby'; current=dj(r) if started else None
     score='points' if r['gameMode']=='quiz' else 'coins'; rank=sorted(filter(present,r['players']),key=lambda x:-x[score]); players=[dict(id=x['id'],name=x['name'],coins=x[score],online=online(x),competing=competing(r,x),djTurns=x['djTurns'],delta=x[score]-r.get('before',{}).get(x['id'],x[score])) for x in rank]
     result=dict(type='state',code=r['code'],me=p['id'],host=p['id']==r['host'],players=players,phase=r['phase'],round=r['round']+1,total=len(r['tracks']),dj=current,kind=r['kind'],label=TYPES[r['kind']][0],instruction=TYPES[r['kind']][1],eligible=r['eligible'],excluded=r['excluded'],answerer=r['answerer'],winner=r['winner'],message=r['message'],bank=r['bank'],seq=r['seq'],deadline=r['deadline'],minutes=r['minutes'],genre=r['genre'],genres=r.get('genres',[]),source=r['source'],djMode=r['djMode'],trial=r['trial'],demo=DEMO,events=r['events'],djName=find(r,current)['name'] if current else None)
-    result.update(gameMode=r['gameMode'],quizSeconds=r['quizSeconds'],maxPlayers=QUIZ_MAX if r['gameMode']=='quiz' else 12,ownedBase=r['ownedBase'],ownedQuiz=r['ownedQuiz'],ownedPacks=r['ownedPacks'],packs=PACKS,submitted=p['id'] in r['quizAnswers'],submittedCount=len(r['quizAnswers']),quizFeedback=r.get('quizFeedback',{}).get(p['id']) if r['phase'] in ('result','end') else None)
+    result.update(gameMode=r['gameMode'],quizSeconds=r['quizSeconds'],maxPlayers=4 if r.get('sample') else QUIZ_MAX if r['gameMode']=='quiz' else 12,sample=bool(r.get('sample')),ownedBase=r['ownedBase'],ownedQuiz=r['ownedQuiz'],ownedPacks=r['ownedPacks'],packs=PACKS,submitted=p['id'] in r['quizAnswers'],submittedCount=len(r['quizAnswers']),quizFeedback=r.get('quizFeedback',{}).get(p['id']) if r['phase'] in ('result','end') else None)
     result.update(practice=r['practice'],allowLate=r['allowLate'],hostOffline=not online(find(r,r['host'])),canTakeover=(r['djMode']=='rotate' or (competing(r,p) and sum(competing(r,x) for x in r['players'])>=2)) and p['id']!=r['host'] and online(p) and bool(find(r,r['host']).get('offlineSince')) and time.monotonic()-find(r,r['host'])['offlineSince']>=30,paused=r['paused'],pauseRemaining=r['pauseRemaining'],locked=r['locked'],quizCount=r['quizCount'],teams=r['teams'],canCorrect=bool(r.get('lastJudge')) and r['phase'] in ('play','result') and not any(x['lastStealRound']==r['round'] for x in r['players']),quizReview=[dict(id=x['id'],name=x['name'],given=r['quizAnswers'].get(x['id'],{}),feedback=r.get('quizFeedback',{}).get(x['id'],{})) for x in r['players'] if x['id'] in r.get('quizFeedback',{})] if p['id']==current and r['gameMode']=='quiz' and r['phase']=='result' else [])
     result['ratedGame']=bool(p.get('ratedGame'));result['tiebreak']=bool(r.get('tiebreak'));result['canTiebreak']=r['phase']=='end' and p['id']==r['host'] and len(rank)>1 and len([x for x in rank if competing(r,x) and x[score]==max((v[score] for v in rank if competing(r,v)),default=-1)])>1 and not r['practice']
     result.update(reward=TYPES[r['kind']][2],resultSeconds=r.get("resultSeconds",QUIZ_RESULT_SECONDS if r["gameMode"]=="quiz" else CLASSIC_RESULT_SECONDS),
@@ -100,6 +156,12 @@ def view(r,p):
         if not r.get('pairTicket'):r['pairTicket']=token()
         result['musicKey']=r['musicKey']
         result['pairTicket']=r['pairTicket']
+    if r['phase']=='end':
+        score=r.get('_scoreSnapshots',{}).get(p['id'])
+        if score:
+            result['personalResult']=score
+            result['resultAccount']=bool(p.get('scoreOwner'))
+            result['resultArchived']=score['id'] in r.get('_archivedScores',set())
     return result
 async def send(ws,data):
     if ws and not ws.closed:
@@ -112,6 +174,7 @@ async def broadcast(r):
         while r.get('_dirty'):
             if r['gameMode']=='quiz':await asyncio.sleep(.035)
             r['_dirty']=False;r['seq']+=1
+            await archive_group(r)
             await persist_room(r)
             snapshots=[(p['ws'],view(r,p)) for p in r['players'] if online(p)]
             async def deliver(ws,data):
@@ -174,6 +237,7 @@ def advance(r):
     r['phase']='end';r['deadline']=0
 
 def reset_lobby(r):
+    for key in ('gameId','finishedAt','_scoreSnapshots','_scoreSignature','_archivedScores'):r.pop(key,None)
     r['players']=[x for x in r['players'] if present(x)]
     for x in r['players']:x.update(coins=5 if r['gameMode']=='classic' else 0,points=0,stealsUsed=0,lastStealRound=-1,djTurns=0,joinedRound=-1,ratedGame=False)
     r.update(phase='lobby',round=0,tracks=[],replacedTracks=[],_countedRound=-1,bank=COIN_TOTAL-sum(x['coins'] for x in r['players']),eligible=[],excluded=[],answerer=None,winner=None,message='',deadline=0,paused=False,locked=False,quizAnswers={},quizFeedback={},lastJudge=None,before={},practice=False,tiebreak=False,tied=[],extraDJs={},retiredDJs=[])
@@ -292,7 +356,7 @@ async def command(r,p,m):
         used={x['id'] for x in r['tracks']};pool=[x for x in CAT if x['id'] not in used and x['genre'] in ['Basis',*r['ownedPacks']] and (x['genre'] in r['genres'] if r.get('genres') else r['genre']=='Alles' or x['genre']==r['genre'])]
         if r['trial'] or len(pool)<len(djs):raise ValueError('Geen extra nummers beschikbaar voor een beslissingsronde.')
         r['tiebreak']=True;r['tied']=tied;start=len(r['tracks']);r.setdefault('extraDJs',{}).update({start+i:d for i,d in enumerate(djs)} if r['djMode']=='rotate' else {});r['tracks'].extend(random.sample(pool,len(djs)));r['round']=start;next_round(r)
-    elif a=='practice' and phase=='lobby' and pid==r['host'] and r['gameMode']=='classic':
+    elif a=='practice' and phase=='lobby' and pid==r['host'] and r['gameMode']=='classic' and not r.get('sample'):
         if len(r['players'])<2 or any(not online(x) for x in r['players']):raise ValueError('Minimaal twee verbonden personen nodig.')
         r['practice']=True;registry.metric('practiceStarted');r['tracks']=[random.choice([x for x in CAT if x['genre']=='Basis'][:12] if r['trial'] else [x for x in CAT if x['genre']=='Basis'])];next_round(r)
     elif a=='pause' and phase not in ('lobby','end') and (pid==r['host'] or isdj) and not r['paused']:
@@ -303,7 +367,7 @@ async def command(r,p,m):
         r['pauseRemaining']=0
     elif a=='lockLobby' and phase=='lobby' and pid==r['host']:
         r['locked']=bool(m.get('locked'))
-    elif a=='rematch' and phase=='end' and pid==r['host']:
+    elif a=='rematch' and phase=='end' and pid==r['host'] and not r.get('sample'):
         reset_lobby(r)
     elif a=='correctJudge' and r['gameMode']=='classic' and isdj and phase in ('play','result') and r.get('lastJudge') and not any(x['lastStealRound']==r['round'] for x in r['players']):
         snap=r['lastJudge'];r.update(snap['state']);r['deadline']=0;r['phase']='judge';r['paused']=False;r['lastJudge']=None
@@ -340,7 +404,7 @@ async def command(r,p,m):
             if pack not in r['ownedPacks']:r['ownedPacks'].append(pack)
         else:raise ValueError('Koop eerst het basisspel.')
         r['trial']=not r['ownedBase']
-    elif a=='settings' and phase=='lobby' and pid==r['host']:
+    elif a=='settings' and phase=='lobby' and pid==r['host'] and not r.get('sample'):
         requested=m.get('gameMode',r['gameMode'])
         if requested=='classic' and not r['ownedBase'] and not r['trial']:raise ValueError('Koop eerst het Kroegspel.')
         if requested=='quiz' and not r['ownedQuiz'] and not DEMO:raise ValueError('Koop eerst de Grote Kroegquiz.')
@@ -365,22 +429,23 @@ async def command(r,p,m):
         n=len(r['players']);
         if n<2:raise ValueError('Minimaal twee personen nodig.')
         if r['gameMode']=='classic' and not r['ownedBase'] and not r['trial']:raise ValueError('Koop eerst het Kroegspel.')
-        if r['gameMode']=='quiz' and not r['ownedQuiz']:raise ValueError('De Grote Kroegquiz is een aparte uitbreiding. Activeer deze eerst.')
+        if r['gameMode']=='quiz' and not r['ownedQuiz'] and not r.get('sample'):raise ValueError('De Grote Kroegquiz is een aparte uitbreiding. Activeer deze eerst.')
         if any(not online(x) for x in r['players']):raise ValueError('Niet iedereen is verbonden.')
         pool=[x for x in CAT if x['genre'] in ['Basis',*r['ownedPacks']] and (x['genre'] in r['genres'] if r.get('genres') else r['genre']=='Alles' or x['genre']==r['genre'])];target=r['quizCount'] if r['gameMode']=='quiz' else {15:12,30:24,60:48}[r['minutes']]
-        if r['trial']:target=min(target,12);pool=pool[:12]
+        if r.get('sample'):target=3;pool=[x for x in CAT if x['genre']=='Basis'][:3]
+        elif r['trial']:target=min(target,12);pool=pool[:12]
         if r['djMode']=='fixed':count=min(target,len(pool))
         else:count=min(max(n,round(target/n)*n),len(pool)//n*n)
         if count<1 or len(pool)<count:raise ValueError('Te weinig nummers in deze categorie.')
         if r['djMode']=='fixed':
             r['bank']+=p['coins'];p['coins']=0
-        r['tracks']=random.sample(pool,count);next_round(r);STATS['gamesStarted']+=1;registry.metric('gamesStarted');registry.metric('quizStarted' if r['gameMode']=='quiz' else 'classicStarted')
+        r['gameId']=token();r['tracks']=random.sample(pool,count);next_round(r);STATS['gamesStarted']+=1;registry.metric('gamesStarted');registry.metric('quizStarted' if r['gameMode']=='quiz' else 'classicStarted')
     elif a=='kick' and phase=='lobby' and pid==r['host']:
         x=find(r,m.get('target'))
         if not x or x['id']==pid:raise ValueError('Ongeldige speler.')
         old=x['ws'];x['ws']=None;event(r,x,'removed');x['left']=True;r['players'].remove(x);r['bank']+=x['coins'];await send(old,{'type':'closed','message':'Je bent uit de lobby verwijderd.'})
         if old:await old.close()
-    elif a=='replaceTrack' and phase=='ready' and isdj:
+    elif a=='replaceTrack' and phase=='ready' and isdj and not r.get('sample'):
         if m.get('round')!=r['round']+1 or m.get('trackId')!=r['tracks'][r['round']]['id']:raise ValueError('Dit nummer is al gewijzigd.')
         used={x['id'] for x in r['tracks']}|set(r.get('replacedTracks',[]))
         pool=[x for x in CAT if x['genre'] in ['Basis',*r['ownedPacks']] and (x['genre'] in r['genres'] if r.get('genres') else r['genre']=='Alles' or x['genre']==r['genre'])]
@@ -446,7 +511,11 @@ async def socket(req):
             if a=='ping':await send(ws,{'type':'pong'});continue
             if a=='create' and not p:
                 proof=m.get('license',''); purchased=None
-                if registry.PATH and m.get('auth') and m.get('trial') is not True:
+                sample=m.get('sample') is True
+                if sample:
+                    if m.get('gameMode') not in ('classic','quiz') or proof:raise ValueError('Ongeldig proefspel.')
+                    sample_limit(m);license_id=None
+                elif registry.PATH and m.get('auth') and m.get('trial') is not True:
                     purchased=await payments.authorized(proof,m.get('auth'),m.get('device'));license_id=purchased['root'] if purchased['base'] or (m.get('gameMode')=='quiz' and purchased['quiz']) else None
                     if not license_id:raise ValueError('Koop eerst Kroegbaas of activeer je cadeaucode.')
                 elif isinstance(proof,str) and proof and mailauth.READY and not registry.PATH:
@@ -455,8 +524,8 @@ async def socket(req):
                     purchased=await payments.verify(proof);license_id=purchased['root'] if purchased['base'] or (m.get('gameMode')=='quiz' and purchased['quiz']) else None
                 else:license_id=(gift_license(proof) or valid_license(proof)) if DEMO else None
                 # Only Kraak de Hit has a public free trial. Existing lobbies can still finish.
-                if not DEMO and (m.get('trial') is True or not license_id):raise ValueError('Koop eerst Het Kroegspel of de Grote Kroegquiz in de spellenwinkel.')
-                if m.get('trial') is True and m.get('gameMode')=='quiz':raise ValueError('Het proefspel is alleen beschikbaar voor Kroegbaas Live.')
+                if not DEMO and not sample and (m.get('trial') is True or not license_id):raise ValueError('Koop eerst Het Kroegspel of de Grote Kroegquiz in de spellenwinkel.')
+                if not sample and m.get('trial') is True and m.get('gameMode')=='quiz':raise ValueError('Het proefspel is alleen beschikbaar voor Kroegbaas Live.')
                 if m.get('gameMode')=='quiz' and purchased and not purchased['quiz']:raise ValueError('Koop eerst de Grote Kroegquiz.')
                 if m.get('license') and not license_id:raise ValueError('Ongeldige activatiecode. Controleer je code.')
                 if license_id in ACTIVE:raise ValueError('Deze licentie heeft al een actief spel.')
@@ -476,15 +545,17 @@ async def socket(req):
                     if opts.get('quizSeconds') in (15,20,30,45,60):r['quizSeconds']=opts['quizSeconds']
                     if opts.get('quizCount') in (10,15,20,24,30,40,50,60,75,100):r['quizCount']=opts['quizCount']
                     if isinstance(opts.get('teams'),bool):r['teams']=opts['teams']
-                p=add(r,m.get('name'));r['host']=p['id'];ROOMS[code]=r;registry.metric('trialLobbies' if r['trial'] else 'paidLobbies')
+                if sample:
+                    r.update(sample=True,trial=True,djMode='fixed',musicDevice='phone',genres=['Basis'],genre='Alles',quizCount=3,quizSeconds=30,teams=False,allowLate=False)
+                p=add(r,m.get('name'));p['scoreOwner']=score_owner(m);r['host']=p['id'];ROOMS[code]=r;registry.metric('trialLobbies' if r['trial'] else 'paidLobbies')
                 if license_id:ACTIVE[license_id]=code
             elif a=='join' and not p:
                 r=ROOMS.get(str(m.get('code','')))
                 if not r:raise ValueError('Spelcode niet gevonden.')
                 if r['phase']!='lobby' and not (r['allowLate'] and r['djMode']=='fixed' and r['phase'] in ('ready','play','judge','result') and not r['practice']):raise ValueError('Dit spel is al begonnen.')
                 if r['locked']:raise ValueError('De organisator heeft de lobby vergrendeld.')
-                if len(r['players'])>=(QUIZ_MAX if r['gameMode']=='quiz' else 12):raise ValueError('Deze lobby is vol.')
-                p=add(r,m.get('name'));p['joinedRound']=r['round'] if r['phase']!='lobby' else -1;event(r,p,'joined')
+                if len(r['players'])>=(4 if r.get('sample') else QUIZ_MAX if r['gameMode']=='quiz' else 12):raise ValueError('Deze lobby is vol.')
+                p=add(r,m.get('name'));p['scoreOwner']=score_owner(m);p['joinedRound']=r['round'] if r['phase']!='lobby' else -1;event(r,p,'joined')
             elif a=='resume' and not p:
                 r=ROOMS.get(str(m.get('code','')))
                 p=next((x for x in r['players'] if present(x) and secrets.compare_digest(x['resume'],str(m.get('resume','')))),None) if r else None
@@ -972,7 +1043,43 @@ async def solo_endpoint(req):
         return web.json_response({'error':'Kraak de Hit is tijdelijk niet beschikbaar. Probeer opnieuw.'},status=503)
 
 
+async def results_endpoint(req):
+    try:
+        origin=req.headers.get('Origin')
+        if origin and origin not in ('https://'+req.host,'http://'+req.host):raise ValueError('Open de Kroegbaas op je eigen apparaat.')
+        m=await req.json()
+        buyer=mailauth.session(m.get('auth'),m.get('device'));owner=buyer['owner']
+        offset=m.get('offset',0)
+        if type(offset) is not int or not 0<=offset<=100000:raise ValueError('Ongeldige pagina.')
+        if not registry.PATH:raise ValueError('Scoregeschiedenis is tijdelijk niet beschikbaar.')
+        now=time.monotonic()
+        rate=[x for x in SOLO_RATE.get(owner,[]) if now-x<60]
+        if len(rate)>=180:raise ValueError('Even wachten en opnieuw proberen.')
+        SOLO_RATE[owner]=rate+[now]
+        if len(SOLO_RATE)>1000:
+            for k,v in list(SOLO_RATE.items()):
+                if v[-1]<now-60:SOLO_RATE.pop(k,None)
+        group,more=registry.game_results(owner,offset)
+        solo=[];summary=None
+        if offset==0:
+            with registry.tx() as c:
+                rows=c.execute('SELECT id,snapshot,updated FROM solo_runs WHERE mode=? AND owner=? AND genre=? AND ranked=1 AND finished=1 ORDER BY day DESC',(registry.MODE,owner,score_edition(owner))).fetchall()
+                for row in rows:
+                    v=json.loads(row['snapshot'])
+                    solo.append(dict(id=row['id'],kind='solo',attempt=v['attempt'],season=2026,nick=v['nick'],score=v['score'],count=HIT_COUNT,maxScore=HIT_MAX_SCORE,correctCount=v['correctCount'],finished=row['updated']))
+                if solo:
+                    board=hit_board(c,owner,'total',1)['mine']
+                    summary=dict(kind='total',season=2026,nick=solo[0]['nick'],score=sum(r['score'] for r in solo),maxScore=len(HIT_BANK)*HIT_MAX_SCORE,completed=len(solo),count=len(HIT_BANK),rank=board['rank'] if board else None,best=max(r['score'] for r in solo))
+        return web.json_response(dict(solo=solo,group=group,more=more,summary=summary))
+    except (ValueError,TypeError,KeyError,AttributeError) as e:
+        return web.json_response({'error':str(e)[:200]},status=400)
+    except Exception as exc:
+        import logging
+        logging.getLogger('kroegbaas.history').warning('Scoregeschiedenis: %s',type(exc).__name__)
+        return web.json_response({'error':'Scoregeschiedenis tijdelijk niet beschikbaar. Probeer opnieuw.'},status=503)
+
 app=web.Application(client_max_size=32*1024,middlewares=[no_cache]);app['rooms']=ROOMS;app['solo_access']=SOLO_ACCESS;app['hit_edition']=HIT_EDITION;app['hit_catalog']=SOLO_CATALOG;app['hit_board']=hit_board;app['active']=ACTIVE;app['stats']=STATS;app['missing_tracks']=MISSING_TRACKS;app['track_labels']={str(x['id']):x['artist']+' — '+x['title'] for x in CAT};app['close_room']=close_room;app.router.add_get('/beheer',beheer);app.router.add_get('/informatie.html',public_info);app.router.add_get('/hulp.html',public_info);app.router.add_post('/api/admin/{action}',admin.endpoint);app.router.add_post('/api/shop/{action}',payments.endpoint);app.router.add_get('/oauth/{provider}/callback',socialauth.callback);app.router.add_post('/api/solo/{action}',solo_endpoint);app.router.add_post('/api/mollie/webhook',payments.webhook);app.cleanup_ctx.append(cleanup);app.router.add_get('/api/screen/{code}',scoreboard);app.router.add_post('/api/dj-device',dj_device);app.router.add_get('/ws',socket);app.router.add_get('/qr/{code}',qr);app.router.add_get('/health/registry',registry_health);app.router.add_get('/health',lambda r:web.json_response({'ok':True}));app.router.add_get('/',index);app.router.add_get('/android',index);app.router.add_get('/index.html',index);app.router.add_get('/beheer.html',beheer)
+app.router.add_post('/api/results',results_endpoint)
 # All non-public files (including source, SQL and instructions) are unreachable.
 PUBLIC_FILES=('analytics.js','app.js','style.css','config.js','sw.js','manifest.webmanifest','beheer.js','withdraw.js','herroepen.html','kroegbaas-logo-v14.webp')
 PUBLIC_IMAGES=('icon-192.png','icon-512.png','kroegbaas-email.png','kroegbaas-logo-v14.webp','logo.png','pub.webp','neon-pub-bg.webp','kb-neon-vinyl.webp','kraak-de-hit-share.png','score-display.ttf','score-display-OFL.txt')

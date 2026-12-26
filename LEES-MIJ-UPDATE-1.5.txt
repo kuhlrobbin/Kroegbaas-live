@@ -1,0 +1,48 @@
+DE KROEGBAAS – WEB-/APPUPDATE 1.5
+26 december 2026
+
+INSTALLEREN
+1. Pak de ZIP uit.
+2. Upload de zeven gewijzigde bestanden naar de hoofdmap van de bestaande
+   Kroegbaas-live-repository op GitHub. Laat de map web intact.
+3. Commit de wijzigingen. Deploy de nieuwe versie op Render.
+4. Controleer https://kroegbaas.de-tapkar.nl/health en open de site/app opnieuw.
+De server initialiseert de nieuwe scoretabel bij het opstarten. Voer geen
+verwijderende SQL uit. Bestaande aankopen en scores hoeven niet te worden
+gemigreerd. Er zijn geen nieuwe API-sleutels of productieafhankelijkheden.
+De bestaande Android 1.4 gebruikt de webupdate en heeft de native deelbrug
+al ingebouwd; voor deze wijziging is geen nieuw AAB nodig.
+
+NIEUW
+- Mijn resultaten vanuit hoofdmenu en account, filter op spel, oude officiële
+  Kraak de Hit-resultaten en nieuwe groepsresultaten van ingelogde gebruikers.
+- Gasten blijven zonder account spelen; maximaal 200 lokale resultaten
+  (inclusief solo-proef/oefenronde) worden per apparaat bewaard.
+- Deel huidige en eerdere persoonlijke scores, kampioenschap en groepsuitslag
+  als PNG-kaart, 1080 x 1350 of 1080 x 1920. Delen via het toestelmenu, of
+  downloaden/kopiëren in de browser. Er wordt nooit automatisch gepost.
+- Gratis groepsproefspellen: drie rondes, maximaal vier personen inclusief
+  DJ. De volledige spellen, extra muziek en normale aankooprechten blijven
+  afgeschermd.
+- Winkel bekijken zonder account; pas bij koop/herstel inloggen. Sneller
+  navigeren naar account, resultaat en spel. Melding na drie seconden weg.
+- Bestaande sessies, Google Play Billing en spelers zonder account behouden.
+
+CONTROLE
+- Test na deploy op je Android-toestel: log in, bekijk Mijn resultaten, open
+  een oude score, kies Story, deel met Facebook of Instagram.
+- Speel een gratis groepsproefspel; controleer de persoonlijke uitslag op
+  beide toestellen. Log in op een ander toestel om accountscores op te halen.
+- Controleer de Google Play-testkaart en aankoopherstel met jouw licentietester.
+- Oude groepsscores van vóór deze update die niet zijn bewaard, zijn niet
+  terug te halen. Oude officiële Kraak de Hit-scores worden wel opgehaald.
+- Facebook-aanmelding blijft afhankelijk van de werkende Meta-instellingen.
+- De daadwerkelijk beschikbare deelbestemmingen hangen af van het toestel
+  en geïnstalleerde apps. De speler kiest zelf of en waar de kaart verschijnt.
+- Lokale technische regressies: negen testsets (incl. 100 WebSocket-clients,
+  mockbetalingen en mockauth), plus 14 echte PNG-scorekaarten in beide formaten.
+  Geen live Google Play-transactie, live Supabase, fysieke Android of volledige
+  browserweergave getest; QR-weergave en native sociale apps niet gevalideerd.
+
+Alleen zeven deploymentbestanden zijn nieuw of gewijzigd. De overige
+bestanden in de bestaande repository moeten blijven staan.

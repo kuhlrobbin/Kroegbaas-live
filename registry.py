@@ -92,6 +92,21 @@ def init():
         c.execute('CREATE TABLE IF NOT EXISTS solo_speed_v2 (mode TEXT NOT NULL, owner TEXT NOT NULL, id TEXT NOT NULL, duration_ms BIGINT NOT NULL, PRIMARY KEY(mode,owner,id))')
         c.execute('CREATE TABLE IF NOT EXISTS solo_seen (mode TEXT NOT NULL, owner TEXT NOT NULL, track INTEGER NOT NULL, last_seen DOUBLE PRECISION NOT NULL, PRIMARY KEY(mode,owner,track))')
         c.execute('CREATE TABLE IF NOT EXISTS hit_seasons (mode TEXT NOT NULL, season INTEGER NOT NULL, status TEXT NOT NULL, price INTEGER NOT NULL, payload TEXT NOT NULL, updated DOUBLE PRECISION NOT NULL, PRIMARY KEY(mode,season))')
+        c.execute('CREATE TABLE IF NOT EXISTS game_results (mode TEXT NOT NULL, owner TEXT NOT NULL, id TEXT NOT NULL, finished DOUBLE PRECISION NOT NULL, payload TEXT NOT NULL, PRIMARY KEY(mode,owner,id))')
+        c.execute('CREATE INDEX IF NOT EXISTS game_results_owner ON game_results(mode,owner,finished)')
+
+def save_game_results(rows):
+    if not PATH or not rows:return
+    with tx() as c:
+        for owner,rid,finished,payload in rows:
+            c.execute('INSERT INTO game_results(mode,owner,id,finished,payload) VALUES(?,?,?,?,?) ON CONFLICT(mode,owner,id) DO UPDATE SET finished=excluded.finished,payload=excluded.payload',
+                      (MODE,owner,rid,finished,json.dumps(payload,ensure_ascii=False,separators=(',',':'))))
+
+def game_results(owner,offset=0):
+    with tx() as c:
+        rows=c.execute('SELECT payload FROM game_results WHERE mode=? AND owner=? ORDER BY finished DESC,id DESC LIMIT 51 OFFSET ?',(MODE,owner,offset)).fetchall()
+        return [json.loads(x['payload']) for x in rows[:50]],len(rows)>50
+
 
 def valid_device(d):
     if not isinstance(d,str) or not re.fullmatch(r'[A-Za-z0-9_-]{32,100}',d):raise ValueError('Apparaat niet herkenbaar. Gebruik een normale browser met lokale opslag.')

@@ -59,4 +59,8 @@ REVOKE ALL ON TABLE kroegbaas_private.play_purchases FROM PUBLIC, anon, authenti
 CREATE TABLE IF NOT EXISTS kroegbaas_private.social_identities (mode TEXT NOT NULL, provider TEXT NOT NULL, identity TEXT NOT NULL, email TEXT NOT NULL, created DOUBLE PRECISION NOT NULL, PRIMARY KEY(mode,provider,identity));
 ALTER TABLE kroegbaas_private.social_identities ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON TABLE kroegbaas_private.social_identities FROM PUBLIC, anon, authenticated, service_role;
+CREATE TABLE IF NOT EXISTS kroegbaas_private.game_results (mode TEXT NOT NULL, owner TEXT NOT NULL, id TEXT NOT NULL, finished DOUBLE PRECISION NOT NULL, payload TEXT NOT NULL, PRIMARY KEY(mode,owner,id));
+CREATE INDEX IF NOT EXISTS game_results_owner ON kroegbaas_private.game_results(mode,owner,finished);
+ALTER TABLE kroegbaas_private.game_results ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON TABLE kroegbaas_private.game_results FROM PUBLIC, anon, authenticated, service_role;
 COMMIT;
