@@ -1,6 +1,7 @@
 """Mollie checkout with explicit live gate and isolated test/live entitlements."""
 import mailauth as auth
 import registry
+import socialauth
 from datetime import datetime
 from zoneinfo import ZoneInfo
 from urllib.parse import urlparse
@@ -201,7 +202,7 @@ async def play_entitlements(s,owner):
     if s['base']:s['packs']=sorted(set(s['packs'])|packs.intersection(PACKS))
     return s
 async def play_endpoint(action,m):
-    if action=='playConfig':return {'enabled':play_enabled(),'emailEnabled':auth.READY,'reviewEnabled':auth.review_enabled(),'products':PLAY_PRODUCTS,'termsVersion':TERMS_VERSION}
+    if action=='playConfig':return {'enabled':play_enabled(),'emailEnabled':auth.READY,'socialProviders':socialauth.available(),'reviewEnabled':auth.review_enabled(),'products':PLAY_PRODUCTS,'termsVersion':TERMS_VERSION}
     buyer=auth.session(m.get('auth'),m.get('device'));owner=buyer['owner']
     if buyer.get('review'):raise ValueError('Beoordelaarsaccount: geen echte betalingen of aankoopherstel.')
     sku=m.get('sku');token=m.get('token')
@@ -402,7 +403,8 @@ async def _endpoint(req):
         if origin and origin not in ('https://'+req.host,'http://'+req.host):raise ValueError('Open de winkel op de Kroegbaas-server.')
         m=await req.json();action=req.match_info['action'];ip=req.remote or 'unknown'
         if action in ('playConfig','playPrepare','playVerify'):return web.json_response(await play_endpoint(action,m))
-        if action=='config':return web.json_response({'enabled':ENABLED and (DEMO or auth.READY),'emailEnabled':auth.READY,'demo':DEMO,'live':LIVE and ENABLED,'registry':bool(registry.PATH),'paymentMode':PAY_MODE,'reviewEnabled':auth.review_enabled(),'termsVersion':TERMS_VERSION})
+        if action=='config':return web.json_response({'enabled':ENABLED and (DEMO or auth.READY),'emailEnabled':auth.READY,'socialProviders':socialauth.available(),'demo':DEMO,'live':LIVE and ENABLED,'registry':bool(registry.PATH),'paymentMode':PAY_MODE,'reviewEnabled':auth.review_enabled(),'termsVersion':TERMS_VERSION})
+        if action in ('socialStart','socialFinish','socialCancel','socialLinkStart','socialLinkConfirm'):return web.json_response(await socialauth.endpoint(action,m,ip))
         if action=='reviewLogin':
             if m.get('auth'):raise ValueError('Log eerst uit.')
             return web.json_response({'auth':auth.review_login(m.get('username'),m.get('password'),ip,m.get('device'))})
@@ -427,7 +429,7 @@ async def _endpoint(req):
             registry.redeem(code,buyer['owner']);s=await recover(buyer['owner'],buyer['email'])
             return web.json_response({'license':receipt(s),**public(s)})
         if action=='devices':
-            buyer=auth.session(m.get('auth'),m.get('device'));return web.json_response({'count':1,'max':2,'email':buyer['email'],'review':True} if buyer.get('review') else {'count':len(registry.devices(buyer['owner'])) if registry.PATH else 1,'max':2,'email':buyer['email']})
+            buyer=auth.session(m.get('auth'),m.get('device'));return web.json_response({'count':1,'max':None,'email':buyer['email'],'review':True} if buyer.get('review') else {'count':len(registry.devices(buyer['owner'])) if registry.PATH else 1,'max':None,'email':buyer['email']})
         if action=='giftBackup':
             if registry.PATH:raise ValueError('Gebruik Mijn aankopen voor jouw cadeaupakket.')
             buyer=auth.session(m.get('auth'),m.get('device'));proof=m.get('license','')
@@ -469,10 +471,10 @@ async def _endpoint(req):
             if registry.PATH:
                 buyer=auth.session(m['auth'],m.get('device')) if m.get('auth') else None
                 s=await authorized('',m['auth'],m.get('device')) if buyer else blank()
-                return web.json_response({'enabled':ENABLED and auth.READY,'emailEnabled':auth.READY,**public(s)})
+                return web.json_response({'enabled':ENABLED and auth.READY,'emailEnabled':auth.READY,'socialProviders':socialauth.available(),**public(s)})
             proof=m.get('license','');
             if auth.READY and m.get('auth'):auth.session(m['auth'],m.get('device'))
-            s=await verify(proof) if not auth.READY or not proof else await authorized(proof,m.get('auth'),m.get('device'));return web.json_response({'enabled':ENABLED and (DEMO or auth.READY),'emailEnabled':auth.READY,**public(s)})
+            s=await verify(proof) if not auth.READY or not proof else await authorized(proof,m.get('auth'),m.get('device'));return web.json_response({'enabled':ENABLED and (DEMO or auth.READY),'emailEnabled':auth.READY,'socialProviders':socialauth.available(),**public(s)})
         if not ENABLED:raise ValueError('Betalingen zijn nog niet ingeschakeld.')
         if action=='start':
             proof=m.get('license','')

@@ -56,4 +56,7 @@ CREATE TABLE IF NOT EXISTS kroegbaas_private.play_purchases (mode TEXT NOT NULL,
 CREATE INDEX IF NOT EXISTS play_purchases_owner ON kroegbaas_private.play_purchases(mode,owner);
 ALTER TABLE kroegbaas_private.play_purchases ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON TABLE kroegbaas_private.play_purchases FROM PUBLIC, anon, authenticated, service_role;
+CREATE TABLE IF NOT EXISTS kroegbaas_private.social_identities (mode TEXT NOT NULL, provider TEXT NOT NULL, identity TEXT NOT NULL, email TEXT NOT NULL, created DOUBLE PRECISION NOT NULL, PRIMARY KEY(mode,provider,identity));
+ALTER TABLE kroegbaas_private.social_identities ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON TABLE kroegbaas_private.social_identities FROM PUBLIC, anon, authenticated, service_role;
 COMMIT;

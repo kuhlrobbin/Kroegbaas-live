@@ -73,6 +73,7 @@ def init():
         c.execute('CREATE TABLE IF NOT EXISTS play_purchases (mode TEXT NOT NULL, hash TEXT NOT NULL, owner TEXT NOT NULL, sku TEXT NOT NULL, token TEXT NOT NULL, stamp DOUBLE PRECISION NOT NULL, PRIMARY KEY(mode,hash))')
         c.execute('CREATE INDEX IF NOT EXISTS play_purchases_owner ON play_purchases(mode,owner)')
         c.execute('CREATE TABLE IF NOT EXISTS devices (mode TEXT, owner TEXT, device TEXT, nonce TEXT, created REAL, seen REAL, PRIMARY KEY(mode,owner,device))')
+        c.execute('CREATE TABLE IF NOT EXISTS social_identities (mode TEXT NOT NULL, provider TEXT NOT NULL, identity TEXT NOT NULL, email TEXT NOT NULL, created DOUBLE PRECISION NOT NULL, PRIMARY KEY(mode,provider,identity))')
         c.execute('CREATE TABLE IF NOT EXISTS gifts (mode TEXT, hash TEXT, hint TEXT, owner TEXT, email TEXT, pack TEXT, created REAL, expires REAL, redeemed REAL, revoked REAL, PRIMARY KEY(mode,hash))')
         c.execute('CREATE TABLE IF NOT EXISTS audit (mode TEXT, event TEXT, target TEXT, stamp REAL)')
         c.execute('CREATE TABLE IF NOT EXISTS customers (mode TEXT, owner TEXT, email TEXT, seen REAL, PRIMARY KEY(mode,owner))')
@@ -97,8 +98,7 @@ def valid_device(d):
     return d
 
 def _register_device(c,owner,email,device,nonce,now):
-    old=c.execute('SELECT 1 FROM devices WHERE mode=? AND owner=? AND device=?',(MODE,owner,device)).fetchone()
-    if not old and c.execute('SELECT count(*) AS total FROM devices WHERE mode=? AND owner=?',(MODE,owner)).fetchone()['total']>=2:raise ValueError('Apparaatlimiet bereikt: maximaal twee apparaten. Neem contact op met info@de-tapkar.nl.')
+    # Individual session revocation stays device-specific; accounts have no device quota.
     c.execute('INSERT INTO devices VALUES(?,?,?,?,?,?) ON CONFLICT(mode,owner,device) DO UPDATE SET nonce=excluded.nonce,seen=excluded.seen',(MODE,owner,device,nonce,now,now))
     c.execute('INSERT INTO customers VALUES(?,?,?,?) ON CONFLICT(mode,owner) DO UPDATE SET seen=excluded.seen',(MODE,owner,email,now))
 
@@ -132,7 +132,7 @@ def claim_activation(token_hash,owner,ref,email,device,nonce):
         now=time.time()
         row=c.execute('SELECT owner,ref,expires,used FROM activation_links WHERE mode=? AND hash=?',(MODE,token_hash)).fetchone()
         if not row or row['owner']!=owner or row['ref']!=ref or row['used'] is not None or row['expires']<=now:raise ValueError(ACTIVATION_ERROR)
-        # One transaction: device limit errors roll back; a failed registration does not burn the link.
+        # One transaction: a failed registration does not burn the link.
         _register_device(c,owner,email,device,nonce,now)
         if c.execute('UPDATE activation_links SET used=? WHERE mode=? AND hash=? AND used IS NULL',(now,MODE,token_hash)).rowcount!=1:raise ValueError(ACTIVATION_ERROR)
 
@@ -270,3 +270,15 @@ def metrics_overview():
     start=(datetime.now(timezone.utc).date()-timedelta(days=29)).isoformat()
     with tx() as c:
         return [dict(r) for r in c.execute('SELECT day,event,total FROM daily_metrics WHERE mode=? AND day>=? ORDER BY day,event',(MODE,start))]
+
+
+def social_email(provider,identity):
+    with tx() as c:
+        row=c.execute('SELECT email FROM social_identities WHERE mode=? AND provider=? AND identity=?',(MODE,provider,identity)).fetchone()
+        return row['email'] if row else None
+
+def social_link(provider,identity,email):
+    with tx() as c:
+        c.execute('INSERT INTO social_identities VALUES(?,?,?,?,?) ON CONFLICT(mode,provider,identity) DO NOTHING',(MODE,provider,identity,email,time.time()))
+        row=c.execute('SELECT email FROM social_identities WHERE mode=? AND provider=? AND identity=?',(MODE,provider,identity)).fetchone()
+        if not row or row['email']!=email:raise ValueError('Dit sociale account is al aan een ander Kroegbaas-account gekoppeld.')

@@ -1,0 +1,39 @@
+DE KROEGBAAS — ACCOUNT- EN DJ-UPDATE (26 december 2026)
+
+1. Website / Render
+Plaats alle bestanden uit deze ZIP met dezelfde mapstructuur in de bestaande repository Kroegbaas-live, branch main. Vervang de gelijknamige bestanden, voeg socialauth.py toe. Maak vooraf een commit/back-up. Laat de bestaande bestanden en producticoontjes staan. Render gebruikt de gewijzigde Dockerfile en maakt de extra private Supabase-tabel automatisch aan bij het opstarten (geen gegevensverwijdering). Controleer daarna /health en /health/registry.
+
+Direct na de deploy:
+- Spotify/YouTube openen door actuele DJ activeert de bellen in Het Kroegspel; ook op gekoppeld DJ-station. De muziek zelf start zoals voorheen handmatig in de muziek-app. De knop 'Bellen handmatig activeren' is een kleine uitwijkmogelijkheid als muziek elders draait.
+- Grote Kroegquiz heeft geen bellen; de antwoordtimer start nog bewust handmatig.
+- Tijdelijke succes-, fout- en spelmeldingen verdwijnen na drie seconden. Actuele status, betalingsakkoord en instructies die actie vereisen blijven staan.
+- Mijn account / Inloggen bovenaan het hamburgermenu. Uitloggen staat direct bij het ingelogde account en trekt alleen die sessie in.
+- Geen apparaatlimiet meer. Verificatie, aankopen, refunds en één actieve spellobby per persoonlijke licentie blijven ongewijzigd.
+
+2. Google en Facebook inloggen activeren
+De nieuwe knoppen verschijnen per provider pas wanneer de benodigde geheime instellingen in Render zijn ingevuld. Gebruik de bestaande webapp en officiële provider-apps; maak geen nieuwe database. Kopieer de geheimen NOOIT naar GitHub of chat.
+
+Google Cloud Console:
+- OAuth-clienttype Web application, naam De Kroegbaas.
+- Authorized redirect URI exact: https://kroegbaas.de-tapkar.nl/oauth/google/callback
+- Configureer het toestemmingsscherm, toegestane domeinen en testgebruikers/publicatie volgens Google.
+- Voeg in Render Environment toe: KB_GOOGLE_CLIENT_ID en KB_GOOGLE_CLIENT_SECRET.
+
+Meta for Developers:
+- Configureer Facebook Login voor de eigen app, web-OAuth en de verplichte privacy- en accountverwijderingsinformatie.
+- Valid OAuth Redirect URI exact: https://kroegbaas.de-tapkar.nl/oauth/facebook/callback
+- Voeg in Render Environment toe: KB_FACEBOOK_CLIENT_ID (App ID), KB_FACEBOOK_CLIENT_SECRET (App Secret), KB_FACEBOOK_API_VERSION (de ondersteunde Graph API-versie die het eigen Meta-dashboard aangeeft, in de vorm vXX.0).
+- Zet de Meta-app pas na de vereiste configuratie en eventuele beoordeling live.
+- Bewaar de bestaande app-identiteiten; een andere Google OAuth-client of Meta-app wordt als een andere sociale identiteit gezien.
+
+Eerste login via elk sociaal account: aanmelding bij de aanbieder, dan éénmalig een e-mailcode naar het bestaande aankoope-mailadres of een nieuw e-mailadres. Zo worden bestaande aankopen niet ten onrechte uitgewisseld. Latere aanmelding herkent de gekoppelde identiteit. Geen providerwachtwoorden, toegangstokens of onbetrouwbare provider-e-mailadressen worden opgeslagen. E-mailinloggen blijft beschikbaar. Social login is niet live getest tegen echte accounts.
+
+3. Android
+De bestaande versie 1.3 kan de gewone DJ-, winkel- en accountwijzigingen direct gebruiken (serverupdate). Voor Google/Facebook is de aparte Android-update 1.4 (versionCode 4) nodig: deze opent de officiële aanmelding in de externe browser. Wissel na de aanmelding via recente apps terug en vul de eenmalige voltooiingscode in. De eerste accountkoppeling vraagt vervolgens e-mailverificatie. Android-installatie en echte externe browserlogin moeten nog met een test-AAB worden gecontroleerd. De vorige ondertekeningssleutel blijft nodig.
+
+4. Gecontroleerd in lokale tests
+- Mock-OAuth Google én Facebook met OTP, bestaande persoonlijke identiteit, replay, onjuiste code, verkeerd device/ticket, 4 geregistreerde apparaten en per-device logout.
+- WebSocket: huidige DJ, foutieve of oude ronde, gepauzeerd spel, eerste bel; gekoppeld DJ-station.
+- Succes- en foutmeldingen 3000ms; JS-syntax; productie-CSS-bouw.
+- Bestaande Google Play reviewer, normale e-mail-OTP, betaalrechten/voorwaarden en PostgreSQL-adapter (mock) en reconnect/presence-regressie (demomodus).
+- Niet uitgevoerd: echte provider OAuth, echt Supabase-productiesysteem, mobiele visuele browsercontrole en Android-build. Test deze voordat je de nieuwe Android-build publiceert.
