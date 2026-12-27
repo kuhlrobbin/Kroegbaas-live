@@ -1,0 +1,33 @@
+DE KROEGBAAS — VERSIE 1.11 — NIEUWE SPELINTERFACE
+
+GitHub-update voor de web/server-app (cumulatief vanaf 1.10).
+Pak de ZIP uit en behoud de map web/. Upload de negen bestanden naar hun
+bestaande locatie in dezelfde web/server-repository. Vervang de bestaande
+bestanden; geen extra ZIP in de repo. Commit en deploy op Render.
+Er is geen nieuwe Android-bundel in dit pakket; de app gebruikt de webinterface.
+
+VERNIEUWD IN HET KROEGSPEL
+- Rustiger donker ontwerp met goud voor de hoofdactie, groen voor de open
+  bel en goed/fout duidelijk onderscheiden.
+- Compacte, herkenbare opdracht per ronde met beloning en puntendoel.
+- Alleen de DJ ziet de titel en artiest; het verwachte antwoord is gemarkeerd.
+- Eén hoofdactie om muziek te openen, plus de handmatige belstart en
+  nummerwissel. Zodra de bel klaarstaat, alleen relevante vervolgacties.
+- Grote bel voor spelers, heldere wachttijd en antwoordinstructies.
+- Tussenstand, einduitslag en spelmenu opgeschoond.
+- Ook het gekoppelde DJ-station gebruikt de vernieuwde spelindeling.
+- Directe muzieklinks, puntendoel, timerlogica, accounts en serverregels
+  blijven ongewijzigd. Kraak de Hit en Grote Kroegquiz behouden hun interface.
+
+CONTROLE
+- JavaScript-syntax en bestaande gameplaytests: geslaagd.
+- Nieuwe markup-tests: geslaagd voor startsituatie, bel, beoordelen, Zing 'm mee,
+  afscherming antwoorden, duel, resultaat en DJ-station.
+- WebSocket/serverintegratie voor puntendoel en rematch: geslaagd.
+- Volledige visuele browsercontrole niet mogelijk: de Chromium-binary
+  is niet aanwezig in de huidige testomgeving.
+- Test na eigen deploy op twee telefoons; controleer Spotify openen, bel,
+  goed/fout, volgende ronde en menu. Een echt Spotify- of YouTube-nummer
+  is tijdens deze update niet afgespeeld.
+
+De service worker en clientversie zijn verhoogd naar 1.11.

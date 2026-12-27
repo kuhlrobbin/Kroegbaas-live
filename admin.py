@@ -14,7 +14,7 @@ async def endpoint(req):
         if action=='overview':
             out=registry.overview();rooms=req.app.get('rooms',{})
             out.update(mode=registry.MODE,activeGames=len(rooms),activePlayers=sum(len(r['players']) for r in rooms.values()),paymentsEnabled=payments.ENABLED)
-            out['runtimeStats']=req.app.get('stats',{});out['replacedTracks']=[{'id':k,'count':v,'label':req.app.get('track_labels',{}).get(k,k)} for k,v in sorted(req.app.get('missing_tracks',{}).items(),key=lambda x:-x[1])[:20]]
+            out['trackReports']=registry.track_reports();out['runtimeStats']=req.app.get('stats',{});out['replacedTracks']=[{'id':k,'count':v,'label':req.app.get('track_labels',{}).get(k,k)} for k,v in sorted(req.app.get('missing_tracks',{}).items(),key=lambda x:-x[1])[:20]]
             return web.json_response(out)
         if action=='metrics':
             import asyncio

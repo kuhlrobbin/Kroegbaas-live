@@ -225,7 +225,28 @@ def set_manual_grants(owner,packs,expected):
         return True
 
 def overview():
-    with tx() as c:return {'gifts':[dict(r) for r in c.execute('SELECT hash,hint,email,pack,created,expires,redeemed,revoked FROM gifts WHERE mode=? ORDER BY created DESC LIMIT 1000',(MODE,))], 'customers':[dict(r) for r in c.execute('SELECT c.owner,c.email,c.seen,(SELECT count(*) FROM devices d WHERE d.mode=c.mode AND d.owner=c.owner) AS device_count FROM customers c WHERE c.mode=? ORDER BY c.seen DESC',(MODE,))], 'audit':[dict(r) for r in c.execute('SELECT event,target,stamp FROM audit WHERE mode=? ORDER BY stamp DESC LIMIT 100',(MODE,))]}
+    with tx() as c:return {'gifts':[dict(r) for r in c.execute('SELECT hash,hint,email,pack,created,expires,redeemed,revoked FROM gifts WHERE mode=? ORDER BY created DESC LIMIT 1000',(MODE,))], 'customers':[dict(r) for r in c.execute('SELECT c.owner,c.email,c.seen,(SELECT count(*) FROM devices d WHERE d.mode=c.mode AND d.owner=c.owner) AS device_count FROM customers c WHERE c.mode=? ORDER BY c.seen DESC',(MODE,))], 'audit':[dict(r) for r in c.execute('SELECT event,target,stamp FROM audit WHERE mode=? AND event<>? ORDER BY stamp DESC LIMIT 100',(MODE,'track-report'))]}
+
+
+def record_track_report(track,source):
+    if not PATH:raise RegistryUnavailable('Meldingenopslag ontbreekt.')
+    if source not in ('spotify','youtube'):raise ValueError('Onbekende muziekbron.')
+    data=json.dumps({'id':track['id'],'artist':track['artist'],'title':track['title'],'source':source,'spotify_url':track.get('spotify_url','')},ensure_ascii=False,separators=(',',':'),sort_keys=True)
+    try:
+        with tx() as c:c.execute('INSERT INTO audit (mode,event,target,stamp) VALUES(?,?,?,?)',(MODE,'track-report',data,time.time()))
+    except Exception as exc:raise RegistryUnavailable('Melding opslaan niet mogelijk.') from exc
+
+def track_reports():
+    with tx() as c:
+        rows=c.execute('SELECT target,COUNT(*) AS count,MAX(stamp) AS last_seen FROM audit WHERE mode=? AND event=? GROUP BY target ORDER BY last_seen DESC LIMIT 200',(MODE,'track-report')).fetchall()
+    result=[]
+    for row in rows:
+        try:
+            t=json.loads(row['target'])
+            if not isinstance(t,dict) or not isinstance(t.get('id'),int) or t.get('source') not in ('spotify','youtube'):continue
+            result.append({**t,'count':int(row['count']),'last_seen':row['last_seen']})
+        except (ValueError,TypeError,KeyError):continue
+    return result
 
 
 def order(owner,ref):
