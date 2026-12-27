@@ -1,0 +1,40 @@
+DE KROEGBAAS — VERSIE 1.13 — PERSOONLIJKE ZANGUITDAGING
+
+Cumulatieve web/server-update (alle wijzigingen vanaf 1.8 inbegrepen).
+Pak deze ZIP uit, behoud de map web/, vervang de negen bestanden op hun
+bestaande locatie in de webrepository, commit en deploy via Render.
+Geen nieuwe Android-bundel of Supabase-migratie nodig.
+
+NIEUW — ZING 'M MEE
+- In een nieuw betaald Kroegspel kiest de app willekeurig een actieve
+  speler die nog geen persoonlijke zangbeurt heeft gehad. Minstens één
+  gewone ronde tussen zangbeurten. Een vaste DJ zingt niet; bij een
+  wisselende DJ wordt nooit de huidige DJ gekozen.
+- Alleen de DJ krijgt maximaal vijf herkenbare, geselecteerde meezingers
+  uit de bestaande, aangekochte en gekozen muziekpakketten. De lijst
+  bevat een directe Spotify-knop per nummer; bij de instelling YouTube
+  staat er een YouTube-knop. Andere meezingers kan een nieuwe lijst geven.
+- Open een nummer, pauzeer handmatig vóór een herkenbare tekstregel
+  en druk op Zing nu! De gekozen speler ziet vooraf dat hij/zij aan de
+  beurt is, en krijgt dan het sein. Er is geen bel of antwoordtimer.
+- De DJ beoordeelt: goed = +2 munten; fout = 0 munten (geen aftrek).
+  Geen Kroegendief tijdens de uitslag van deze persoonlijke zangronde.
+- Spelers krijgen maximaal één beoordeelde zangbeurt per spel. Bij
+  overslaan blijft de speler verkiesbaar. Een bereikt puntendoel stopt
+  het spel direct; daardoor kan een kort spel eindigen voordat iedereen
+  heeft gezongen. De spelregels en de winconditie zijn verder gelijk.
+- Het gekoppelde DJ-station ondersteunt dezelfde keuze en bediening.
+- Eerder begonnen lobbies gebruiken de oude flow tot er een nieuw spel
+  wordt aangemaakt vanuit de nieuwe versie. Kraak de Hit en Grote
+  Kroegquiz zijn ongewijzigd.
+
+CONTROLE
+- Server-/WebSocket-test geslaagd: liedjeskeuze, privacy antwoorden,
+  afwijzen belacties, ander lied, DJ-sein, geen timer, +2/0, unieke keuze,
+  bank en afspeellijst, gekoppeld DJ-station.
+- Simulatie 2–12 deelnemers met vaste en wisselende DJ geslaagd:
+  iedereen heeft één unieke zangbeurt als het spel lang genoeg voortduurt.
+- Client-syntax en nieuwe markup-regressies plus eerdere tests geslaagd.
+- De Spotify-links komen uit de bestaande catalogus en zijn niet extern
+  afgespeeld of inhoudelijk opnieuw geverifieerd.
+- Volledige visuele telefooncontrole is nog nodig na deployment.

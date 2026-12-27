@@ -188,6 +188,10 @@ def view(r,p):
         result['screenKey']=r['screenKey']
     result['canNext']=manual_rounds(r) and r['phase']=='result' and not r['paused'] and not r['deadline'] and (p['id']==current or (p['id']==r['host'] and not online(find(r,current))))
     result['canResetBell']=r['gameMode']=='classic' and current==p['id'] and not r['paused'] and (r['phase']=='ready' and r['deadline']>0 or r['phase']=='play' and not r['excluded'])
+    personal_sing_view(r,result,p['id']==current)
+    if result.get('personalSing'):
+        result['canResetBell']=False
+        result['canReportTrack']=result['canReportTrack'] and bool(r.get('singSelected'))
     if result['host'] and result['musicDevice']=='central':
         if not r.get('musicKey'):r['musicKey']=token()
         if not r.get('pairTicket'):r['pairTicket']=token()
@@ -346,11 +350,90 @@ def remember_track(r,t):
     if key in history:history.remove(key)
     history.append(key);r['recentTracks']=history[-800:]
     r['recentArtistGroups']=[sorted(x) for x in (groups+[artist_keys(t)])[-ARTIST_GAP:]]
+# Editorial meezinger preferences (existing catalog IDs; no lyric snippets).
+TOP_SING_IDS={
+    803,810,813,814,818,823,830,833,837,846,849,851,853,855,864,868,869,875,876,877,878,880,881,883,892,
+    1,2,3,4,8,10,11,13,16,17,18,19,23,24,25,29,30,31,32,33,38,39,40,
+    41,42,45,46,47,48,49,50,51,52,53,57,59,60,61,62,63,64,66,67,68,70,72,73,75,77,
+    81,83,84,85,86,87,89,91,93,97,100,101,102,105,106,109,112,114,115,116,118,120,
+    121,122,123,126,127,130,132,134,135,136,140,141,143,144,145,146,148,
+    151,153,154,156,157,158,159,160,164,165,166,170,171,172,174,175,179,
+    181,182,183,184,185,186,187,188,191,193,194,196,197,200,201,204
+}
+def personal_sing_enabled(r):
+    return gameplay19(r) and r.get('personalSing') is True and r['gameMode']=='classic' and not any(r.get(k) for k in ('sample','trial','practice','tiebreak'))
+
+def personal_sing_round(r):
+    return personal_sing_enabled(r) and r['kind']=='sing' and bool(r.get('singPlayer'))
+
+def sing_candidates(r,avoid=()):
+    i=r['round'];tracks=r['tracks']
+    cycle_start=r.get('trackCycleStart',0) if point_goal(r) else 0
+    played={track_key(t) for t in tracks[cycle_start:i]}|{track_key(CAT_BY_ID[x]) for x in r.get('replacedTracks',[]) if x in CAT_BY_ID}
+    attempted=set(r.get('singAttempted',[]))
+    future={track_key(t) for t in tracks[i+1:]}
+    spare=replacement_pool(r)
+    old=tracks[i]
+    candidates=[t for t in available_tracks(r) if t['id'] in SING_TRACK_IDS and re.fullmatch(r'https://open\.spotify\.com/track/[A-Za-z0-9]{22}',t.get('spotify_url','')) and track_key(t) not in played and t['id'] not in attempted and (old['id'] not in attempted or track_key(t) not in future or spare)]
+    recent=recent_artist_groups(r)
+    recent_songs=set(r.get('recentTracks',[]))
+    random.shuffle(candidates)
+    candidates.sort(key=lambda t:(t['id'] in avoid,artist_gap_cost(artist_keys(t),recent),track_key(t) in recent_songs,t['id'] not in TOP_SING_IDS,replacement_artist_score(r,t)))
+    result=[];artists=set();keys=set()
+    for t in candidates:
+        if track_key(t) in keys or artist_keys(t)&artists:continue
+        result.append(t['id']);keys.add(track_key(t));artists.update(artist_keys(t))
+        if len(result)==5:break
+    return result
+
+def assign_personal_sing(r):
+    # One normal round between singer turns; defer when the only remaining
+    # singer is currently the DJ. A reached point goal still ends the game.
+    r.update(singPlayer=None,singOptions=[],singSelected=False,singAttempted=[])
+    if not personal_sing_enabled(r):return False
+    if r['round']==0 or r['round']-r.get('lastSingRound',-2)<2:return False
+    done=set(r.get('singDone',[]))
+    eligible=[i for i in r['eligible'] if i not in done and online(find(r,i))]
+    if not eligible:return False
+    choices=sing_candidates(r)
+    if not choices:return False
+    r.update(kind='sing',singPlayer=random.choice(eligible),singOptions=choices,lastSingRound=r['round'])
+    r['eligible']=[r['singPlayer']]
+    return True
+
+def choose_sing_track(r,ident):
+    if type(ident) is not int or ident not in r.get('singOptions',[]) or r.get('singSelected'):raise ValueError('Kies een nummer uit de huidige lijst.')
+    candidate=CAT_BY_ID.get(ident)
+    if not candidate or candidate['id'] not in SING_TRACK_IDS:raise ValueError('Dit nummer is niet meer beschikbaar.')
+    i=r['round'];tracks=r['tracks'];old=tracks[i]
+    # If the DJ picks a future playlist song, swap the unplayed track into
+    # that slot. If old was already opened, replace the future slot with a
+    # genuinely unused title instead to avoid replaying the old number.
+    j=next((j for j in range(i+1,len(tracks)) if track_key(tracks[j])==track_key(candidate)),None)
+    if j is not None:
+        if old['id'] in r.get('singAttempted',[]):
+            spare=replacement_pool(r)
+            if not spare:raise ValueError('Kies een ander nummer.')
+            tracks[j]=replacement_choice(r,spare)
+        else:tracks[j]=old
+    if old['id'] in r.get('singAttempted',[]) and old['id']!=ident:
+        r.setdefault('replacedTracks',[]).append(old['id'])
+    tracks[i]=candidate;r['singSelected']=True;r.setdefault('singAttempted',[]).append(ident)
+    remember_track(r,candidate)
+    r['message']='';r['deadline']=0
+
+def personal_sing_view(r,result,private=False):
+    if not personal_sing_round(r) or r['phase'] not in ('ready','judge'):return
+    singer=find(r,r['singPlayer'])
+    result.update(personalSing=True,singPlayer=r['singPlayer'],singPlayerName=singer['name'] if singer else 'Speler',singSelected=bool(r.get('singSelected')))
+    if private and r['phase']=='ready' and not r.get('singSelected'):
+        result['singOptions']=[CAT_BY_ID[i] for i in r.get('singOptions',[]) if i in CAT_BY_ID]
+
 def planned_round_kind(r,i,total):
     if r['gameMode']=='quiz':return 'quiz'
     n=len(r.get('players',[]))
     if r.get('tiebreak') or (not point_goal(r) and ((r.get('djMode')=='fixed' and i==total-1) or (r.get('djMode')=='rotate' and n and total>=2*n and i>=total-n))):return 'final'
-    return ('title','artist','title','gold','sing','duel','artist','gold')[i%8]
+    return ('title','artist','title','gold','title' if personal_sing_enabled(r) else 'sing','duel','artist','gold')[i%8]
 def artist_gap_cost(keys,history):
     # Penalize an overlap in the previous eight choices, most strongly near the present.
     return sum((ARTIST_GAP+1-distance) for distance,g in enumerate(reversed(history[-ARTIST_GAP:]),1) if keys & g)
@@ -497,6 +580,7 @@ def next_round(r):
     if r['gameMode']=='quiz':
         r['kind']='quiz';r['quizAnswers']={};r['quizFeedback']={};r['before']={p['id']:p['points'] for p in r['players']};return
     if r.get('tiebreak'):r['kind']='final'
+    if assign_personal_sing(r):return
     ensure_sing_track(r)
     if r.get('tracks'):remember_track(r,r['tracks'][r['round']])
     if r['kind']=='duel':
@@ -535,12 +619,17 @@ def schedule(r):
     asyncio.create_task(later())
 async def classic_judge(r,correct,timed_out=False):
     x=find(r,r['answerer']);
+    personal=personal_sing_round(r)
+    if personal:
+        done=r.setdefault('singDone',[])
+        if x['id'] not in done:done.append(x['id'])
+        r['noStealRound']=True
     r['lastJudge']=dict(state={k:(list(r[k]) if isinstance(r[k],list) else r[k]) for k in ('answerer','winner','excluded','message','bank')},coins={x['id']:x['coins'] for x in r['players']})
     if correct:
         r['winner']=x['id'];kind=r['kind'];r['judgeOutcome']='correct'
         k=transfer(find(r,next(i for i in r['eligible'] if i!=x['id'])),x,TYPES[kind][2]) if kind=='duel' and not gameplay19(r) else award(r,x,TYPES[kind][2]);r['judgeDelta']=k;await result(r,f"{x['name']} wint {k} munt{'en' if k!=1 else ''}!")
     else:
-        r['judgeOutcome']='timeout' if timed_out else 'wrong';k=0 if r.get('tiebreak') else min(1,x['coins']);x['coins']-=k;r['bank']+=k;r['excluded'].append(x['id']);r['answerer']=None;r['judgeDelta']=-k
+        r['judgeOutcome']='timeout' if timed_out else 'wrong';k=0 if r.get('tiebreak') or personal else min(1,x['coins']);x['coins']-=k;r['bank']+=k;r['excluded'].append(x['id']);r['answerer']=None;r['judgeDelta']=-k
         # A wrong answer also completes the round. No other player may buzz.
         await result(r,f"{x['name']} "+("was te laat" if timed_out else "had het fout")+(f" en verliest {k} munt." if k else ".") + " Ronde afgelopen.")
 
@@ -575,7 +664,7 @@ def reset_lobby(r):
     for key in ('gameId','finishedAt','_scoreSnapshots','_scoreSignature','_archivedScores'):r.pop(key,None)
     r['players']=[x for x in r['players'] if present(x)]
     for x in r['players']:x.update(coins=5 if r['gameMode']=='classic' else 0,points=0,stealsUsed=0,lastStealRound=-1,djTurns=0,joinedRound=-1,ratedGame=False)
-    r.update(phase='lobby',round=0,tracks=[],trackCycleStart=0,replacedTracks=[],duelHistory=[],_countedRound=-1,bank=COIN_TOTAL-sum(x['coins'] for x in r['players']),eligible=[],excluded=[],answerer=None,winner=None,message='',deadline=0,paused=False,locked=False,quizAnswers={},quizFeedback={},lastJudge=None,before={},practice=False,tiebreak=False,tied=[],extraDJs={},retiredDJs=[])
+    r.update(phase='lobby',round=0,tracks=[],trackCycleStart=0,replacedTracks=[],singDone=[],singPlayer=None,singOptions=[],singSelected=False,singAttempted=[],lastSingRound=-2,duelHistory=[],_countedRound=-1,bank=COIN_TOTAL-sum(x['coins'] for x in r['players']),eligible=[],excluded=[],answerer=None,winner=None,message='',deadline=0,paused=False,locked=False,quizAnswers={},quizFeedback={},lastJudge=None,before={},practice=False,tiebreak=False,tied=[],extraDJs={},retiredDJs=[])
 
 def finish(r):
     r['paused']=False;r['phase']='end';r['deadline']=0;r['message']='Spel beëindigd door de organisator.'
@@ -587,6 +676,8 @@ async def depart(r,p,permanent=False):
         elif r['phase'] not in ('end','result'):
             if sum(competing(r,x) for x in r['players'])<(1 if r['djMode']=='fixed' else 2):finish(r)
             elif dj(r)==p['id']:await result(r,'De DJ heeft het spel verlaten. Ronde overgeslagen.')
+            elif personal_sing_round(r) and r.get('singPlayer')==p['id']:
+                r['answerer']=None;r['noStealRound']=True;await result(r,'De gekozen zanger heeft het spel verlaten. Zangronde overgeslagen.')
             elif r['phase']=='judge' and r['answerer']==p['id']:
                 r['answerer']=None;r['deadline']=0
                 if gameplay18(r):await result(r,'De speler heeft het spel verlaten. Ronde afgelopen.')
@@ -786,17 +877,38 @@ async def command(r,p,m):
         if not x or x['id']==pid:raise ValueError('Ongeldige speler.')
         old=x['ws'];x['ws']=None;event(r,x,'removed');x['left']=True;r['players'].remove(x);r['bank']+=x['coins'];await send(old,{'type':'closed','message':'Je bent uit de lobby verwijderd.'})
         if old:await old.close()
-    elif a=='replaceTrack' and phase=='ready' and isdj and not r.get('sample'):
+    elif a in ('singSelect','singRefresh','singNow') and personal_sing_round(r) and phase=='ready' and isdj:
+        if m.get('round')!=r['round']+1 or m.get('trackId')!=r['tracks'][r['round']]['id']:raise ValueError('De ronde is gewijzigd.')
+        if a=='singSelect':
+            choose_sing_track(r,m.get('choiceId'))
+        elif a=='singRefresh':
+            choices=sing_candidates(r,avoid=r.get('singOptions',[]))
+            if not choices:raise ValueError('Geen andere geschikte meezingers meer. Gebruik het gekozen nummer of sla de ronde over.')
+            r.update(singSelected=False,singOptions=choices)
+        else:
+            singer=find(r,r['singPlayer'])
+            if not r.get('singSelected'):raise ValueError('Kies eerst een meezinger.')
+            if not singer or not competing(r,singer) or not online(singer):raise ValueError('De gekozen speler is offline. Wacht of sla de ronde over.')
+            r.update(phase='judge',answerer=singer['id'],buzzName=singer['name'],reactionMs=None,deadline=0,answerTimeExpired=False,lastJudge=None)
+    elif a=='replaceTrack' and phase=='ready' and isdj and not r.get('sample') and not personal_sing_round(r):
         if m.get('round')!=r['round']+1 or m.get('trackId')!=r['tracks'][r['round']]['id']:raise ValueError('Dit nummer is al gewijzigd.')
         if not replace_current_track(r):raise ValueError('Geen ander nummer beschikbaar binnen deze muziekkeuze.')
     elif a=='reportTrack' and gameplay19(r) and isdj and phase in ('ready','play','judge'):
         if m.get('round')!=r['round']+1 or m.get('trackId')!=r['tracks'][r['round']]['id']:raise ValueError('Dit nummer is al gewijzigd.')
+        if personal_sing_round(r) and not r.get('singSelected'):raise ValueError('Kies eerst een nummer.')
         old=r['tracks'][r['round']]
         # Store the exact source, catalogue ID and Spotify URL before changing the round.
         # No account data, names or device IDs are included.
         try:registry.record_track_report(old,r['source'])
         except (ValueError,registry.RegistryUnavailable):raise ValueError('Melding opslaan lukt nu niet. Je kunt het nummer wel overslaan.') from None
-        if not r.get('sample') and replace_current_track(r):
+        if personal_sing_round(r):
+            if old['id'] not in r.get('singAttempted',[]):r.setdefault('singAttempted',[]).append(old['id'])
+            options=sing_candidates(r,avoid=r.get('singOptions',[]))
+            if options:
+                r.update(singSelected=False,singOptions=options,phase='ready',answerer=None,winner=None,deadline=0,message='Nummer gemeld. Kies een andere meezinger.')
+            else:
+                r['noStealRound']=True;await result(r,'Nummer gemeld. Zangronde overgeslagen.')
+        elif not r.get('sample') and replace_current_track(r):
             r['message']='Nummer gemeld. Een nieuw nummer is klaar.'
         else:
             r.update(answerer=None,winner=None,excluded=[],lastJudge=None,judgeOutcome=None,judgeDelta=None,noStealRound=True)
@@ -805,10 +917,10 @@ async def command(r,p,m):
     elif a=='nextRound' and phase=='result' and manual_rounds(r) and (isdj or (pid==r['host'] and not online(find(r,dj(r))))):
         if m.get('round')!=r['round']+1 or r['deadline']:raise ValueError('De tussenstand is nog bezig of de ronde is gewijzigd.')
         complete_result(r)
-    elif a=='resetBell' and isdj and r['gameMode']=='classic' and (phase=='ready' and r['deadline'] or phase=='play' and not r['excluded']):
+    elif a=='resetBell' and isdj and not personal_sing_round(r) and r['gameMode']=='classic' and (phase=='ready' and r['deadline'] or phase=='play' and not r['excluded']):
         if m.get('round')!=r['round']+1 or m.get('trackId')!=r['tracks'][r['round']]['id']:raise ValueError('De ronde is gewijzigd.')
         r['phase']='ready';r['deadline']=0;r['pauseRemaining']=0;r['bellOpenedAt']=0;r['message']='Muziek nog niet klaar. De bel wacht.'
-    elif a=='open' and phase=='ready' and isdj:
+    elif a=='open' and phase=='ready' and isdj and not personal_sing_round(r):
         if m.get('musicOpen') is True or (manual_rounds(r) and r['gameMode']=='classic'):
             if r['gameMode']!='classic' or r['paused'] or m.get('round')!=r['round']+1 or m.get('trackId')!=r['tracks'][r['round']]['id']:
                 raise ValueError('De ronde is gewijzigd. Open de muziek opnieuw.')
@@ -824,7 +936,7 @@ async def command(r,p,m):
         artist=str(m.get('artist',''))[:150].strip();title=str(m.get('title',''))[:150].strip()
         r['quizAnswers'][pid]=dict(artist=artist,title=title)
         if all(i in r['quizAnswers'] for i in r['eligible'] if present(find(r,i))):await quiz_end(r)
-    elif a=='buzz' and r['gameMode']=='classic' and phase=='play' and pid in r['eligible'] and pid not in r['excluded']:
+    elif a=='buzz' and r['gameMode']=='classic' and not personal_sing_round(r) and phase=='play' and pid in r['eligible'] and pid not in r['excluded']:
         if m.get('round',r['round']+1)!=r['round']+1:raise ValueError('De ronde is gewijzigd.')
         r['lastJudge']=None;r['answerer']=pid;r['phase']='judge';r['buzzName']=p['name'];r['answerTimeExpired']=False
         now=int(time.time()*1000);r['reactionMs']=max(0,now-r['bellOpenedAt']) if r.get('bellOpenedAt') else None
@@ -896,7 +1008,7 @@ async def socket(req):
                 if len(ROOMS)>=200:raise ValueError('Server is vol. Probeer later opnieuw.')
                 code=str(secrets.randbelow(900000)+100000)
                 while code in ROOMS:code=str(secrets.randbelow(900000)+100000)
-                r=room(code,None,license_id);r['manualNext']=m.get('manualNext') is True;r['gameplay18']=m.get('gameplay18') is True;r['gameplay19']=r['gameplay18'] and m.get('gameplay19') is True;r['stealEnabled']=False;r['screenKey']=token();r['difficulty']='easy'
+                r=room(code,None,license_id);r['manualNext']=m.get('manualNext') is True;r['gameplay18']=m.get('gameplay18') is True;r['gameplay19']=r['gameplay18'] and m.get('gameplay19') is True;r['personalSing']=r['gameplay19'] and m.get('personalSing') is True;r['stealEnabled']=False;r['screenKey']=token();r['difficulty']='easy'
                 if purchased:r.update(ownedBase=purchased['base'],ownedPacks=purchased['packs'],ownedQuiz=purchased['quiz'],trial=not (purchased['base'] or (m.get('gameMode')=='quiz' and purchased['quiz'])))
                 if m.get('gameMode')=='quiz':r['gameMode']='quiz';r['djMode']='fixed'
                 opts=m.get('settings')
@@ -957,18 +1069,8 @@ async def cleanup(app):
                 elif has_online:await persist_room(r)
     task=asyncio.create_task(sweep());yield;task.cancel();await asyncio.gather(task,return_exceptions=True);await asyncio.to_thread(registry.flush_metrics)
 async def scoreboard(req):
-    r=ROOMS.get(req.match_info['code'])
-    if not r:raise web.HTTPNotFound()
-    v=view(r,find(r,r['host']))
-    safe={k:v[k] for k in ('phase','round','total','label','gameMode','djName','deadline','paused','teams')}
-    if gameplay18(r):
-        key=req.query.get('key','')
-        if not r.get('screenKey') or not re.fullmatch(r'[A-Za-z0-9_-]{32}',key) or not hmac.compare_digest(key,r['screenKey']):raise web.HTTPNotFound()
-    safe.update(kind=v['kind'],instruction=v['instruction'],reactionMs=v.get('reactionMs'),buzzName=v.get('buzzName'),judgeOutcome=v.get('judgeOutcome'),nextDjName=v.get('nextDjName'),manualNext=v.get('manualNext'),pauseRemaining=v['pauseRemaining'],answerSeconds=v['answerSeconds'],answerTimeExpired=v['answerTimeExpired'],pointGoal=v['pointGoal'],goalReached=v['goalReached'],message=v['message'])
-    safe['duellists']=[find(r,i)['name'] for i in r['eligible']] if r['kind']=='duel' and r['phase'] not in ('lobby','end') else []
-    safe['players']=[{'name':x['name'],'coins':x['coins']} for x in v['players'] if x['competing']]
-    if r['phase'] in ('result','end') and 'track' in v:safe['track']={k:v['track'][k] for k in ('artist','title')}
-    return web.json_response(safe,headers={'Cache-Control':'no-store'})
+    # The optional public presentation/TV view was retired in v1.12.
+    raise web.HTTPGone(text='Het grote scherm is niet meer beschikbaar.')
 
 async def dj_device(req):
     # Private capability sent in a POST body, never in the request URL.
@@ -999,13 +1101,14 @@ async def dj_device(req):
     started=r['phase'] not in ('lobby','end');current=find(r,dj(r)) if started else None
     if m.get('action'):
         action=m['action']
-        if action not in ('open','judge','skip','replaceTrack','reportTrack','pause','unpause','nextRound','resetBell'):raise web.HTTPBadRequest()
+        if action not in ('open','judge','skip','replaceTrack','reportTrack','pause','unpause','nextRound','resetBell','singSelect','singRefresh','singNow'):raise web.HTTPBadRequest()
         if not current or m.get('round')!=r['round']+1 or m.get('phase')!=r['phase'] or m.get('dj')!=current['id'] or m.get('answerer')!=r['answerer'] or m.get('trackId')!=(r['tracks'][r['round']]['id'] if r['tracks'] else None) or m.get('paused') is not r['paused']:
             return web.json_response({'error':'De ronde is gewijzigd. Probeer opnieuw.'},status=409)
         try:await command(r,current,m)
         except (ValueError,TypeError,KeyError) as e:return web.json_response({'error':str(e)[:150]},status=400)
         started=r['phase'] not in ('lobby','end');current=find(r,dj(r)) if started else None
     result=dict(phase=r['phase'],round=r['round']+1,total=len(r['tracks']),djName=current['name'] if current else None,dj=current['id'] if current else None,source=r['source'],paused=r['paused'],gameMode=r['gameMode'],answerer=r['answerer'],answererName=find(r,r['answerer'])['name'] if r['answerer'] else None,kind=r['kind'],instruction=round_instruction(r),trackId=r['tracks'][r['round']]['id'] if r['tracks'] and started else None,deadline=r['deadline'],pauseRemaining=r['pauseRemaining'],duellists=[find(r,i)['name'] for i in r['eligible']] if r['kind']=='duel' and started else [])
+    result.update(label=TYPES[r['kind']][0],reward=TYPES[r['kind']][2])
     result['manualNext']=manual_rounds(r)
     result.update(pointGoal=point_goal(r),goalReached=bool(goal_winners(r)))
     result.update(gameplay19=gameplay19(r),stealEnabled=stealing_enabled(r),canReportTrack=bool(registry.PATH and gameplay19(r) and r['phase'] in ('ready','play','judge') and not r['paused']),gameplay18=gameplay18(r),reactionMs=r.get('reactionMs'),buzzName=r.get('buzzName'),judgeOutcome=r.get('judgeOutcome'),judgeDelta=r.get('judgeDelta'),nextDjName=next_dj_name(r),answerSeconds=0 if r['kind']=='sing' else CLASSIC_ANSWER_MS//1000,answerTimeExpired=bool(r.get('answerTimeExpired')) and r['phase']=='judge')
@@ -1013,6 +1116,10 @@ async def dj_device(req):
     result['canResetBell']=r['gameMode']=='classic' and not r['paused'] and (r['phase']=='ready' and r['deadline']>0 or r['phase']=='play' and not r['excluded'])
     if r['phase'] in ('ready','play','judge') and r['tracks']:
         t=r['tracks'][r['round']];result['track']={k:t[k] for k in ('artist','title','spotify_url') if k in t}
+    personal_sing_view(r,result,True)
+    if result.get('personalSing'):
+        result['canResetBell']=False
+        result['canReportTrack']=result['canReportTrack'] and bool(r.get('singSelected'))
     return web.json_response(result,headers={'Cache-Control':'no-store'})
 
 async def registry_health(req):
