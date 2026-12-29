@@ -1,53 +1,34 @@
-DE KROEGBAAS — HOMEPAGE UPDATE VOOR 1.13 — 29 DECEMBER 2026
+DE KROEGBAAS — HOMEPAGE MET VASTE HEADERFOTO — 29 DECEMBER 2026
 
-Dit is een gerichte update voor de bestaande webrepository (versie 1.13,
-Zing 'm mee). De servercode, catalogus, betalingen, gebruikersaccounts,
-aankopen, spelregels en Android-code zijn NIET gewijzigd.
+Cumulatieve update voor versie 1.13. Vervangt de eerdere homepage-update.
+Plaats de bestanden op exact deze locaties in GitHub:
+  web/app.js
+  web/index.html
+  web/sw.js
+  web/assets/kb-promo-general.webp
+  web/assets/neon-pub-bg.webp
+Bewaar BARLOW-CONDENSED-OFL.txt in de hoofdmap voor de licentie van het
+ingebedde lettertype. Commit de wijzigingen en laat Render deployen.
 
-INSTALLEREN OP GITHUB/RENDER
-1. Pak de ZIP uit.
-2. Upload/vervang de vier volgende bestanden op exact dezelfde paden:
-   web/app.js
-   web/index.html
-   web/sw.js
-   web/assets/neon-pub-bg.webp
-   Behoud de mapstructuur. Upload niet een extra web-map binnen web/.
-3. Bewaar ook BARLOW-CONDENSED-OFL.txt in de hoofdmap van de repository;
-   deze licentie hoort bij het ingebedde open-source displaylettertype.
-4. Commit de wijzigingen. Laat Render de bestaande webservice deployen
-   (of voer handmatig een deploy uit als auto-deploy is uitgeschakeld).
-5. Open https://kroegbaas.de-tapkar.nl/ bij voorkeur in een privévenster
-   om de bezoekershomepage zonder bestaande aankoop te controleren.
+De nieuwe header gebruikt een geoptimaliseerde afbeelding met echte
+kroegsfeer in plaats van de automatisch afspelende video. De knoppen
+'Bekijk de video' en 'Pauze' zijn uit de header verwijderd, inclusief
+de bijbehorende autoplay-code. Alleen de knop 'Speel gratis' blijft
+in de hero. Het bestaande optionele Kraak de Hit-voorbeeld op de
+spelkaart blijft ongewijzigd.
 
-De bestaande mediabestanden blijven staan! De header gebruikt:
-web/assets/kb-promo-general.mp4 en web/assets/kb-promo-general.webp.
-De Kraak de Hit-video blijft eveneens intact.
-De bestaande server staat het afbeeldingspad neon-pub-bg.webp al toe,
-dus er is geen wijziging in server.py of een Supabase-migratie nodig.
+De rest van het goedgekeurde homepage-ontwerp en alle spel- en
+koopknoppen zijn behouden. Geen wijziging aan server.py, Supabase,
+spelwerking, betalingen of Android. De oude MP4 mag gewoon in de
+repository blijven staan; hij wordt niet meer door de header geladen.
 
-NIEUW
-- Warme zwarte, amberkleurige homepage met origineel Kroegbaas-logo.
-- De bestaande 30 seconden durende verticale promotievideo speelt
-  automatisch, gedempt en herhalend in de header als de browser dat
-  toestaat. Er is een pauzeknop; op verzoek speelt de volledige video
-  in het dialoogvenster zonder uitsnede. De bronvideo heeft geen audio.
-- Respecteert voorkeur voor minder beweging en databesparing; pauzeert
-  in een verborgen tabblad, buiten beeld en bij de videodialoog.
-- Drie compacte spellenkaarten met de goedgekeurde sfeerbeelden,
-  prijs, aantal spelers, gratis proefspel en kooplink.
-- Op smallere schermen staan de spellen onder elkaar en blijft
-  Meedoen met spelcode bereikbaar in de header.
-- De app- en PWA-cacheversie is vernieuwd; het spel zelf blijft 1.13.
-- FAQ, All-in en overige bestaande gebruikersacties blijven beschikbaar.
+De nieuwe foto vervangt een bestaand openbaar afbeeldingspad, zodat
+geen serverwijziging nodig is. De app-cache is vernieuwd.
 
 CONTROLE
-- Vergeleken met de opgeslagen app-versie 1.13 en de live homepage.
-- JavaScript-syntax, markup, unieke IDs, navigatiehandlers,
-  koopdoelen, video-initialisatie/dialog/cleanup en assetpaden
-  statisch en via een geïsoleerde JavaScript-test gecontroleerd.
-- Een volledige visuele/geïntegreerde browsertest kon in de beschikbare
-  omgeving niet worden uitgevoerd. Controleer daarom na deploy de
-  drie demo's, kooplinks, headerfilm, spelcode, account en menuknop op
-  desktop en mobiele telefoons. Geen echte betaling uitgevoerd.
-- De kaartafbeeldingen zijn sfeerimpressies uit de goedgekeurde render;
-  de echte spelinterfaces en video zijn ongewijzigd.
+- JavaScript-syntax, markup, navigatiehandlers, aankoopdoelen en
+  optionele Kraak de Hit-preview getest.
+- De hero heeft precies één afbeelding, geen video, en slechts één
+  bedieningsknop: Speel gratis. De rest van app.js is ongewijzigd.
+- Volledige visuele controle op de live desktop- en telefoonwebsite
+  moet nog gebeuren na de deployment.
