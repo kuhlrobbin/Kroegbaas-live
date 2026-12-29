@@ -88,6 +88,8 @@ async def send(to,subject,text,key=None,activation_url=None):
         target=activation_url or public+'/?account=1'
         instructions=('Klik op de persoonlijke activatielink om jouw aankoop direct te openen. De link is eenmalig bruikbaar, 24 uur geldig en alleen voor jou bestemd. Werkt de link niet meer? Log dan in met het e-mailadres waarmee je hebt betaald.' if activation_url else 'Open het inlogscherm via de knop. Gebruik het e-mailadres waarmee je hebt betaald, vraag een inlogcode aan en vul de meest recente code in op hetzelfde scherm.')
         markup=f'<!doctype html><html lang="nl"><body style="background:#100922;color:#eee;font-family:Arial,sans-serif;padding:16px"><table role="presentation" style="max-width:560px;margin:auto;background:#241735;padding:20px;border-radius:12px;width:100%"><tr><td><img width="180" alt="De Kroegbaas Live" src="{html.escape(logo,quote=True)}"><h1 style="font-size:26px;color:#ffcd64">Bedankt voor je aankoop!</h1><p>{html.escape(lines[0])}</p><table role="presentation" style="width:100%;border-collapse:collapse">{rows}</table><p>{html.escape(instructions)} Je hoeft niet opnieuw te betalen.</p><p><a style="display:inline-block;background:#ffcd64;color:#201232;font-weight:bold;text-decoration:none;padding:14px 18px;border-radius:8px" href="{html.escape(target,quote=True)}">Activeer jouw Kroegbaas</a></p><p style="font-size:13px;color:#d4c8eb;line-height:1.55">{html.escape(legal)}</p><p style="font-size:13px"><a style="color:#74e0ff" href="{html.escape(public,quote=True)}/informatie.html#voorwaarden">Voorwaarden</a> · <a style="color:#74e0ff" href="{html.escape(public,quote=True)}/herroepen.html">Aankoop herroepen</a> · <a style="color:#74e0ff" href="{html.escape(public,quote=True)}/hulp.html">Hulpcentrum</a></p><p style="color:#ccc;font-size:13px">De Tapkar · info@de-tapkar.nl</p></td></tr></table></body></html>'
+    if activation_url and 'jouw cadeau' in subject:
+        markup=markup.replace(open_link,f'<p><a style="display:inline-block;background:#ffcd64;color:#201232;font-weight:bold;text-decoration:none;padding:14px 18px;border-radius:8px" href="{html.escape(activation_url,quote=True)}">Activeer jouw cadeau</a></p>')
     if not READY:raise ValueError('E-maildienst nog niet ingesteld. Neem contact op met De Tapkar.')
     headers={'Authorization':'Bearer '+KEY}
     if key:headers['Idempotency-Key']=key
@@ -118,6 +120,27 @@ def activation_token(ref):
 def activation_hash(token):
     if not isinstance(token,str) or not re.fullmatch(r'[0-9a-f]{64}',token):raise ValueError(registry.ACTIVATION_ERROR)
     return hashlib.sha256(token.encode()).hexdigest()
+
+def gift_activation_token(code):
+    if len(SECRET)<32 or not re.fullmatch(r'KB-(?:[0-9A-F]{8}-){3}[0-9A-F]{8}',code):raise ValueError('Ongeldige cadeaucode.')
+    body=code+'.'+str(int(time.time())+86400)
+    sig=hmac.new(SECRET.encode(),('kb-gift-activation-v1:'+registry.MODE+':'+body).encode(),hashlib.sha256).hexdigest()
+    return body+'.'+sig
+
+def verify_gift_activation(token):
+    error='Deze cadeaulink is ongeldig of verlopen. Activeer met de cadeaucode en je e-mailadres.'
+    if not isinstance(token,str) or len(token)>180 or len(SECRET)<32:raise ValueError(error)
+    m=re.fullmatch(r'(KB-(?:[0-9A-F]{8}-){3}[0-9A-F]{8})\.([0-9]{10})\.([0-9a-f]{64})',token)
+    if not m:raise ValueError(error)
+    code,expiry,sig=m.groups();expected=hmac.new(SECRET.encode(),('kb-gift-activation-v1:'+registry.MODE+':'+code+'.'+expiry).encode(),hashlib.sha256).hexdigest()
+    if not hmac.compare_digest(sig,expected) or int(expiry)<=time.time():raise ValueError(error)
+    return code
+
+async def send_gift_activation(address,code,pack):
+    url=os.getenv('KB_PUBLIC_URL','https://kroegbaas.de-tapkar.nl').rstrip('/')
+    token=gift_activation_token(code);link=url+'/?magic=1#giftActivate='+token
+    text=f'Je krijgt {pack} cadeau! Activeer direct via deze persoonlijke, eenmalige link (24 uur geldig): {link}\n\nWerkt de link niet meer? Ga naar {url}/?gift=1, log in met dit e-mailadres en gebruik cadeaucode: {code}\nDeel je persoonlijke link niet.'
+    await send(address,'De Kroegbaas Live – jouw cadeau',text,activation_url=link)
 
 def signed_device_session(address,device,nonce):
     exp=int(time.time())+SESSION_DAYS*86400

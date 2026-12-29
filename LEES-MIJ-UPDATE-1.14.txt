@@ -1,0 +1,83 @@
+DE KROEGBAAS — 1.14 — LOBBY, GEEN IDEE, BEHEER EN ACTIVATIELINKS
+
+GITHUB / RENDER
+Pak dit ZIP-bestand uit en vervang de bestanden op exact dezelfde locatie
+in de bestaande webrepository. Laat overige bestaande bestanden staan.
+Commit en deploy via Render. Wacht tot de nieuwe deployment succesvol is.
+
+Hoofdmap:
+  admin.py
+  payments.py
+  registry.py
+  mailauth.py
+  BARLOW-CONDENSED-OFL.txt (lettertypelicentie)
+web/:
+  app.js
+  index.html
+  sw.js
+  beheer.html
+  beheer.js
+web/assets/:
+  kb-promo-general.webp
+  neon-pub-bg.webp
+
+De laatst goedgekeurde homepage met headerfoto is inbegrepen. Er staan
+geen nieuwe sleutels, testdatabase, accounts of betalingen in de ZIP.
+server.py, catalog.json, socialauth.py, de Android-build en SUPABASE.sql
+hoeven niet te worden vervangen. De bestaande tabellen admin_grants en
+activation_links zijn in de eerdere SQL-update 1.5 aanwezig. Laat deze
+ongewijzigd; wis de database niet.
+
+WIJZIGINGEN
+- Medespelers hebben in de lobby een eigen knop Lobby verlaten. Tijdens het
+  spel is Spel verlaten ook beschikbaar in het spelmenu. De host houdt de
+  bestaande mogelijkheid om de lobby voor iedereen te sluiten. De knop
+  gebruikt de bestaande serveractie leave en vraagt bevestiging.
+- Kraak de Hit: Geen idee bij open en meerkeuzevragen, ook in oefenrondes
+  en het proefspel. De bestaande skip-actie beoordeelt het antwoord als
+  fout (0 punten), toont het juiste antwoord en biedt Volgende vraag.
+- Beheer: toegankelijk tabblad Klanten met handmatige pakketwijzigingen,
+  zoekfunctie en overzicht. Betaalde rechten en geactiveerde cadeaus
+  blijven beschermd; alleen handmatig toegekende rechten zijn intrekbaar.
+  Geen limiet van twee apparaten. De nummermeldingen blijven beschikbaar.
+  Alle vijf cadeauproducten kunnen weer worden gekozen.
+- Cadeaumail: knop Activeer jouw cadeau. De persoonlijke, ondertekende
+  link is 24 uur geldig, wordt servermatig gecontroleerd en consumeert een
+  cadeau en registreert de sessie atomair. Alleen de ontvanger van de mail
+  krijgt de inloglink; de normale cadeaucode vereist nog e-mailverificatie.
+  Bestaande cadeaucodes blijven bruikbaar. Mail opnieuw verzenden vanuit
+  Beheer genereert een nieuwe link zolang de code nog geldig/ongebruikt is.
+- Aankoopmail: persoonlijke activatielink met verbeterde clientverwerking;
+  de link blijft alleen gedurende de activering in de sessieopslag staan,
+  zodat tijdelijk netwerkverlies of herladen geen verlies van de link geeft.
+  De server controleert onder meer de handtekening, eigenaar en status
+  bij Mollie en weigert terugbetaalde aankopen. Een gebruikte link kan
+  alleen door hetzelfde reeds geverifieerde account opnieuw worden geopend.
+  Bij een verlopen link blijft normaal inloggen/aankopen herstellen mogelijk;
+  nooit opnieuw betalen voor een geldige aankoop. Google Play Billing en
+  bestaande accountgebonden aankopen blijven behouden.
+
+TESTEN NA DEPLOYMENT (ECHTE PRODUCTIE)
+1. Maak een testlobby met twee telefoons. Verlaat de lobby als medespeler;
+   controleer op het hostapparaat dat de naam uit de lijst verdwijnt.
+2. Start het gratis proefspel van Kraak de Hit. Gebruik Geen idee bij een
+   open vraag en meerkeuzevraag; controleer de nulscore en volgende vraag.
+3. Open Beheer, selecteer een geregistreerd testaccount en voeg een
+   handmatig pakket toe. Verwijder het weer; aangekochte rechten blijven staan.
+4. Stuur een nieuwe cadeaucode aan een eigen testmailadres. Klik op de
+   persoonlijke link in een gewone browser en controleer Mijn aankopen.
+5. Test een geldige bestaande aankooplink of geplande echte testbestelling.
+   Controleer bij eventuele fouten e-mailprovider, Render en de browser.
+6. Controleer in de Android-app het account en bestaande aankopen; de
+   webupdate vereist geen nieuwe APK wanneer de app de live website laadt.
+
+LOKALE CONTROLE
+- Node JS-syntax en client-unitcontroles voor verlaten/overslaan geslaagd.
+- Python compilatie en lokale SQLite/API-integratietests geslaagd met
+  gesimuleerde Mollie- en e-mailprovider, inclusief cadeau-activering,
+  ongeldige/ingetrokken links, verkeerde accounts, herhaalde links,
+  terugbetaling, aankoopindexherstel en beschermde klantrechten.
+- Geen echte live betalingen, e-mails, Supabase-schrijfacties of Play
+  Store-aankopen uitgevoerd. Volledige visuele browser-/telefoontest
+  en bevestiging op live Render zijn nog nodig; lokaal was de browser
+  niet startbaar. Deze update is niet gedeployd vanuit deze sessie.

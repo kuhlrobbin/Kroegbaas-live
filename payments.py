@@ -370,7 +370,7 @@ async def _send_receipt(buyer,s,p):
     if registry.PATH and auth.READY and p.get('status')=='paid' and not cents(p.get('amountRefunded')) and not cents(p.get('amountChargedBack')) and md.get('owner') and md.get('root')==md['owner'] and auth.owner(buyer['email'])==md['owner'] and auth.email(md.get('buyerEmail'))==auth.email(buyer['email']) and hmac.compare_digest(str(md.get('orderSig','')),order_signature(md,p.get('amount'))):
         key=auth.activation_token(ref)
         registry.issue_activation(md['owner'],ref,auth.activation_hash(key))
-        link=url+'/#activate='+key
+        link=url+'/?magic=1#activate='+key
     action_text=('Activeer je aankoop direct via deze persoonlijke, eenmalige link (24 uur geldig). Deel hem niet: '+link+' . Is de link verlopen of al gebruikt? Log in via '+url+'/?account=1' if link else 'Activeer of herstel je aankoop met het e-mailadres waarmee je hebt betaald. Vraag een nieuwe inlogcode aan en vul de meest recente code in op hetzelfde scherm: '+url+'/?account=1')
     prefix='Bedankt voor je aankoop!' if LIVE else 'TESTAANKOOP – geen echte afschrijving.'
     rawdate=p.get('paidAt') or p.get('createdAt') or ''
@@ -392,7 +392,7 @@ def throttle(req):
     RATE[ip]=old+[now]
 MUTATION_LOCK=asyncio.Lock()
 async def endpoint(req):
-    if req.match_info['action'] in ('start','giftRedeem'):
+    if req.match_info['action'] in ('start','giftRedeem','activateGift','activatePurchase'):
         async with MUTATION_LOCK:return await _endpoint(req)
     return await _endpoint(req)
 
@@ -436,26 +436,45 @@ async def _endpoint(req):
             if not isinstance(proof,str) or not bound_gift(proof,buyer['email']):raise ValueError('Ongeldige of niet gekoppelde cadeaucode.')
             await auth.send(buyer['email'],'Kroegbaas – jouw cadeaucode',f'Bewaar deze persoonlijke code: {proof}\nKies Cadeaucode activeren in het menu en verifieer je e-mailadres.','kb-gift-'+buyer['owner'])
             return web.json_response({'ok':True})
-        if action=='activatePurchase':
+        if action in ('activatePurchase','activateGift'):
             if not (registry.PATH and ENABLED and auth.READY):raise ValueError('Activatie tijdelijk niet beschikbaar. Log in met een inlogcode.')
             auth.limit('activate:'+ip,15,900)
-            device=registry.valid_device(m.get('device'))
-            token_hash=auth.activation_hash(m.get('token'))
-            row=registry.lookup_activation(token_hash)
+            device=registry.valid_device(m.get('device'));existing=None
             if m.get('auth'):
                 try:existing=auth.session(m['auth'],device)
-                except ValueError:existing=None
-                if existing and existing['owner']!=row['owner']:raise ValueError('Je bent ingelogd met een ander e-mailadres. Log eerst uit en open de activatielink opnieuw.')
-            payment=await mollie('GET',row['ref'])
-            md=payment_meta(payment)
-            address=auth.email(md.get('buyerEmail'))
+                except ValueError:pass
+            if action=='activateGift':
+                code=auth.verify_gift_activation(m.get('token'));row=registry.gift_for_activation(code)
+                address=auth.email(row['email']);owner=row['owner'];pack=row['pack']
+                if auth.owner(address)!=owner:raise ValueError('Dit cadeau hoort niet bij een geldig account.')
+                if existing and existing['owner']!=owner:raise ValueError('Je bent ingelogd met een ander e-mailadres. Log eerst uit en open de activatielink opnieuw.')
+                if row['redeemed'] is not None:
+                    if not existing:raise ValueError('Deze cadeaulink is al gebruikt. Log in met je e-mailadres om het cadeau te herstellen.')
+                    state=await recover(owner,address)
+                    return web.json_response({'auth':m['auth'],'license':receipt(state),'pack':pack,**public(state)})
+                state=await recover(owner,address)
+                # Build a response before the atomic mutation; purchases and manual rights stay intact.
+                original=state.get('adminOriginal',state);state=dict(original,packs=original['packs'].copy())
+                gift_grant(state,pack);state=apply_manual(state,registry.manual_grants(owner))
+                proof=receipt(state);ent=public(state);nonce=secrets.token_urlsafe(24)
+                session=auth.signed_device_session(address,device,nonce)
+                registry.claim_gift_activation(code,owner,address,device,nonce)
+                return web.json_response({'auth':session,'license':proof,'pack':pack,**ent})
+            token_hash=auth.activation_hash(m.get('token'))
+            row=registry.lookup_activation(token_hash,allow_used=bool(existing))
+            if existing and existing['owner']!=row['owner']:raise ValueError('Je bent ingelogd met een ander e-mailadres. Log eerst uit en open de activatielink opnieuw.')
+            payment=await mollie('GET',row['ref']);md=payment_meta(payment);address=auth.email(md.get('buyerEmail'))
             if payment.get('id')!=row['ref'] or md.get('owner')!=row['owner'] or md.get('root')!=row['owner'] or auth.owner(address)!=row['owner'] or payment.get('status')!='paid' or cents(payment.get('amountRefunded')) or cents(payment.get('amountChargedBack')) or not hmac.compare_digest(str(md.get('orderSig','')),order_signature(md,payment.get('amount'))):raise ValueError('Deze aankoop is niet meer geldig. Neem contact op met De Tapkar.')
-            s=await recover(row['owner'],address)
-            if row['ref'] not in s['ids']:raise ValueError('Deze aankoop is niet meer geldig. Neem contact op met De Tapkar.')
-            proof=receipt(s);ent=public(s);nonce=secrets.token_urlsafe(24)
-            # Build the response first; registration and token consumption are one DB transaction.
-            session=auth.signed_device_session(address,device,nonce)
-            registry.claim_activation(token_hash,row['owner'],row['ref'],address,device,nonce)
+            # Repair a missing order-index entry only after validating the signed, settled payment.
+            registry.order(row['owner'],row['ref']);state=await recover(row['owner'],address)
+            if row['ref'] not in state['ids']:raise ValueError('Deze aankoop is niet meer geldig. Neem contact op met De Tapkar.')
+            proof=receipt(state);ent=public(state)
+            if row['used'] is not None:
+                if not existing:raise ValueError(registry.ACTIVATION_ERROR)
+                session=m['auth']
+            else:
+                nonce=secrets.token_urlsafe(24);session=auth.signed_device_session(address,device,nonce)
+                registry.claim_activation(token_hash,row['owner'],row['ref'],address,device,nonce)
             return web.json_response({'auth':session,'license':proof,'pack':md['pack'],'reference':row['ref'],**ent})
         if action=='emailRestore':
             buyer=auth.session(m.get('auth'),m.get('device'));s=await recover(buyer['owner'],buyer['email']);return web.json_response({'license':receipt(s) if not buyer.get('review') and (s['base'] or s['solo'] or s['quiz']) else '',**public(s)})

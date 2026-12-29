@@ -135,10 +135,10 @@ def activation_available(ref):
         row=c.execute('SELECT expires,used FROM activation_links WHERE mode=? AND ref=?',(MODE,ref)).fetchone()
         return bool(row and row['used'] is None and row['expires']>time.time())
 
-def lookup_activation(token_hash):
+def lookup_activation(token_hash,allow_used=False):
     with tx() as c:
         row=c.execute('SELECT owner,ref,expires,used FROM activation_links WHERE mode=? AND hash=?',(MODE,token_hash)).fetchone()
-        if not row or row['used'] is not None or row['expires']<=time.time():raise ValueError(ACTIVATION_ERROR)
+        if not row or (row['used'] is not None and not allow_used) or row['expires']<=time.time():raise ValueError(ACTIVATION_ERROR)
         return dict(row)
 
 def claim_activation(token_hash,owner,ref,email,device,nonce):
@@ -193,6 +193,21 @@ def redeem(code,owner):
         if r['revoked'] or (r['expires'] and r['expires']<=now):raise ValueError('Deze cadeaucode is ingetrokken of verlopen.')
         c.execute('UPDATE gifts SET redeemed=? WHERE mode=? AND hash=?',(now,MODE,r['hash']))
         return r['pack']
+
+def gift_for_activation(code):
+    # Only the shop endpoint with a verified email-only link calls this.
+    with tx() as c:
+        row=c.execute('SELECT * FROM gifts WHERE mode=? AND hash=?',(MODE,codehash(code))).fetchone()
+        if not row or row['revoked'] or (row['expires'] and row['expires']<=time.time()):raise ValueError('Cadeaulink ongeldig, ingetrokken of verlopen.')
+        return dict(row)
+
+def claim_gift_activation(code,owner,email,device,nonce):
+    valid_device(device);now=time.time()
+    with tx() as c:
+        row=c.execute('SELECT * FROM gifts WHERE mode=? AND hash=? AND owner=? AND email=?',(MODE,codehash(code),owner,email)).fetchone()
+        if not row or row['redeemed'] is not None or row['revoked'] or (row['expires'] and row['expires']<=now):raise ValueError('Cadeaulink ongeldig, verlopen of al gebruikt. Log in met je e-mailadres.')
+        _register_device(c,owner,email,device,nonce,now)
+        if c.execute('UPDATE gifts SET redeemed=? WHERE mode=? AND hash=? AND redeemed IS NULL',(now,MODE,row['hash'])).rowcount!=1:raise ValueError('Cadeaucode is al gebruikt.')
 
 def grants(owner):
     with tx() as c:return [dict(r) for r in c.execute('SELECT pack,redeemed FROM gifts WHERE mode=? AND owner=? AND redeemed IS NOT NULL ORDER BY redeemed',(MODE,owner))]
