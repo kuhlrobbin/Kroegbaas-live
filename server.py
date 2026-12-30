@@ -12,8 +12,11 @@ CAT=json.loads((ROOT/'catalog.json').read_text())
 CAT_BY_ID={t['id']:t for t in CAT}
 def restore_track_link(t):
     current=CAT_BY_ID.get(t.get('id'))
-    if current and current.get('artist')==t.get('artist') and current.get('title')==t.get('title') and current.get('spotify_url'):
-        t['spotify_url']=current['spotify_url']
+    if current and current.get('artist')==t.get('artist') and current.get('title')==t.get('title'):
+        if current.get('spotify_url'):
+            t['spotify_url']=current['spotify_url']
+        else:
+            t.pop('spotify_url',None)
     return t
 TYPES={'quiz':('Kroegquiz','Vul artiest(en) en titel in.',0),'title':('Kroegkraker','Welke titel hoor je?',1),'artist':('Wie zingt ’m?','Welke artiest hoor je?',1),'gold':('Gouden hit','Noem titel én artiest.',3),'sing':('Zing ’m mee!','Maak de volgende tekstregel af: zing of zeg deze hardop.',2),'duel':('Kroegduel','De twee duellisten raden de titel. Win maximaal 2 munten van je tegenstander.',2),'final':('Laatste rondje','Raad de titel voor de laatste kans op extra munten.',2)}
 COIN_TOTAL=300
